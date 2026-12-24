@@ -23,7 +23,7 @@ export const CREDENTIALS_LEDGER: readonly CredentialEntry[] = [
   },
   {
     id: 'tdo-hack-track',
-    date: '2025 / 2026',
+    date: '2025–26',
     title: 'The Hack Track — Cyber Security Training',
     issuer: 'The DROP Organization',
     location: 'Security Track',

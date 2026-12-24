@@ -159,8 +159,122 @@
   }
 }
 
+/* Architectural Blueprint Grid & Whisper-Thin Trace Beams (Hero only, GPU-only) */
+.tactical-grid-base {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.tactical-grid-lime {
+  background-image:
+    linear-gradient(to right, rgba(200, 255, 0, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(200, 255, 0, 0.14) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(
+    280px circle at var(--mx, 58%) var(--my, 42%),
+    #000 0%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    280px circle at var(--mx, 58%) var(--my, 42%),
+    #000 0%,
+    transparent 100%
+  );
+}
+
+@keyframes grid-idle-drift {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.tactical-grid-idle {
+  animation: grid-idle-drift 8s ease-in-out infinite;
+  will-change: opacity;
+}
+
+@keyframes trace-beam-v {
+  0% {
+    transform: translate3d(0, -180px, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 100svh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes trace-beam-h {
+  0% {
+    transform: translate3d(-220px, 0, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(100vw, 0, 0);
+    opacity: 0;
+  }
+}
+
+.tactical-beam-v {
+  width: 1px;
+  height: 160px;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(200, 255, 0, 0.35) 50%,
+    transparent 100%
+  );
+  will-change: transform, opacity;
+  animation: trace-beam-v 9s linear infinite;
+}
+
+.tactical-beam-h {
+  height: 1px;
+  width: 200px;
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(200, 255, 0, 0.35) 50%,
+    transparent 100%
+  );
+  will-change: transform, opacity;
+  animation: trace-beam-h 13s linear -4s infinite;
+}
+
+[data-paused='true'] .tactical-grid-idle,
+[data-paused='true'] .tactical-beam-v,
+[data-paused='true'] .tactical-beam-h {
+  animation-play-state: paused;
+}
+
 /* Hover guard for fine pointers only */
 @media (hover: hover) and (pointer: fine) {
+  .cta-primary-lift:hover {
+    transform: translate3d(0, -1px, 0);
+  }
+
+  .cta-primary-lift:hover .cta-arrow-glide {
+    transform: translate3d(4px, 0, 0);
+  }
+
   .hover-hairline-lift {
     transition:
       border-color var(--duration-fast) var(--ease-tactical),

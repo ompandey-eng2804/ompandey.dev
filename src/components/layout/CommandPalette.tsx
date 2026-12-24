@@ -219,7 +219,7 @@ export function CommandPalette() {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
           onClick={closeCommand}
-          className="fixed inset-0 z-[120] flex items-start justify-center bg-void/90 px-4 pt-16 md:pt-24"
+          className="fixed inset-0 z-[120] flex items-start justify-center bg-void/85 px-4 pt-16 backdrop-blur-sm md:pt-24"
         >
           <motion.div
             initial={{ opacity: 0, y: 8, scale: 0.99 }}
@@ -253,7 +253,7 @@ export function CommandPalette() {
             </div>
 
             {/* Results List */}
-            <div className="max-h-[min(58dvh,420px)] overflow-y-auto py-2">
+            <div className="max-h-[min(64dvh,480px)] overflow-y-auto py-2 pb-3">
               {grouped.length === 0 ? (
                 <div className="px-4 py-8 text-center font-mono text-[12px] text-text-muted">
                   No matching commands

@@ -202,7 +202,9 @@ export function IndexPreviewPanel({ section }: IndexPreviewPanelProps) {
             className="flex items-center justify-between gap-4 py-3 font-mono text-[11px] tracking-[0.04em]"
           >
             <div className="flex min-w-0 items-center gap-4">
-              <span className="tabular-nums w-16 shrink-0 text-text-muted">{item.code}</span>
+              <span className="tabular-nums w-20 shrink-0 whitespace-nowrap text-text-muted">
+                {item.code}
+              </span>
               <span className="truncate text-text-primary">{item.label}</span>
             </div>
             <span className="shrink-0 text-text-secondary">{item.meta}</span>

@@ -12,6 +12,7 @@ const config: Config = {
         'border-active': 'var(--border-active)',
         'text-primary': 'var(--text-primary)',
         'text-secondary': 'var(--text-secondary)',
+        'text-proof': 'var(--text-proof)',
         'text-muted': 'var(--text-muted)',
         accent: 'var(--accent)',
         'accent-soft': 'var(--accent-soft)',
