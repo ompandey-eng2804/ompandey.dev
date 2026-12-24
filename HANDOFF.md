@@ -1,0 +1,5 @@
+# HANDOFF.md
+- Done: Phase 1 foundation (Vite+React+TS strict, Tailwind token map, `src/styles/tokens.css`, `src/index.css`, `index.html`, `vercel.json` CSP/security headers, `src/data/*`, `AppUIContext`, hooks, `Navbar`, `IndexOverlay` + `IndexPreviewPanel`, `CommandPalette`, `Toast`, Phase-1 `App.tsx` anchor shell).
+- Locked: `src/styles/tokens.css`, `src/index.css`, `vercel.json`, `src/data/*`, `src/context/AppUIContext.tsx`, `src/hooks/*`, `src/components/layout/Navbar.tsx`, `src/components/layout/IndexOverlay.tsx`, `src/components/layout/CommandPalette.tsx`, `src/components/ui/Toast.tsx`.
+- Next: Phase 2 — Hero Section (`HeroSection.tsx`), WebGL2/GLSL ASCII-to-Photo Portrait Engine (`src/engines/webglAsciiPortrait.ts` + `portraitFallback.ts` + `PortraitCanvas.tsx`), and Kinetic Outlined Marquee (`MarqueeSection.tsx`).
+- Open Notes: LinkedIn URL in `src/data/profile.ts` is marked placeholder; `public/resume/Om_Pandey_Resume.pdf`, `public/portrait/om-studio.webp`, and `public/credentials/*.webp` assets pending; browser DevTools visual verification needs Chrome remote debugging enabled (`chrome://inspect/#remote-debugging`).

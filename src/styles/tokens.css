@@ -1,0 +1,48 @@
+:root {
+  /* Surfaces (60-30-10 Obsidian Tactical Dark) */
+  --bg-void: #050507;
+  --bg-surface: #0D0D12;
+  --bg-elevated: #15151D;
+
+  /* Borders */
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-active: rgba(255, 255, 255, 0.22);
+
+  /* Typography */
+  --text-primary: #F4F4F5;
+  --text-secondary: #9494A3;
+  --text-muted: #52525E;
+
+  /* Single Primary Accent (<= 10% visual area per viewport) */
+  --accent: #FF4D00;
+  --accent-soft: rgba(255, 77, 0, 0.12);
+
+  /* Semantic Status (availability pulse dot ONLY) */
+  --status-live: #22C55E;
+
+  /* Typography Families */
+  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Motion Physics */
+  --ease-tactical: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 200ms;
+  --duration-base: 260ms;
+  --duration-slow: 320ms;
+
+  /* Layout Tokens */
+  --header-height: 64px;
+  --container-max: 1440px;
+  --gutter-desktop: 48px;
+  --gutter-mobile: 20px;
+
+  /* Elevation / Stacking */
+  --z-base: 1;
+  --z-sticky: 20;
+  --z-header: 40;
+  --z-drawer: 60;
+  --z-overlay: 80;
+  --z-palette: 100;
+  --z-toast: 120;
+}
