@@ -11,9 +11,25 @@ dist/
 dist-ssr/
 *.local
 
+# Environment & secrets
+.env
+.env.*
+
 # Editor & OS
 .DS_Store
 Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Local AI agent & tooling configs
+.agent/
+.claude/
+.antigravity/
+skills/
+.claudemem/
+.graphify/
+
+# Raw camera images
+*.heif
+*.heic
