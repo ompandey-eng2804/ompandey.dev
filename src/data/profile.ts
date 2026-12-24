@@ -49,6 +49,16 @@ export const PROFILE: ProfileConfig = {
       external: false,
     },
   ],
+  contact: {
+    eyebrow: '06 · CONTACT',
+    availability: 'INDORE, IN · OPEN FOR INTERNSHIPS & HACKATHONS',
+    headlinePrimary: "Let's build systems",
+    headlineAccentLine: "that don't break",
+    subheadline:
+      'Available for cyber security engineering internships, systems projects, and national hackathons.',
+    copyrightLocation: '© 2026 OM PANDEY · INDORE, INDIA',
+    keyboardHint: 'Press ⌘K anywhere to navigate',
+  },
 };
 
 export const MARQUEE_DISCIPLINES: readonly string[] = [

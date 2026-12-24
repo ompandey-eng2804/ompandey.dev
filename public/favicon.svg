@@ -1,6 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="4" fill="#050507" />
-  <rect x="2" y="2" width="60" height="60" rx="3" stroke="rgba(255,255,255,0.14)" stroke-width="1.5" />
-  <path d="M16 44V20H28L34 32L40 20H48V44H42V30L36 42H32L26 30V44H16Z" fill="#F4F4F5" />
-  <rect x="44" y="14" width="6" height="6" fill="#FF4D00" />
+  <rect width="64" height="64" rx="8" fill="#050507" />
+  <rect
+    x="1.5"
+    y="1.5"
+    width="61"
+    height="61"
+    rx="6.5"
+    stroke="#FFFFFF"
+    stroke-opacity="0.14"
+    stroke-width="1.5"
+  />
+  <path
+    fill-rule="evenodd"
+    clip-rule="evenodd"
+    d="M14 20H30V44H14V20ZM19 25V39H25V25H19Z"
+    fill="#F4F4F5"
+  />
+  <path
+    fill-rule="evenodd"
+    clip-rule="evenodd"
+    d="M34 20H50V35H39V44H34V20ZM39 25V30H45V25H39Z"
+    fill="#F4F4F5"
+  />
+  <circle cx="51" cy="13" r="3.5" fill="#C8FF00" />
 </svg>

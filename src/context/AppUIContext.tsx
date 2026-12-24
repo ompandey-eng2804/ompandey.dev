@@ -30,6 +30,10 @@ interface AppUIContextValue {
   toggleCommand: () => void;
   selectedBuildId: string | null;
   selectBuild: (buildId: string | null) => void;
+  selectedCredentialId: string | null;
+  selectCredential: (credentialId: string | null) => void;
+  terminalFocusRequestId: number;
+  requestTerminalFocus: () => void;
   portraitMode: PortraitMode;
   setPortraitMode: (mode: PortraitMode) => void;
   toast: ToastState | null;
@@ -45,6 +49,8 @@ export function AppUIProvider({ children }: { children: ReactNode }) {
   const [isIndexOpen, setIsIndexOpen] = useState(false);
   const [isCommandOpen, setIsCommandOpen] = useState(false);
   const [selectedBuildId, setSelectedBuildId] = useState<string | null>(null);
+  const [selectedCredentialId, setSelectedCredentialId] = useState<string | null>(null);
+  const [terminalFocusRequestId, setTerminalFocusRequestId] = useState(0);
   const [portraitMode, setPortraitMode] = useState<PortraitMode>('ascii');
   const [toast, setToast] = useState<ToastState | null>(null);
   const toastTimerRef = useRef<number | null>(null);
@@ -108,11 +114,25 @@ export function AppUIProvider({ children }: { children: ReactNode }) {
   const selectBuild = useCallback((buildId: string | null) => {
     setSelectedBuildId(buildId);
     if (buildId) {
+      setSelectedCredentialId(null);
       setIsCommandOpen(false);
       setIsIndexOpen(false);
       const buildsEl = document.getElementById('builds');
       buildsEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
+  }, []);
+
+  const selectCredential = useCallback((credentialId: string | null) => {
+    setSelectedCredentialId(credentialId);
+    if (credentialId) {
+      setSelectedBuildId(null);
+      setIsCommandOpen(false);
+      setIsIndexOpen(false);
+    }
+  }, []);
+
+  const requestTerminalFocus = useCallback(() => {
+    setTerminalFocusRequestId((prev) => prev + 1);
   }, []);
 
   const scrollToSection = useCallback((sectionId: SectionId) => {
@@ -139,6 +159,10 @@ export function AppUIProvider({ children }: { children: ReactNode }) {
       toggleCommand,
       selectedBuildId,
       selectBuild,
+      selectedCredentialId,
+      selectCredential,
+      terminalFocusRequestId,
+      requestTerminalFocus,
       portraitMode,
       setPortraitMode,
       toast,
@@ -158,6 +182,10 @@ export function AppUIProvider({ children }: { children: ReactNode }) {
       toggleCommand,
       selectedBuildId,
       selectBuild,
+      selectedCredentialId,
+      selectCredential,
+      terminalFocusRequestId,
+      requestTerminalFocus,
       portraitMode,
       toast,
       showToast,

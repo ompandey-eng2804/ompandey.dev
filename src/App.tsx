@@ -1,14 +1,30 @@
+import { lazy, Suspense } from 'react';
 import { CommandPalette } from '@/components/layout/CommandPalette';
 import { IndexOverlay } from '@/components/layout/IndexOverlay';
 import { Navbar } from '@/components/layout/Navbar';
+import { ContactFooterSection } from '@/components/sections/ContactFooterSection';
+import { CredentialsLedger } from '@/components/sections/CredentialsLedger';
 import { FlagshipBuildsSection } from '@/components/sections/FlagshipBuildsSection';
 import { HeroSection } from '@/components/sections/HeroSection';
 import { KineticMarquee } from '@/components/sections/KineticMarquee';
-import { BuildDossierDrawer } from '@/components/ui/BuildDossierDrawer';
+import { SecurityLogSection } from '@/components/sections/SecurityLogSection';
+import { TerminalSection } from '@/components/sections/TerminalSection';
 import { Toast } from '@/components/ui/Toast';
 import { AppUIProvider } from '@/context/AppUIContext';
 import { useActiveSection } from '@/hooks/useActiveSection';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
+
+const BuildDossierDrawer = lazy(() =>
+  import('@/components/ui/BuildDossierDrawer').then((m) => ({
+    default: m.BuildDossierDrawer,
+  })),
+);
+
+const CredentialLightbox = lazy(() =>
+  import('@/components/ui/CredentialLightbox').then((m) => ({
+    default: m.CredentialLightbox,
+  })),
+);
 
 function PortfolioShell() {
   useKeyboardShortcuts();
@@ -26,20 +42,21 @@ function PortfolioShell() {
       <Navbar />
       <IndexOverlay />
       <CommandPalette />
-      <BuildDossierDrawer />
+      <Suspense fallback={null}>
+        <BuildDossierDrawer />
+        <CredentialLightbox />
+      </Suspense>
       <Toast />
 
       <main className="relative z-base">
         <HeroSection />
         <KineticMarquee />
         <FlagshipBuildsSection />
-
-        {/* Clean section anchors for upcoming Phases 4-5 */}
-        <div id="terminal" className="scroll-mt-header" />
-        <div id="log" className="scroll-mt-header" />
-        <div id="credentials" className="scroll-mt-header" />
-        <div id="contact" className="scroll-mt-header" />
+        <TerminalSection />
+        <SecurityLogSection />
+        <CredentialsLedger />
       </main>
+      <ContactFooterSection />
     </div>
   );
 }

@@ -7,9 +7,17 @@ export function useCopyToClipboard() {
   return useCallback(
     async (text: string, toastMessage = 'COPIED TO CLIPBOARD') => {
       try {
+        let copied = false;
         if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(text);
-        } else {
+          try {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          } catch {
+            copied = false;
+          }
+        }
+
+        if (!copied) {
           const textarea = document.createElement('textarea');
           textarea.value = text;
           textarea.setAttribute('readonly', '');
@@ -17,10 +25,11 @@ export function useCopyToClipboard() {
           textarea.style.left = '-9999px';
           document.body.appendChild(textarea);
           textarea.select();
-          document.execCommand('copy');
+          copied = document.execCommand('copy');
           document.body.removeChild(textarea);
         }
-        showToast(toastMessage);
+
+        showToast(copied ? toastMessage : `COPY FAILED — ${text}`);
       } catch {
         showToast(`COPY FAILED — ${text}`);
       }

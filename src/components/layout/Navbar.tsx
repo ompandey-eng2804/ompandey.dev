@@ -15,8 +15,10 @@ export function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-[110] h-header w-full border-b border-hairline ${
-        isIndexOpen ? 'bg-void' : 'bg-void/90 md:backdrop-blur-md'
+      className={`sticky top-0 h-header w-full border-b border-hairline ${
+        isIndexOpen
+          ? 'z-[110] bg-void'
+          : 'z-[80] bg-[#050507]/95 backdrop-blur-md'
       }`}
     >
       <div className="mx-auto flex h-full max-w-container items-center justify-between px-5 md:px-12">

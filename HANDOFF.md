@@ -1,5 +1,5 @@
 # HANDOFF.md
-- Done: Phase 1, 2 & 3 + Phase 3 surgical polish complete — full-headroom portrait UV crop (`PORTRAIT_CROP_ZOOM = 1.06`, `TOP_OFFSET = 0.0`), ~1.2s/~1.0s `KineticName` decode cadence, CSP-safe `simple-icons` official SVG `TechIcon`/`TechBadge` (zero layer prefixes), de-cluttered `RotatingRing`, filtered `SentinelPipelineVisual`, enlarged `ArchitectureDiagram`, real GitHub repo URLs, and toast removed from `selectBuild`.
-- Locked: `HeroSection.tsx`, `HeroPortrait.tsx`, `webglAsciiPortrait.ts`, `portraitFallback.ts`, `KineticName.tsx`, `TacticalGridBackdrop.tsx`, `KineticMarquee.tsx`, `IndexOverlay.tsx`, `FlagshipBuildsSection.tsx`, `BuildDossierDrawer.tsx`, `ArchitectureDiagram.tsx`, `RotatingRing.tsx`, `TechIcon.tsx`, `TechBadge.tsx`.
-- Next: Enable Chrome remote debugging (`chrome://inspect/#remote-debugging`) to verify localhost at 1440x900 & 375x812 + commit Phase 3, then Phase 4 (`TerminalSection.tsx`, `LogSection.tsx`, Credentials Lightbox).
-- Open Notes: `public/resume/Om_Pandey_Resume.pdf`, `public/credentials/*.webp`, and LinkedIn URL pending.
+- Done: Phases 1–5 complete — Hero & WebGL2 ASCII portrait, Kinetic Marquee, Flagship Builds + Dossier Drawer, Interactive Terminal, Security Log (2025 sticky fade fixed) + Credentials Lightbox, ContactFooterSection, custom OP+#C8FF00 favicon, OG meta, SPA rewrites in vercel.json, and mobile/perf audit passed.
+- Locked: All core sections (`HeroSection`, `KineticMarquee`, `FlagshipBuildsSection`, `TerminalSection`, `SecurityLogSection`, `CredentialsLedger`, `ContactFooterSection`) and overlays (`Navbar`, `IndexOverlay`, `CommandPalette`, `BuildDossierDrawer`, `CredentialLightbox`).
+- Next: Production deployment on Vercel; optional replacement of placeholder LinkedIn URL and resume PDF when ready.
+- Open Notes: `public/resume/Om_Pandey_Resume.pdf` and `PROFILE.linkedin.url` (`src/data/profile.ts`) are safely guarded until updated.

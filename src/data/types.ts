@@ -15,6 +15,16 @@ export interface ProfileLink {
   placeholderNote?: string;
 }
 
+export interface ContactConfig {
+  eyebrow: string;
+  availability: string;
+  headlinePrimary: string;
+  headlineAccentLine: string;
+  subheadline: string;
+  copyrightLocation: string;
+  keyboardHint: string;
+}
+
 export interface ProfileConfig {
   monogram: string;
   name: string;
@@ -36,6 +46,7 @@ export interface ProfileConfig {
   };
   focusAreas: readonly string[];
   links: readonly ProfileLink[];
+  contact: ContactConfig;
 }
 
 export interface ArchitectureNode {
@@ -88,7 +99,7 @@ export interface FlagshipBuild {
   links: BuildLinks;
 }
 
-export type LogCategory = 'LEADERSHIP' | 'SECURITY' | 'CLOUD' | 'INCUBATION' | 'CTF';
+export type LogCategory = 'HACKATHON' | 'SECURITY' | 'CLOUD' | 'INCUBATION' | 'SYSTEMS';
 
 export interface LogEntry {
   id: string;
@@ -119,6 +130,13 @@ export interface TerminalOutputLine {
   text: string;
   tone?: TerminalLineTone;
   actionBuildId?: string;
+  actionCredentialId?: string;
+}
+
+export interface TerminalCommandResult {
+  lines: readonly TerminalOutputLine[];
+  sideEffect?: 'download-resume' | 'clear';
+  openBuildId?: string;
 }
 
 export interface TerminalCommandSpec {
@@ -126,8 +144,7 @@ export interface TerminalCommandSpec {
   aliases?: readonly string[];
   description: string;
   usage: string;
-  execute: () => readonly TerminalOutputLine[];
-  sideEffect?: 'download-resume' | 'clear';
+  execute: (args?: string) => TerminalCommandResult;
 }
 
 export interface NavPreviewItem {

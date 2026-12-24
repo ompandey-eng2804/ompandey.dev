@@ -302,6 +302,22 @@
     transform: translate3d(3px, 0, 0);
     color: var(--accent);
   }
+
+  .ledger-row-interactive {
+    transition: background-color var(--duration-fast) var(--ease-tactical);
+  }
+
+  .ledger-row-interactive:hover {
+    background-color: var(--bg-surface);
+  }
+
+  .ledger-row-interactive:hover .ledger-verify-cta {
+    color: var(--accent);
+  }
+
+  .ledger-row-interactive:hover .ledger-verify-arrow {
+    transform: translate3d(4px, 0, 0);
+  }
 }
 
 /* Slow continuous rotating SVG ring for Featured Spotlight */

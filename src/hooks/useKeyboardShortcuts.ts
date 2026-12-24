@@ -6,10 +6,12 @@ export function useKeyboardShortcuts(): void {
     isCommandOpen,
     isIndexOpen,
     selectedBuildId,
+    selectedCredentialId,
     toggleCommand,
     closeCommand,
     closeIndex,
     selectBuild,
+    selectCredential,
   } = useAppUI();
 
   useEffect(() => {
@@ -25,6 +27,11 @@ export function useKeyboardShortcuts(): void {
         if (isCommandOpen) {
           event.preventDefault();
           closeCommand();
+          return;
+        }
+        if (selectedCredentialId !== null) {
+          event.preventDefault();
+          selectCredential(null);
           return;
         }
         if (selectedBuildId !== null) {
@@ -45,9 +52,11 @@ export function useKeyboardShortcuts(): void {
     isCommandOpen,
     isIndexOpen,
     selectedBuildId,
+    selectedCredentialId,
     toggleCommand,
     closeCommand,
     closeIndex,
     selectBuild,
+    selectCredential,
   ]);
 }

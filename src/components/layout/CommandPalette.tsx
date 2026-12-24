@@ -18,6 +18,7 @@ import { NAVIGATION_SECTIONS } from '@/data/navigation';
 import { PROFILE } from '@/data/profile';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
+import { isResumePdfAvailable, triggerResumeDownload } from '@/utils/resume';
 
 interface PaletteItem {
   id: string;
@@ -59,8 +60,10 @@ export function CommandPalette() {
     closeCommand,
     scrollToSection,
     selectBuild,
+    requestTerminalFocus,
     portraitMode,
     setPortraitMode,
+    showToast,
   } = useAppUI();
   const copyToClipboard = useCopyToClipboard();
   const [query, setQuery] = useState('');
@@ -83,9 +86,15 @@ export function CommandPalette() {
     const navItems: PaletteItem[] = NAVIGATION_SECTIONS.map((sec) => ({
       id: `nav-${sec.id}`,
       group: 'NAVIGATION',
-      label: `${sec.index} · ${sec.label}`,
+      label:
+        sec.id === 'terminal'
+          ? `${sec.index} · Launch Interactive Terminal`
+          : `${sec.index} · ${sec.label}`,
       hint: sec.shortcut,
-      keywords: `${sec.index} ${sec.label} ${sec.summary}`,
+      keywords:
+        sec.id === 'terminal'
+          ? `${sec.index} ${sec.label} Launch Interactive Terminal cli shell ${sec.summary}`
+          : `${sec.index} ${sec.label} ${sec.summary}`,
       icon:
         sec.id === 'terminal'
           ? 'terminal'
@@ -98,7 +107,12 @@ export function CommandPalette() {
                 : sec.id === 'contact'
                   ? 'mail'
                   : 'nav',
-      run: () => scrollToSection(sec.id),
+      run: () => {
+        scrollToSection(sec.id);
+        if (sec.id === 'terminal') {
+          requestTerminalFocus();
+        }
+      },
     }));
 
     const buildItems: PaletteItem[] = FLAGSHIP_BUILDS.map((build, idx) => ({
@@ -132,8 +146,15 @@ export function CommandPalette() {
         keywords: 'resume pdf cv download',
         icon: 'resume',
         run: () => {
-          window.open(PROFILE.resumePath, '_blank', 'noopener,noreferrer');
           closeCommand();
+          void isResumePdfAvailable().then((available) => {
+            if (available) {
+              triggerResumeDownload();
+              showToast('Downloading Om_Pandey_Resume.pdf');
+            } else {
+              showToast(`Resume PDF sync pending — copy ${PROFILE.email}`);
+            }
+          });
         },
       },
       {
@@ -163,7 +184,16 @@ export function CommandPalette() {
     ];
 
     return [...navItems, ...buildItems, ...actionItems];
-  }, [scrollToSection, selectBuild, copyToClipboard, closeCommand, portraitMode, setPortraitMode]);
+  }, [
+    scrollToSection,
+    selectBuild,
+    requestTerminalFocus,
+    copyToClipboard,
+    closeCommand,
+    portraitMode,
+    setPortraitMode,
+    showToast,
+  ]);
 
   const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -246,7 +276,7 @@ export function CommandPalette() {
                 type="button"
                 onClick={closeCommand}
                 aria-label="Close command palette"
-                className="inline-flex min-h-[36px] shrink-0 items-center rounded-[2px] border border-hairline bg-elevated px-2.5 font-mono text-[10px] tracking-[0.08em] text-text-secondary hover:border-active hover:text-text-primary"
+                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-[2px] border border-hairline bg-elevated px-2.5 font-mono text-[10px] tracking-[0.08em] text-text-secondary hover:border-active hover:text-text-primary"
               >
                 ESC
               </button>
