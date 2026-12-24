@@ -140,7 +140,7 @@ export function SecurityLogSection() {
     <section
       id="log"
       aria-labelledby="log-heading"
-      className="scroll-mt-header overflow-x-clip border-b border-hairline py-20 md:py-28"
+      className="scroll-mt-28 overflow-x-clip border-b border-hairline py-20 md:py-28"
     >
       <div className="mx-auto max-w-container px-5 md:px-12">
         {/* Section Header */}

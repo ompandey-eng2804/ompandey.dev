@@ -1,8 +1,8 @@
 :root {
-  /* Surfaces (60-30-10 Obsidian Tactical Dark) */
+  /* Surfaces (60-30-10 Anodized Obsidian Tactical Dark) */
   --bg-void: #050507;
-  --bg-surface: #0D0D12;
-  --bg-elevated: #15151D;
+  --bg-surface: #0B0B10;
+  --bg-elevated: #14141C;
 
   /* Borders */
   --border-hairline: rgba(255, 255, 255, 0.08);

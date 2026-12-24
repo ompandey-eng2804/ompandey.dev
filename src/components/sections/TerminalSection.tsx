@@ -223,7 +223,7 @@ export function TerminalSection() {
     <section
       id="terminal"
       aria-labelledby="terminal-heading"
-      className="scroll-mt-header border-b border-hairline py-20 md:py-28"
+      className="scroll-mt-28 border-b border-hairline py-20 md:py-28"
     >
       <div className="mx-auto max-w-container px-5 md:px-12">
         {/* Section Header */}

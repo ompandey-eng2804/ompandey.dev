@@ -7,6 +7,7 @@ import { CredentialsLedger } from '@/components/sections/CredentialsLedger';
 import { FlagshipBuildsSection } from '@/components/sections/FlagshipBuildsSection';
 import { HeroSection } from '@/components/sections/HeroSection';
 import { KineticMarquee } from '@/components/sections/KineticMarquee';
+import { OffTheClockSection } from '@/components/sections/OffTheClockSection';
 import { SecurityLogSection } from '@/components/sections/SecurityLogSection';
 import { TerminalSection } from '@/components/sections/TerminalSection';
 import { ClickFeedback } from '@/components/ui/ClickFeedback';
@@ -57,6 +58,7 @@ function PortfolioShell() {
         <TerminalSection />
         <SecurityLogSection />
         <CredentialsLedger />
+        <OffTheClockSection />
       </main>
       <ContactFooterSection />
     </div>

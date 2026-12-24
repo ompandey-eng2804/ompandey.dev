@@ -4,6 +4,7 @@ export type SectionId =
   | 'terminal'
   | 'log'
   | 'credentials'
+  | 'off-the-clock'
   | 'contact';
 
 export interface ProfileLink {
@@ -13,6 +14,14 @@ export interface ProfileLink {
   external: boolean;
   isPlaceholder?: boolean;
   placeholderNote?: string;
+}
+
+export interface OffTheClockItem {
+  id: 'music' | 'badminton' | 'gaming';
+  index: string;
+  category: string;
+  title: string;
+  description: string;
 }
 
 export interface ContactConfig {
@@ -91,6 +100,7 @@ export interface FlagshipBuild {
   bentoSpan: 'wide' | 'narrow';
   spotlight?: boolean;
   metrics: readonly string[];
+  previewImage?: string;
   problem: string;
   engineeringChallenge: string;
   architectureNodes: readonly ArchitectureNode[];

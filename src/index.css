@@ -446,6 +446,30 @@
   animation: terminal-cursor-blink 1.05s steps(1, end) infinite;
 }
 
+/* Off The Clock 4-bar CSS equalizer (strictly transform: scaleY GPU-only, paused at rest) */
+@keyframes eq-bar-dance {
+  0%,
+  100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.otc-eq-bar {
+  transform-origin: bottom center;
+  will-change: transform;
+  animation: eq-bar-dance 0.85s var(--ease-tactical) infinite;
+  animation-play-state: paused;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .otc-music-col:hover .otc-eq-bar {
+    animation-play-state: running;
+  }
+}
+
 /* Reduced motion compliance */
 @media (prefers-reduced-motion: reduce) {
   html {

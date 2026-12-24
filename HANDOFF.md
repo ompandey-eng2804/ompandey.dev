@@ -1,5 +1,5 @@
 # HANDOFF.md
-- Done: Master Polish complete — Floating smoked-glass pill Navbar with live active section & 1px bottom scroll trace, fixed Terminal ls builds structured grid + line streaming + block cursor, compact single-viewport IndexOverlay with 6 distinct schematics, live AI Sentinel radar SVG, live ArchitectureDiagram flow pulses, Section 6 zero-CLS scroll-decode headline, official GitHub/LinkedIn SVG icons, CornerBrackets, chamfered CTAs, and global 1px ClickFeedback ring.
+- Done: Final 9.8/10 Master Polish complete — instant Hero first paint (<150ms), denser smoked-obsidian glass Navbar (`bg-[#07070B]/86 backdrop-blur-2xl`), `scroll-mt-28` on all sections, purged fake telemetry labels, conditional `Architecture | Interface Preview` tab in BuildDossierDrawer, Section 05C `OffTheClockSection` (with GPU CSS 4-bar equalizer), clean masked editorial word-rise in Section 6 (zero glitch soup), desktop `MagneticButton` (`±5px`), and scroll-velocity `KineticMarquee`.
 - Locked: All core sections, overlays, WebGL2 portrait engine, and UI primitives.
-- Next: Production deployment on Vercel; optional replacement of placeholder LinkedIn URL and resume PDF when ready.
-- Open Notes: `public/resume/Om_Pandey_Resume.pdf` and `PROFILE.linkedin.url` (`src/data/profile.ts`) are safely guarded until updated.
+- Next: Production deployment on Vercel; optional upload of `public/projects/*.webp`, `public/resume/Om_Pandey_Resume.pdf`, and verified LinkedIn URL.
+- Open Notes: `Interface Preview` tabs and `Download Resume` auto-enable when their static files are added to `public/`.

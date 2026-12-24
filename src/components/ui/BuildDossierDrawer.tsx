@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, ArrowUpRight, ExternalLink, X } from 'lucide-react';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArchitectureDiagram } from '@/components/ui/ArchitectureDiagram';
 import { TechBadge } from '@/components/ui/TechBadge';
 import { TechIcon } from '@/components/ui/TechIcon';
@@ -9,11 +9,14 @@ import { FLAGSHIP_BUILDS } from '@/data/builds';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 
 const TACTICAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+type DrawerVisualTab = 'architecture' | 'preview';
 
 export function BuildDossierDrawer() {
   const { selectedBuildId, selectBuild } = useAppUI();
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const [activeVisualTab, setActiveVisualTab] = useState<DrawerVisualTab>('architecture');
+  const [availablePreviews, setAvailablePreviews] = useState<Record<string, boolean>>({});
 
   const activeIndex = useMemo(
     () => FLAGSHIP_BUILDS.findIndex((b) => b.id === selectedBuildId),
@@ -24,15 +27,36 @@ export function BuildDossierDrawer() {
   useBodyScrollLock(Boolean(activeBuild));
 
   useEffect(() => {
-    if (activeBuild) {
-      scrollContainerRef.current?.scrollTo({ top: 0 });
-      const timer = window.setTimeout(() => {
-        closeButtonRef.current?.focus();
-      }, 40);
-      return () => window.clearTimeout(timer);
+    if (!activeBuild) return undefined;
+    setActiveVisualTab('architecture');
+    scrollContainerRef.current?.scrollTo({ top: 0 });
+    const timer = window.setTimeout(() => {
+      closeButtonRef.current?.focus();
+    }, 40);
+
+    let cancelled = false;
+    const previewUrl = activeBuild.previewImage;
+    if (previewUrl && availablePreviews[activeBuild.id] === undefined) {
+      void fetch(previewUrl, { method: 'HEAD' })
+        .then((res) => {
+          const ct = (res.headers.get('content-type') ?? '').toLowerCase();
+          const exists = res.ok && ct.startsWith('image/');
+          if (!cancelled) {
+            setAvailablePreviews((prev) => ({ ...prev, [activeBuild.id]: exists }));
+          }
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setAvailablePreviews((prev) => ({ ...prev, [activeBuild.id]: false }));
+          }
+        });
     }
-    return undefined;
-  }, [activeBuild]);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [activeBuild, availablePreviews]);
 
   const handleClose = () => selectBuild(null);
 
@@ -139,21 +163,72 @@ export function BuildDossierDrawer() {
                 </div>
               </div>
 
-              {/* 2. System Architecture Diagram */}
+              {/* 2. System Architecture Diagram / Optional Interface Preview */}
               <section aria-label="System architecture schematic">
-                <div className="mb-3 flex items-center justify-between">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
                   <h3 className="font-mono text-[11px] uppercase tracking-[0.1em] text-text-secondary">
-                    01 · Architecture Pipeline
+                    01 · {activeVisualTab === 'preview' ? 'Interface Preview' : 'Architecture Pipeline'}
                   </h3>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-text-muted">
-                    DATA FLOW
-                  </span>
+
+                  {activeBuild.previewImage && availablePreviews[activeBuild.id] === true ? (
+                    <div
+                      role="tablist"
+                      aria-label="Build visual view"
+                      className="inline-flex items-center gap-1 rounded-full border border-hairline bg-void p-1"
+                    >
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={activeVisualTab === 'architecture'}
+                        onClick={() => setActiveVisualTab('architecture')}
+                        className={`min-h-[32px] rounded-full px-3 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors duration-fast active:scale-[0.975] ${
+                          activeVisualTab === 'architecture'
+                            ? 'bg-elevated text-text-primary'
+                            : 'text-text-secondary hover:text-text-primary'
+                        }`}
+                      >
+                        Architecture
+                      </button>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={activeVisualTab === 'preview'}
+                        onClick={() => setActiveVisualTab('preview')}
+                        className={`min-h-[32px] rounded-full px-3 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors duration-fast active:scale-[0.975] ${
+                          activeVisualTab === 'preview'
+                            ? 'bg-elevated text-accent'
+                            : 'text-text-secondary hover:text-text-primary'
+                        }`}
+                      >
+                        Interface Preview
+                      </button>
+                    </div>
+                  ) : (
+                    <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-text-muted">
+                      DATA FLOW
+                    </span>
+                  )}
                 </div>
-                <ArchitectureDiagram
-                  title={activeBuild.title}
-                  nodes={activeBuild.architectureNodes}
-                  edges={activeBuild.architectureEdges}
-                />
+
+                {activeVisualTab === 'preview' &&
+                activeBuild.previewImage &&
+                availablePreviews[activeBuild.id] === true ? (
+                  <div className="overflow-hidden rounded-[4px] border border-hairline bg-void p-2">
+                    <img
+                      src={activeBuild.previewImage}
+                      alt={`${activeBuild.title} interface preview`}
+                      loading="lazy"
+                      decoding="async"
+                      className="aspect-[16/10] w-full rounded-[2px] bg-void object-cover"
+                    />
+                  </div>
+                ) : (
+                  <ArchitectureDiagram
+                    title={activeBuild.title}
+                    nodes={activeBuild.architectureNodes}
+                    edges={activeBuild.architectureEdges}
+                  />
+                )}
               </section>
 
               {/* 3. Problem Context */}

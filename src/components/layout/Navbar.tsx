@@ -17,6 +17,7 @@ const SECTION_LABELS: Record<SectionId, string> = {
   terminal: 'Terminal',
   log: 'Log',
   credentials: 'Credentials',
+  'off-the-clock': 'Off the Clock',
   contact: 'Contact',
 };
 
@@ -62,15 +63,15 @@ export function Navbar() {
     >
       <div
         style={{
-          backdropFilter: 'blur(18px) saturate(140%)',
-          WebkitBackdropFilter: 'blur(18px) saturate(140%)',
+          backdropFilter: 'blur(24px) saturate(140%)',
+          WebkitBackdropFilter: 'blur(24px) saturate(140%)',
         }}
-        className={`relative flex h-[54px] w-full items-center justify-between overflow-hidden rounded-full border border-white/[0.10] px-2.5 pl-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_12px_32px_rgba(0,0,0,0.45)] transition-colors duration-300 ease-tactical md:px-3 md:pl-5 ${
+        className={`relative flex h-[54px] w-full items-center justify-between overflow-hidden rounded-full border border-white/[0.11] px-2.5 pl-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.09),0_14px_36px_rgba(0,0,0,0.65)] transition-colors duration-300 ease-tactical md:px-3 md:pl-5 ${
           isIndexOpen
-            ? 'bg-[#0A0A0F]/92'
+            ? 'bg-[#07070B]/[0.95]'
             : isScrolled
-              ? 'bg-[#0A0A0F]/84'
-              : 'bg-[#0A0A0F]/72'
+              ? 'bg-[#07070B]/[0.92]'
+              : 'bg-[#07070B]/[0.86]'
         }`}
       >
         {/* Left: Monogram + live status + location */}

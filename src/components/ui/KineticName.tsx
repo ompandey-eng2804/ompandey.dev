@@ -18,9 +18,9 @@ interface DecodeTiming {
 }
 
 const INITIAL_DECODE: DecodeTiming = {
-  staggerMs: 95,
-  stepHoldMs: 85,
-  cipherSteps: 4, // ~1100ms sweep (+ 100ms start delay ≈ 1200ms total)
+  staggerMs: 62,
+  stepHoldMs: 56,
+  cipherSteps: 3, // Instant start on already-visible type, crisp ~670ms sweep
 };
 
 const WAVE_DECODE: DecodeTiming = {
@@ -105,9 +105,10 @@ export function KineticName({ text, id, className = '' }: KineticNameProps) {
       return undefined;
     }
 
-    const initTimer = window.setTimeout(() => {
+    // Start cipher reveal immediately on mount with zero blank delay
+    const initRaf = window.requestAnimationFrame(() => {
       triggerWave(INITIAL_DECODE, true);
-    }, 100);
+    });
 
     const intervalId = window.setInterval(() => {
       if (isInViewRef.current && !document.hidden) {
@@ -132,7 +133,7 @@ export function KineticName({ text, id, className = '' }: KineticNameProps) {
     }
 
     return () => {
-      window.clearTimeout(initTimer);
+      window.cancelAnimationFrame(initRaf);
       window.clearInterval(intervalId);
       observer?.disconnect();
       stopWave();
@@ -158,9 +159,9 @@ export function KineticName({ text, id, className = '' }: KineticNameProps) {
       <span className="sr-only">{text}</span>
       <motion.span
         aria-hidden="true"
-        initial={prefersReducedMotion ? false : { y: '100%', opacity: 0 }}
+        initial={prefersReducedMotion ? false : { y: '14%', opacity: 1 }}
         animate={{ y: '0%', opacity: 1 }}
-        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
         className="inline-block will-change-transform"
       >
         {Array.from(text).map((realChar, idx) => {

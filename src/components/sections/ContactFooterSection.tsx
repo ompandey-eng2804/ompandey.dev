@@ -1,26 +1,15 @@
 import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { ArrowUp, ArrowUpRight, Check, Copy, FileText } from 'lucide-react';
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { MagneticButton } from '@/components/ui/MagneticButton';
 import { TechIcon } from '@/components/ui/TechIcon';
 import { useAppUI } from '@/context/AppUIContext';
 import { PROFILE } from '@/data/profile';
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
 import { isResumePdfAvailable, triggerResumeDownload } from '@/utils/resume';
 
-const CIPHER_GLYPHS = '01/X#_%';
-const DECODE_COOLDOWN_MS = 1200;
-const STAGGER_MS = 28;
-const STEP_HOLD_MS = 52;
-const CIPHER_STEPS = 3;
-
-interface CharFrame {
-  char: string;
-  isCipher: boolean;
-}
-
-function buildFinalFrames(fullText: string): CharFrame[] {
-  return Array.from(fullText, (ch) => ({ char: ch, isCipher: false }));
-}
+const TACTICAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const REVEAL_COOLDOWN_MS = 1100;
 
 export function ContactFooterSection() {
   const { scrollToSection, showToast } = useAppUI();
@@ -29,145 +18,42 @@ export function ContactFooterSection() {
 
   const [copied, setCopied] = useState(false);
   const [isCheckingResume, setIsCheckingResume] = useState(false);
-  const [periodPopKey, setPeriodPopKey] = useState(0);
+  const [revealKey, setRevealKey] = useState(1);
 
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const copyTimerRef = useRef<number | null>(null);
-  const rafRef = useRef<number | null>(null);
   const wasInViewRef = useRef(false);
   const lastTriggerAtRef = useRef(0);
 
   const isInView = useInView(headingRef, { once: false, amount: 0.35 });
 
-  const line1 = PROFILE.contact.headlinePrimary;
-  const line2 = PROFILE.contact.headlineAccentLine;
-  const combinedHeadline = `${line1}\n${line2}`;
-
-  const [frames, setFrames] = useState<CharFrame[]>(() => buildFinalFrames(combinedHeadline));
-
-  const stopDecode = useCallback(() => {
-    if (rafRef.current !== null) {
-      window.cancelAnimationFrame(rafRef.current);
-      rafRef.current = null;
-    }
-  }, []);
-
-  const triggerScrollDecode = useCallback(() => {
-    if (prefersReducedMotion || document.hidden) {
-      setFrames(buildFinalFrames(combinedHeadline));
-      return;
-    }
-
-    const now = performance.now();
-    if (now - lastTriggerAtRef.current < DECODE_COOLDOWN_MS) return;
-    lastTriggerAtRef.current = now;
-
-    stopDecode();
-    const chars = Array.from(combinedHeadline);
-    const total = Math.max(1, chars.length);
-    const charWindowMs = STEP_HOLD_MS * CIPHER_STEPS;
-    const totalDurationMs = (total - 1) * STAGGER_MS + charWindowMs;
-    const startTime = performance.now();
-
-    const step = (ts: number) => {
-      const elapsed = ts - startTime;
-      if (elapsed >= totalDurationMs) {
-        setFrames(buildFinalFrames(combinedHeadline));
-        setPeriodPopKey((k) => k + 1);
-        rafRef.current = null;
-        return;
-      }
-
-      const nextFrames: CharFrame[] = chars.map((ch, idx) => {
-        if (ch === ' ' || ch === '\n') return { char: ch, isCipher: false };
-        const charElapsed = elapsed - idx * STAGGER_MS;
-        if (charElapsed < 0) {
-          // Pre-reveal subtle muted glyph lock
-          const preGlyph = CIPHER_GLYPHS[(idx * 5) % CIPHER_GLYPHS.length] ?? '#';
-          return { char: preGlyph, isCipher: true };
-        }
-        if (charElapsed < charWindowMs) {
-          const bucket = Math.floor(charElapsed / STEP_HOLD_MS);
-          const glyph =
-            CIPHER_GLYPHS[(idx * 3 + bucket + Math.floor(startTime)) % CIPHER_GLYPHS.length] ?? '#';
-          return { char: glyph, isCipher: true };
-        }
-        return { char: ch, isCipher: false };
-      });
-
-      setFrames(nextFrames);
-      rafRef.current = window.requestAnimationFrame(step);
-    };
-
-    rafRef.current = window.requestAnimationFrame(step);
-  }, [combinedHeadline, prefersReducedMotion, stopDecode]);
+  const line1Words = useMemo(() => PROFILE.contact.headlinePrimary.split(' '), []);
+  const line2Words = useMemo(() => PROFILE.contact.headlineAccentLine.split(' '), []);
+  const totalWords = line1Words.length + line2Words.length;
 
   useEffect(() => {
-    if (prefersReducedMotion) {
-      stopDecode();
-      setFrames(buildFinalFrames(combinedHeadline));
-      return undefined;
-    }
+    if (prefersReducedMotion) return undefined;
 
     if (isInView && !wasInViewRef.current) {
       wasInViewRef.current = true;
-      triggerScrollDecode();
+      const now = performance.now();
+      if (now - lastTriggerAtRef.current >= REVEAL_COOLDOWN_MS) {
+        lastTriggerAtRef.current = now;
+        setRevealKey((prev) => prev + 1);
+      }
     } else if (!isInView) {
       wasInViewRef.current = false;
     }
     return undefined;
-  }, [combinedHeadline, isInView, prefersReducedMotion, stopDecode, triggerScrollDecode]);
+  }, [isInView, prefersReducedMotion]);
 
   useEffect(() => {
     return () => {
-      stopDecode();
       if (copyTimerRef.current !== null) {
         window.clearTimeout(copyTimerRef.current);
       }
     };
-  }, [stopDecode]);
-
-  const line1Offset = 0;
-  const line2Offset = Array.from(line1).length + 1;
-
-  const line1Words = useMemo(() => line1.split(' '), [line1]);
-  const line2Words = useMemo(() => line2.split(' '), [line2]);
-
-  const renderAnimatedWords = (words: readonly string[], startOffset: number) => {
-    let cursor = startOffset;
-    return words.map((word, wIdx) => {
-      const wordStart = cursor;
-      const wordChars = Array.from(word);
-      cursor += wordChars.length + 1; // +1 for space
-
-      return (
-        <Fragment key={`${startOffset}-${wIdx}-${word}`}>
-          {wIdx > 0 ? ' ' : null}
-          <span className="inline-block whitespace-nowrap">
-            {wordChars.map((realChar, cIdx) => {
-              const globalIdx = wordStart + cIdx;
-              const frame = frames[globalIdx];
-              const displayChar = frame?.char ?? realChar;
-              const isCipher = Boolean(frame?.isCipher);
-
-              return (
-                <span key={`${globalIdx}-${realChar}`} className="relative inline-block">
-                  <span className="invisible select-none">{realChar}</span>
-                  <span
-                    className={`absolute inset-0 flex items-center justify-center transition-colors duration-75 ${
-                      isCipher ? 'font-mono text-[0.78em] text-accent' : 'text-text-primary'
-                    }`}
-                  >
-                    {displayChar}
-                  </span>
-                </span>
-              );
-            })}
-          </span>
-        </Fragment>
-      );
-    });
-  };
+  }, []);
 
   const handleCopyEmail = async () => {
     await copyToClipboard(PROFILE.email, `COPIED ${PROFILE.email}`);
@@ -197,11 +83,83 @@ export function ContactFooterSection() {
     }
   };
 
+  const renderWordLine = (
+    words: readonly string[],
+    startWordIndex: number,
+    options?: { withPeriod?: boolean; withUnderline?: boolean },
+  ) => {
+    return words.map((word, idx) => {
+      const wordOrder = startWordIndex + idx;
+      const isLastInLine = idx === words.length - 1;
+      const isUnderlinePhrase = Boolean(options?.withUnderline && idx >= 1);
+
+      return (
+        <Fragment key={`${revealKey}-${startWordIndex}-${word}-${idx}`}>
+          {idx > 0 ? ' ' : null}
+          <span className="relative inline-block overflow-hidden pb-[0.06em] -mb-[0.06em] align-bottom">
+            <motion.span
+              initial={prefersReducedMotion ? false : { y: '115%' }}
+              animate={{ y: '0%' }}
+              transition={
+                prefersReducedMotion
+                  ? { duration: 0 }
+                  : {
+                      duration: 0.65,
+                      delay: wordOrder * 0.055,
+                      ease: TACTICAL_EASE,
+                    }
+              }
+              className="inline-block will-change-transform"
+            >
+              {word}
+            </motion.span>
+
+            {isUnderlinePhrase && !prefersReducedMotion ? (
+              <motion.span
+                aria-hidden="true"
+                initial={{ scaleX: 0, opacity: 0.9 }}
+                animate={{ scaleX: [0, 1, 1], opacity: [0.9, 0.9, 0] }}
+                transition={{
+                  duration: 0.85,
+                  delay: (totalWords - 1) * 0.055 + 0.15,
+                  times: [0, 0.55, 1],
+                  ease: TACTICAL_EASE,
+                }}
+                className="pointer-events-none absolute bottom-[0.05em] left-0 right-0 h-px origin-left bg-accent"
+              />
+            ) : null}
+          </span>
+
+          {options?.withPeriod && isLastInLine ? (
+            <span className="inline-block overflow-hidden pb-[0.06em] -mb-[0.06em] align-bottom">
+              <motion.span
+                initial={prefersReducedMotion ? false : { y: '115%', scale: 0.8 }}
+                animate={{ y: '0%', scale: 1 }}
+                transition={
+                  prefersReducedMotion
+                    ? { duration: 0 }
+                    : {
+                        duration: 0.55,
+                        delay: totalWords * 0.055,
+                        ease: TACTICAL_EASE,
+                      }
+                }
+                className="inline-block text-accent will-change-transform"
+              >
+                .
+              </motion.span>
+            </span>
+          ) : null}
+        </Fragment>
+      );
+    });
+  };
+
   return (
     <footer
       id="contact"
       aria-labelledby="contact-heading"
-      className="scroll-mt-header py-24 md:py-32"
+      className="scroll-mt-28 py-24 md:py-32"
     >
       <div className="mx-auto max-w-container px-5 md:px-12">
         {/* Quiet Eyebrow */}
@@ -219,29 +177,23 @@ export function ContactFooterSection() {
           </span>
         </div>
 
-        {/* Hero-Scale Stacked Display Statement with Zero-CLS Scroll Decode */}
+        {/* Hero-Scale Stacked Display Statement with Masked Editorial Word Rise */}
         <h2
           ref={headingRef}
           id="contact-heading"
           className="mt-6 font-display text-[clamp(2.5rem,6.2vw,5.25rem)] font-bold leading-[0.96] tracking-[-0.04em] text-text-primary [text-wrap:balance]"
         >
           <span className="sr-only">
-            {line1} {line2}.
+            {PROFILE.contact.headlinePrimary} {PROFILE.contact.headlineAccentLine}.
           </span>
-          <span aria-hidden="true" className="block">
-            {renderAnimatedWords(line1Words, line1Offset)}
+          <span aria-hidden="true" className="block overflow-hidden">
+            {renderWordLine(line1Words, 0)}
           </span>
-          <span aria-hidden="true" className="block">
-            {renderAnimatedWords(line2Words, line2Offset)}
-            <motion.span
-              key={periodPopKey}
-              initial={prefersReducedMotion || periodPopKey === 0 ? false : { scale: 0.6, opacity: 0.4 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-              className="inline-block text-accent"
-            >
-              .
-            </motion.span>
+          <span aria-hidden="true" className="block overflow-hidden">
+            {renderWordLine(line2Words, line1Words.length, {
+              withPeriod: true,
+              withUnderline: true,
+            })}
           </span>
         </h2>
 
@@ -252,19 +204,21 @@ export function ContactFooterSection() {
 
         {/* High-Utility Action Bar */}
         <div className="mt-10 flex flex-wrap items-center gap-4">
-          <button
-            type="button"
-            onClick={handleCopyEmail}
-            aria-label={`Copy email address ${PROFILE.email}`}
-            className="cta-primary-lift btn-chamfer inline-flex min-h-[44px] max-w-full items-center gap-3 rounded-[4px] border border-text-primary bg-text-primary px-5 py-2.5 font-mono text-[13px] font-medium text-void transition-all duration-fast ease-tactical hover:bg-text-primary/95 active:scale-[0.975]"
-          >
-            <span className="truncate">{PROFILE.email}</span>
-            {copied ? (
-              <Check className="h-4 w-4 shrink-0 text-void" strokeWidth={1.75} aria-hidden="true" />
-            ) : (
-              <Copy className="h-4 w-4 shrink-0 text-void" strokeWidth={1.5} aria-hidden="true" />
-            )}
-          </button>
+          <MagneticButton maxOffset={5}>
+            <button
+              type="button"
+              onClick={handleCopyEmail}
+              aria-label={`Copy email address ${PROFILE.email}`}
+              className="cta-primary-lift btn-chamfer inline-flex min-h-[44px] max-w-full items-center gap-3 rounded-[4px] border border-text-primary bg-text-primary px-5 py-2.5 font-mono text-[13px] font-medium text-void transition-all duration-fast ease-tactical hover:bg-text-primary/95 active:scale-[0.975]"
+            >
+              <span className="truncate">{PROFILE.email}</span>
+              {copied ? (
+                <Check className="h-4 w-4 shrink-0 text-void" strokeWidth={1.75} aria-hidden="true" />
+              ) : (
+                <Copy className="h-4 w-4 shrink-0 text-void" strokeWidth={1.5} aria-hidden="true" />
+              )}
+            </button>
+          </MagneticButton>
 
           <button
             type="button"

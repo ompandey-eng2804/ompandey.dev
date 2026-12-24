@@ -441,9 +441,9 @@ export function ShaderGridVisual() {
         </g>
       </svg>
 
-      <div className="flex items-center justify-between border-t border-hairline pt-2.5 font-mono text-[10px] uppercase tracking-[0.06em] text-text-muted tabular-nums">
-        <span>DPR CAP: 2.0</span>
-        <span>OFFSCREEN PAUSE: IO</span>
+      <div className="flex items-center justify-between border-t border-hairline pt-2.5 font-mono text-[10px] uppercase tracking-[0.06em] text-text-muted">
+        <span>WebGL2 · GLSL</span>
+        <span>2D Canvas Fallback</span>
       </div>
     </div>
   );

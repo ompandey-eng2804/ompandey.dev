@@ -42,7 +42,7 @@ export function CredentialsLedger() {
     <section
       id="credentials"
       aria-labelledby="credentials-heading"
-      className="scroll-mt-header border-b border-hairline py-20 md:py-24"
+      className="scroll-mt-28 border-b border-hairline py-20 md:py-24"
     >
       <div className="mx-auto max-w-container px-5 md:px-12">
         {/* Sub-header */}
@@ -150,7 +150,7 @@ export function CredentialsLedger() {
                 backdropFilter: 'blur(18px) saturate(140%)',
                 WebkitBackdropFilter: 'blur(18px) saturate(140%)',
               }}
-              className="pointer-events-none absolute -top-4 right-4 z-20 hidden w-56 overflow-hidden rounded-[6px] border border-white/[0.12] bg-[#0A0A0F]/82 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_16px_40px_rgba(0,0,0,0.55)] lg:block"
+              className="pointer-events-none absolute -top-4 right-4 z-20 hidden w-56 overflow-hidden rounded-[6px] border border-white/[0.12] bg-[#0A0A0F]/[0.82] p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_16px_40px_rgba(0,0,0,0.55)] lg:block"
             >
               <img
                 src={hoveredCert.imagePath}

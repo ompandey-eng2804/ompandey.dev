@@ -13,6 +13,7 @@ export const FLAGSHIP_BUILDS: readonly FlagshipBuild[] = [
     status: 'SHIPPED',
     bentoSpan: 'wide',
     spotlight: true,
+    previewImage: '/projects/ai-sentinel.webp',
     metrics: [
       'MULTI-VECTOR TRIAGE',
       'URL + TEXT + MEDIA SCORING',
@@ -69,6 +70,7 @@ export const FLAGSHIP_BUILDS: readonly FlagshipBuild[] = [
     category: 'DESKTOP SYSTEMS · DSP',
     status: 'SHIPPED',
     bentoSpan: 'narrow',
+    previewImage: '/projects/uas.webp',
     metrics: [
       '100% OFFLINE LOCAL DSP',
       'RUST IPC WORKER POOL',
@@ -121,6 +123,7 @@ export const FLAGSHIP_BUILDS: readonly FlagshipBuild[] = [
     category: 'AI · COMPUTER VISION',
     status: 'ACTIVE',
     bentoSpan: 'narrow',
+    previewImage: '/projects/sih-2026.webp',
     metrics: [
       'SIH26038 · NETRAAI',
       'SIH26187 · IBVAP',
@@ -177,6 +180,7 @@ export const FLAGSHIP_BUILDS: readonly FlagshipBuild[] = [
     category: 'GRAPHICS · WEBGPU/GLSL',
     status: 'SHIPPED',
     bentoSpan: 'wide',
+    previewImage: '/projects/webgl-engine.webp',
     metrics: [
       'INTEGER CELL SNAP',
       'MIPMAPPED ATLAS',

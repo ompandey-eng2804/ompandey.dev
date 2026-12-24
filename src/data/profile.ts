@@ -1,4 +1,4 @@
-import type { ProfileConfig } from './types';
+import type { OffTheClockItem, ProfileConfig } from './types';
 
 export const PROFILE: ProfileConfig = {
   monogram: 'OM.PANDEY',
@@ -68,4 +68,36 @@ export const MARQUEE_DISCIPLINES: readonly string[] = [
   'COMPUTER VISION',
   'OFFLINE SYSTEMS',
   'CTF',
+];
+
+export const OFF_THE_CLOCK_SECTION = {
+  eyebrow: 'OFF THE CLOCK',
+  subtitle: 'Outside terminals and compilers.',
+} as const;
+
+export const OFF_THE_CLOCK_ITEMS: readonly OffTheClockItem[] = [
+  {
+    id: 'music',
+    index: '01',
+    category: 'VOCALS & MUSIC',
+    title: 'Singing & Late-Night Loops',
+    description:
+      'Vocal practice, old classics, and acoustic/lo-fi instrumentals that keep deep-work sessions locked in.',
+  },
+  {
+    id: 'badminton',
+    index: '02',
+    category: 'BADMINTON',
+    title: 'Court Rallies',
+    description:
+      'High-tempo singles and doubles matches for mental reset, footwork discipline, and sharp reflexes.',
+  },
+  {
+    id: 'gaming',
+    index: '03',
+    category: 'COMPETITIVE GAMING',
+    title: 'Tactical Squad Play',
+    description:
+      'Fast-paced squad sessions built around real-time comms, map awareness, and split-second calls under pressure.',
+  },
 ];

@@ -3,12 +3,17 @@ import { useAppUI } from '@/context/AppUIContext';
 import { NAVIGATION_SECTIONS } from '@/data/navigation';
 import type { SectionId } from '@/data/types';
 
+const OBSERVED_SECTION_IDS: readonly SectionId[] = [
+  ...NAVIGATION_SECTIONS.map((s) => s.id).filter((id) => id !== 'contact'),
+  'off-the-clock',
+  'contact',
+];
+
 export function useActiveSection(): void {
   const { setActiveSection } = useAppUI();
 
   useEffect(() => {
-    const sectionIds = NAVIGATION_SECTIONS.map((s) => s.id);
-    const elements = sectionIds
+    const elements = OBSERVED_SECTION_IDS
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
 

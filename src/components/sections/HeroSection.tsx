@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import { HeroPortrait } from '@/components/ui/HeroPortrait';
 import { KineticName } from '@/components/ui/KineticName';
+import { MagneticButton } from '@/components/ui/MagneticButton';
 import { TacticalGridBackdrop } from '@/components/ui/TacticalGridBackdrop';
 import { useAppUI } from '@/context/AppUIContext';
 import { PROFILE } from '@/data/profile';
@@ -24,16 +25,16 @@ export function HeroSection() {
     prefersReducedMotion
       ? {}
       : {
-          initial: { opacity: 0, y: 14 },
+          initial: { opacity: 0.2, y: 6 },
           animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.42, delay: delaySec, ease: TACTICAL_EASE },
+          transition: { duration: 0.22, delay: delaySec, ease: TACTICAL_EASE },
         };
 
   return (
     <section
       id="overview"
       aria-labelledby="hero-heading"
-      className="relative scroll-mt-header overflow-hidden border-b border-hairline"
+      className="relative scroll-mt-28 overflow-hidden border-b border-hairline"
     >
       <TacticalGridBackdrop />
 
@@ -62,7 +63,7 @@ export function HeroSection() {
 
             {/* Sub-headline */}
             <motion.p
-              {...reveal(0.16)}
+              {...reveal(0.04)}
               className="mt-6 max-w-[46ch] text-[18px] leading-[1.6] text-text-secondary md:text-[20px]"
             >
               {PROFILE.heroSubheadline}
@@ -70,7 +71,7 @@ export function HeroSection() {
 
             {/* Compact 3-item factual proof strip */}
             <motion.div
-              {...reveal(0.24)}
+              {...reveal(0.07)}
               className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[12px] uppercase tracking-[0.06em] text-text-proof tabular-nums"
             >
               {PROFILE.proofStrip.map((item, idx) => (
@@ -87,19 +88,21 @@ export function HeroSection() {
             </motion.div>
 
             {/* Primary & Secondary Action Row */}
-            <motion.div {...reveal(0.32)} className="mt-10 flex flex-wrap items-center gap-4">
-              <button
-                type="button"
-                onClick={() => scrollToSection('builds')}
-                className="cta-primary-lift btn-chamfer inline-flex min-h-[44px] items-center gap-2.5 rounded-[4px] border border-text-primary bg-text-primary px-5 py-2.5 font-sans text-[14px] font-medium text-void transition-all duration-fast ease-tactical hover:bg-text-primary/95 active:scale-[0.975]"
-              >
-                <span>Explore Builds</span>
-                <ArrowRight
-                  className="cta-arrow-glide h-4 w-4 transition-transform duration-fast ease-tactical"
-                  strokeWidth={1.5}
-                  aria-hidden="true"
-                />
-              </button>
+            <motion.div {...reveal(0.1)} className="mt-10 flex flex-wrap items-center gap-4">
+              <MagneticButton maxOffset={5}>
+                <button
+                  type="button"
+                  onClick={() => scrollToSection('builds')}
+                  className="cta-primary-lift btn-chamfer inline-flex min-h-[44px] items-center gap-2.5 rounded-[4px] border border-text-primary bg-text-primary px-5 py-2.5 font-sans text-[14px] font-medium text-void transition-all duration-fast ease-tactical hover:bg-text-primary/95 active:scale-[0.975]"
+                >
+                  <span>Explore Builds</span>
+                  <ArrowRight
+                    className="cta-arrow-glide h-4 w-4 transition-transform duration-fast ease-tactical"
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
+                </button>
+              </MagneticButton>
 
               <button
                 type="button"
@@ -115,7 +118,7 @@ export function HeroSection() {
           </div>
 
           {/* Right Column (~42%): 4K WebGL2 ASCII-to-Photo Portrait */}
-          <motion.div {...reveal(0.2)} className="w-full lg:col-span-5">
+          <motion.div {...reveal(0.05)} className="w-full lg:col-span-5">
             <HeroPortrait />
           </motion.div>
         </div>
