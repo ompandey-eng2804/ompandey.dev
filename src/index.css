@@ -286,6 +286,41 @@
     border-color: var(--border-active);
     background-color: var(--bg-elevated);
   }
+
+  .build-card-interactive {
+    transition:
+      border-color var(--duration-fast) var(--ease-tactical),
+      background-color var(--duration-fast) var(--ease-tactical);
+  }
+
+  .build-card-interactive:hover {
+    border-color: var(--border-active);
+    background-color: var(--bg-elevated);
+  }
+
+  .build-card-interactive:hover .build-card-arrow {
+    transform: translate3d(3px, 0, 0);
+    color: var(--accent);
+  }
+}
+
+/* Slow continuous rotating SVG ring for Featured Spotlight */
+@keyframes ring-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.rotating-ring-svg {
+  will-change: transform;
+  animation: ring-rotate 48s linear infinite;
+}
+
+[data-paused='true'] .rotating-ring-svg {
+  animation-play-state: paused;
 }
 
 /* Reduced motion compliance */

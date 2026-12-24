@@ -4,10 +4,10 @@ export type PortraitSource = HTMLImageElement | HTMLCanvasElement;
 export const ASCII_GLYPH_RAMP =
   " .'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
 
-export const PORTRAIT_CROP_ZOOM = 1.38;
-export const PORTRAIT_CROP_CENTER_X = 0.515;
-// In image-top coordinates (0 = top, 1 = bottom), start crop at ~21% down to trim overhead foliage
-export const PORTRAIT_CROP_TOP_OFFSET = 0.21;
+export const PORTRAIT_CROP_ZOOM = 1.06;
+export const PORTRAIT_CROP_CENTER_X = 0.495;
+// Start at top edge (0.0) so full hair, natural headroom, forehead, and upper jacket remain visible
+export const PORTRAIT_CROP_TOP_OFFSET = 0.0;
 
 export function getSourceDimensions(source: PortraitSource): { width: number; height: number } {
   if (source instanceof HTMLImageElement) {
@@ -151,8 +151,8 @@ export function render2DPortraitFallback(
       const b = pixels[idx + 2] ?? 0;
 
       // Elliptical vignette centered on face/upper torso
-      const ux = (col / cols - 0.5) / 0.44;
-      const uy = (row / rows - 0.38) / 0.56;
+      const ux = (col / cols - 0.5) / 0.45;
+      const uy = (row / rows - 0.36) / 0.56;
       const vDist = Math.sqrt(ux * ux + uy * uy);
       const vignette = 1 - Math.min(1, Math.max(0, (vDist - 0.55) / 0.72));
       const vigGain = 0.35 + 0.65 * vignette;

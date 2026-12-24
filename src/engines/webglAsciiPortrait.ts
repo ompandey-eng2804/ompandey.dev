@@ -119,8 +119,8 @@ void main() {
   float sCurve = lifted * lifted * (3.0 - 2.0 * lifted);
   float recoveredLuma = mix(lifted, sCurve, 0.35);
 
-  // Elliptical vignette centered on Om's face & upper chest (v_uv.y ~ 0.62 in bottom-up UV)
-  vec2 vigDelta = vec2((cellCenterScreenUV.x - 0.5) / 0.43, (cellCenterScreenUV.y - 0.62) / 0.54);
+  // Elliptical vignette centered on Om's face & upper chest (v_uv.y ~ 0.64 in bottom-up UV)
+  vec2 vigDelta = vec2((cellCenterScreenUV.x - 0.5) / 0.45, (cellCenterScreenUV.y - 0.64) / 0.56);
   float vigDist = length(vigDelta);
   float subjectMask = 1.0 - smoothstep(0.50, 1.18, vigDist);
   float vigGain = mix(0.35, 1.0, subjectMask);

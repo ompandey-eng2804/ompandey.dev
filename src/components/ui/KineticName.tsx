@@ -8,9 +8,26 @@ interface KineticNameProps {
 }
 
 const CIPHER_GLYPHS = '01/X#_%';
-const WAVE_DURATION_MS = 380;
 const PERIODIC_INTERVAL_MS = 13000;
 const HOVER_COOLDOWN_MS = 1800;
+
+interface DecodeTiming {
+  staggerMs: number;
+  stepHoldMs: number;
+  cipherSteps: number;
+}
+
+const INITIAL_DECODE: DecodeTiming = {
+  staggerMs: 95,
+  stepHoldMs: 85,
+  cipherSteps: 4, // ~1100ms sweep (+ 100ms start delay ≈ 1200ms total)
+};
+
+const WAVE_DECODE: DecodeTiming = {
+  staggerMs: 90,
+  stepHoldMs: 85,
+  cipherSteps: 3, // ~975ms human-readable left-to-right ripple
+};
 
 interface CharFrameState {
   char: string;
@@ -36,7 +53,7 @@ export function KineticName({ text, id, className = '' }: KineticNameProps) {
   }, []);
 
   const triggerWave = useCallback(
-    (durationMs = WAVE_DURATION_MS, force = false) => {
+    (timing: DecodeTiming = WAVE_DECODE, force = false) => {
       if (prefersReducedMotion || document.hidden) return;
       const now = performance.now();
       if (!force && now - lastWaveAtRef.current < HOVER_COOLDOWN_MS) return;
@@ -45,25 +62,25 @@ export function KineticName({ text, id, className = '' }: KineticNameProps) {
       stopWave();
       const chars = Array.from(text);
       const total = Math.max(1, chars.length);
+      const charWindowMs = timing.stepHoldMs * timing.cipherSteps;
+      const totalDurationMs = (total - 1) * timing.staggerMs + charWindowMs;
       const startTime = performance.now();
 
       const step = (ts: number) => {
         const elapsed = ts - startTime;
-        const progress = Math.min(1, elapsed / durationMs);
 
-        if (progress >= 1) {
+        if (elapsed >= totalDurationMs) {
           setFrames(chars.map((ch) => ({ char: ch, isCipher: false })));
           rafRef.current = null;
           return;
         }
 
-        // Left-to-right smooth ripple window: each char flashes ~2 cipher glyphs then settles
-        const waveHead = progress * (total + 1.8);
+        // Deliberate left-to-right ripple: each letter steps through 3-4 distinct cipher frames
         const nextFrames: CharFrameState[] = chars.map((ch, idx) => {
           if (ch === ' ') return { char: ' ', isCipher: false };
-          const dist = waveHead - idx;
-          if (dist > 0 && dist < 1.8) {
-            const stepBucket = dist < 0.9 ? 0 : 1;
+          const charElapsed = elapsed - idx * timing.staggerMs;
+          if (charElapsed >= 0 && charElapsed < charWindowMs) {
+            const stepBucket = Math.floor(charElapsed / timing.stepHoldMs);
             const glyph =
               CIPHER_GLYPHS[(idx * 3 + stepBucket + Math.floor(startTime)) % CIPHER_GLYPHS.length] ??
               '#';
@@ -81,7 +98,7 @@ export function KineticName({ text, id, className = '' }: KineticNameProps) {
     [prefersReducedMotion, stopWave, text],
   );
 
-  // Initial masked entrance cipher decode + periodic 13s wave while visible
+  // Initial entrance cipher decode (~1.2s) + periodic 13s wave while visible
   useEffect(() => {
     if (prefersReducedMotion) {
       setFrames(Array.from(text, (ch) => ({ char: ch, isCipher: false })));
@@ -89,12 +106,12 @@ export function KineticName({ text, id, className = '' }: KineticNameProps) {
     }
 
     const initTimer = window.setTimeout(() => {
-      triggerWave(480, true);
-    }, 90);
+      triggerWave(INITIAL_DECODE, true);
+    }, 100);
 
     const intervalId = window.setInterval(() => {
       if (isInViewRef.current && !document.hidden) {
-        triggerWave(WAVE_DURATION_MS, true);
+        triggerWave(WAVE_DECODE, true);
       }
     }, PERIODIC_INTERVAL_MS);
 
@@ -127,7 +144,7 @@ export function KineticName({ text, id, className = '' }: KineticNameProps) {
       typeof window !== 'undefined' &&
       window.matchMedia('(hover: hover) and (pointer: fine)').matches
     ) {
-      triggerWave(WAVE_DURATION_MS, false);
+      triggerWave(WAVE_DECODE, false);
     }
   };
 

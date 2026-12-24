@@ -1,8 +1,10 @@
 import { CommandPalette } from '@/components/layout/CommandPalette';
 import { IndexOverlay } from '@/components/layout/IndexOverlay';
 import { Navbar } from '@/components/layout/Navbar';
+import { FlagshipBuildsSection } from '@/components/sections/FlagshipBuildsSection';
 import { HeroSection } from '@/components/sections/HeroSection';
 import { KineticMarquee } from '@/components/sections/KineticMarquee';
+import { BuildDossierDrawer } from '@/components/ui/BuildDossierDrawer';
 import { Toast } from '@/components/ui/Toast';
 import { AppUIProvider } from '@/context/AppUIContext';
 import { useActiveSection } from '@/hooks/useActiveSection';
@@ -24,14 +26,15 @@ function PortfolioShell() {
       <Navbar />
       <IndexOverlay />
       <CommandPalette />
+      <BuildDossierDrawer />
       <Toast />
 
       <main className="relative z-base">
         <HeroSection />
         <KineticMarquee />
+        <FlagshipBuildsSection />
 
-        {/* Clean section anchors for upcoming Phases 3-5 */}
-        <div id="builds" className="scroll-mt-header" />
+        {/* Clean section anchors for upcoming Phases 4-5 */}
         <div id="terminal" className="scroll-mt-header" />
         <div id="log" className="scroll-mt-header" />
         <div id="credentials" className="scroll-mt-header" />

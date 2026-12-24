@@ -101,11 +101,11 @@ export function CommandPalette() {
       run: () => scrollToSection(sec.id),
     }));
 
-    const buildItems: PaletteItem[] = FLAGSHIP_BUILDS.map((build) => ({
+    const buildItems: PaletteItem[] = FLAGSHIP_BUILDS.map((build, idx) => ({
       id: `build-${build.id}`,
       group: 'FLAGSHIP BUILDS',
       label: `Inspect ${build.title}`,
-      hint: `B ${build.index}`,
+      hint: `B ${idx + 1}`,
       keywords: `${build.title} ${build.category} ${build.tagline}`,
       icon: 'build',
       run: () => selectBuild(build.id),

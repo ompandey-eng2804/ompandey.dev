@@ -8,7 +8,6 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { FLAGSHIP_BUILDS } from '@/data/builds';
 import type { SectionId } from '@/data/types';
 
 export interface ToastState {
@@ -106,20 +105,15 @@ export function AppUIProvider({ children }: { children: ReactNode }) {
     setIsCommandOpen((prev) => !prev);
   }, []);
 
-  const selectBuild = useCallback(
-    (buildId: string | null) => {
-      setSelectedBuildId(buildId);
-      if (buildId) {
-        setIsCommandOpen(false);
-        setIsIndexOpen(false);
-        const buildsEl = document.getElementById('builds');
-        buildsEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        const build = FLAGSHIP_BUILDS.find((item) => item.id === buildId);
-        showToast(`Selected ${build?.shortTitle ?? buildId}`);
-      }
-    },
-    [showToast],
-  );
+  const selectBuild = useCallback((buildId: string | null) => {
+    setSelectedBuildId(buildId);
+    if (buildId) {
+      setIsCommandOpen(false);
+      setIsIndexOpen(false);
+      const buildsEl = document.getElementById('builds');
+      buildsEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, []);
 
   const scrollToSection = useCallback((sectionId: SectionId) => {
     setIsIndexOpen(false);

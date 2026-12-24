@@ -2,7 +2,15 @@ import { useEffect } from 'react';
 import { useAppUI } from '@/context/AppUIContext';
 
 export function useKeyboardShortcuts(): void {
-  const { isCommandOpen, isIndexOpen, toggleCommand, closeCommand, closeIndex } = useAppUI();
+  const {
+    isCommandOpen,
+    isIndexOpen,
+    selectedBuildId,
+    toggleCommand,
+    closeCommand,
+    closeIndex,
+    selectBuild,
+  } = useAppUI();
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -19,6 +27,11 @@ export function useKeyboardShortcuts(): void {
           closeCommand();
           return;
         }
+        if (selectedBuildId !== null) {
+          event.preventDefault();
+          selectBuild(null);
+          return;
+        }
         if (isIndexOpen) {
           event.preventDefault();
           closeIndex();
@@ -28,5 +41,13 @@ export function useKeyboardShortcuts(): void {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isCommandOpen, isIndexOpen, toggleCommand, closeCommand, closeIndex]);
+  }, [
+    isCommandOpen,
+    isIndexOpen,
+    selectedBuildId,
+    toggleCommand,
+    closeCommand,
+    closeIndex,
+    selectBuild,
+  ]);
 }

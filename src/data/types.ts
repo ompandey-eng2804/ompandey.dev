@@ -63,6 +63,7 @@ export interface StackBadgeItem {
 
 export interface BuildLinks {
   github?: string;
+  githubLabel?: string;
   live?: string;
   labelNote?: string;
 }
