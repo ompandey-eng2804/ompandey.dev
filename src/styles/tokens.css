@@ -33,7 +33,7 @@
   --duration-slow: 320ms;
 
   /* Layout Tokens */
-  --header-height: 64px;
+  --header-height: 80px;
   --container-max: 1440px;
   --gutter-desktop: 48px;
   --gutter-mobile: 20px;

@@ -131,6 +131,11 @@ export interface TerminalOutputLine {
   tone?: TerminalLineTone;
   actionBuildId?: string;
   actionCredentialId?: string;
+  structuredRow?: {
+    index: string;
+    slug: string;
+    title: string;
+  };
 }
 
 export interface TerminalCommandResult {

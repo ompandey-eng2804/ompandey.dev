@@ -258,7 +258,11 @@ export function CommandPalette() {
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
             onKeyDown={handleKeyDown}
-            className="w-full max-w-[600px] overflow-hidden rounded-[4px] border border-active bg-surface"
+            style={{
+              backdropFilter: 'blur(18px) saturate(140%)',
+              WebkitBackdropFilter: 'blur(18px) saturate(140%)',
+            }}
+            className="w-full max-w-[600px] overflow-hidden rounded-[8px] border border-white/[0.12] bg-[#0A0A0F]/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_24px_64px_rgba(0,0,0,0.65)]"
           >
             {/* Search Input Header */}
             <div className="flex items-center gap-3 border-b border-hairline px-4 py-2">

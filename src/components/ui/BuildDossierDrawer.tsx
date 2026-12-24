@@ -88,7 +88,7 @@ export function BuildDossierDrawer() {
                 type="button"
                 onClick={handleClose}
                 aria-label="Close technical dossier"
-                className="hover-hairline-lift inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-[4px] border border-hairline bg-elevated px-3 font-mono text-[11px] uppercase tracking-[0.08em] text-text-secondary active:scale-[0.98]"
+                className="hover-hairline-lift inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-[4px] border border-hairline bg-elevated px-3 font-mono text-[11px] uppercase tracking-[0.08em] text-text-secondary active:scale-[0.975]"
               >
                 <span>ESC</span>
                 <X className="h-3.5 w-3.5 text-text-primary" strokeWidth={1.5} aria-hidden="true" />
@@ -205,7 +205,7 @@ export function BuildDossierDrawer() {
                       href={activeBuild.links.github}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="cta-primary-lift inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-text-primary bg-text-primary px-4 py-2 font-sans text-[13px] font-medium text-void transition-all duration-fast ease-tactical hover:bg-text-primary/95 active:scale-[0.98]"
+                      className="cta-primary-lift btn-chamfer inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-text-primary bg-text-primary px-4 py-2 font-sans text-[13px] font-medium text-void transition-all duration-fast ease-tactical hover:bg-text-primary/95 active:scale-[0.975]"
                     >
                       <TechIcon name="github" colorOverride="#050507" className="h-4 w-4 shrink-0" />
                       <span>{activeBuild.links.githubLabel ?? 'View Source on GitHub'}</span>
@@ -218,7 +218,7 @@ export function BuildDossierDrawer() {
                       href={activeBuild.links.live}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="hover-hairline-lift inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-hairline bg-surface px-4 py-2 font-sans text-[13px] font-medium text-text-primary active:scale-[0.98]"
+                      className="hover-hairline-lift inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-hairline bg-surface px-4 py-2 font-sans text-[13px] font-medium text-text-primary active:scale-[0.975]"
                     >
                       <span>Live Demo</span>
                       <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
@@ -232,7 +232,7 @@ export function BuildDossierDrawer() {
                     type="button"
                     onClick={() => handleStep(-1)}
                     aria-label="Previous build"
-                    className="hover-hairline-lift inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-[4px] border border-hairline bg-surface px-3 font-mono text-[11px] uppercase tracking-[0.06em] text-text-secondary active:scale-[0.98]"
+                    className="hover-hairline-lift inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-[4px] border border-hairline bg-surface px-3 font-mono text-[11px] uppercase tracking-[0.06em] text-text-secondary active:scale-[0.975]"
                   >
                     <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                     <span className="hidden sm:inline">Prev</span>
@@ -244,7 +244,7 @@ export function BuildDossierDrawer() {
                     type="button"
                     onClick={() => handleStep(1)}
                     aria-label="Next build"
-                    className="hover-hairline-lift inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-[4px] border border-hairline bg-surface px-3 font-mono text-[11px] uppercase tracking-[0.06em] text-text-secondary active:scale-[0.98]"
+                    className="hover-hairline-lift inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-[4px] border border-hairline bg-surface px-3 font-mono text-[11px] uppercase tracking-[0.06em] text-text-secondary active:scale-[0.975]"
                   >
                     <span className="hidden sm:inline">Next</span>
                     <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />

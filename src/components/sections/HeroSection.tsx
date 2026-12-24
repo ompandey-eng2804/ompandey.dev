@@ -37,7 +37,7 @@ export function HeroSection() {
     >
       <TacticalGridBackdrop />
 
-      <div className="relative z-10 mx-auto flex min-h-[calc(100svh-64px)] max-w-container items-center px-5 py-12 md:px-12 md:py-16">
+      <div className="relative z-10 mx-auto flex min-h-dvh max-w-container items-center px-5 pb-12 pt-24 md:px-12 md:pb-16 md:pt-28">
         <div className="grid w-full grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-12">
           {/* Left Column (~58%) */}
           <div className="flex flex-col items-start lg:col-span-7">
@@ -91,7 +91,7 @@ export function HeroSection() {
               <button
                 type="button"
                 onClick={() => scrollToSection('builds')}
-                className="cta-primary-lift inline-flex min-h-[44px] items-center gap-2.5 rounded-[4px] border border-text-primary bg-text-primary px-5 py-2.5 font-sans text-[14px] font-medium text-void transition-all duration-fast ease-tactical hover:bg-text-primary/95 active:scale-[0.98]"
+                className="cta-primary-lift btn-chamfer inline-flex min-h-[44px] items-center gap-2.5 rounded-[4px] border border-text-primary bg-text-primary px-5 py-2.5 font-sans text-[14px] font-medium text-void transition-all duration-fast ease-tactical hover:bg-text-primary/95 active:scale-[0.975]"
               >
                 <span>Explore Builds</span>
                 <ArrowRight
@@ -104,7 +104,7 @@ export function HeroSection() {
               <button
                 type="button"
                 onClick={openCommand}
-                className="hover-hairline-lift inline-flex min-h-[44px] items-center gap-3 rounded-[4px] border border-hairline bg-surface px-5 py-2.5 font-sans text-[14px] font-medium text-text-primary active:scale-[0.98]"
+                className="hover-hairline-lift inline-flex min-h-[44px] items-center gap-3 rounded-[4px] border border-hairline bg-surface px-5 py-2.5 font-sans text-[14px] font-medium text-text-primary active:scale-[0.975]"
               >
                 <span>Command Menu</span>
                 <kbd className="rounded-[2px] border border-hairline bg-void px-1.5 py-0.5 font-mono text-[10px] tracking-[0.06em] text-text-muted">

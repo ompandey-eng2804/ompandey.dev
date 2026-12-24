@@ -9,6 +9,7 @@ import { HeroSection } from '@/components/sections/HeroSection';
 import { KineticMarquee } from '@/components/sections/KineticMarquee';
 import { SecurityLogSection } from '@/components/sections/SecurityLogSection';
 import { TerminalSection } from '@/components/sections/TerminalSection';
+import { ClickFeedback } from '@/components/ui/ClickFeedback';
 import { Toast } from '@/components/ui/Toast';
 import { AppUIProvider } from '@/context/AppUIContext';
 import { useActiveSection } from '@/hooks/useActiveSection';
@@ -46,6 +47,7 @@ function PortfolioShell() {
         <BuildDossierDrawer />
         <CredentialLightbox />
       </Suspense>
+      <ClickFeedback />
       <Toast />
 
       <main className="relative z-base">

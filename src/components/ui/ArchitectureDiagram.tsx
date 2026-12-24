@@ -1,4 +1,6 @@
+import { useReducedMotion } from 'framer-motion';
 import { useId } from 'react';
+import { CornerBrackets } from '@/components/ui/CornerBrackets';
 import type { ArchitectureEdge, ArchitectureNode } from '@/data/types';
 
 interface ArchitectureDiagramProps {
@@ -7,8 +9,8 @@ interface ArchitectureDiagramProps {
   edges: readonly ArchitectureEdge[];
 }
 
-const NODE_WIDTH = 144;
-const NODE_HEIGHT = 56;
+const NODE_WIDTH = 150;
+const NODE_HEIGHT = 60;
 const HALF_W = NODE_WIDTH / 2;
 const HALF_H = NODE_HEIGHT / 2;
 
@@ -42,6 +44,7 @@ export function ArchitectureDiagram({
 }: ArchitectureDiagramProps) {
   const markerId = useId();
   const accentMarkerId = useId();
+  const prefersReducedMotion = Boolean(useReducedMotion());
 
   const nodeMap = new Map<string, ArchitectureNode>();
   for (const node of nodes) {
@@ -52,7 +55,7 @@ export function ArchitectureDiagram({
   const primaryAccentNodeId = nodes.find((n) => n.accent)?.id ?? null;
 
   return (
-    <div className="overflow-hidden rounded-[4px] border border-hairline bg-void">
+    <div className="relative overflow-hidden rounded-[4px] border border-hairline bg-void">
       <div className="flex items-center justify-between border-b border-hairline bg-surface/60 px-4 py-2.5">
         <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-text-secondary">
           SYSTEM SCHEMATIC
@@ -62,9 +65,10 @@ export function ArchitectureDiagram({
         </span>
       </div>
 
-      <div className="p-2.5 sm:p-4">
+      <div className="relative p-3 sm:p-5">
+        <CornerBrackets offsetClass="inset-2" />
         <svg
-          viewBox="-20 0 712 276"
+          viewBox="-24 -6 720 288"
           role="img"
           aria-label={`${title} system architecture diagram`}
           className="block h-auto w-full"
@@ -93,7 +97,7 @@ export function ArchitectureDiagram({
               markerHeight="6"
               orient="auto-start-reverse"
             >
-              <path d="M 0 1 L 7 4 L 0 7 z" fill="rgba(244,244,245,0.45)" />
+              <path d="M 0 1 L 7 4 L 0 7 z" fill="rgba(244,244,245,0.5)" />
             </marker>
 
             <marker
@@ -111,15 +115,15 @@ export function ArchitectureDiagram({
 
           {/* Subtle blueprint background grid */}
           <rect
-            x="-20"
-            y="0"
-            width="712"
-            height="276"
+            x="-24"
+            y="-6"
+            width="720"
+            height="288"
             fill={`url(#${markerId}-grid)`}
           />
 
-          {/* Directed Edges */}
-          {edges.map((edge) => {
+          {/* Directed Edges + Live Data-Flow Signal Pulses */}
+          {edges.map((edge, edgeIdx) => {
             const fromNode = nodeMap.get(edge.from);
             const toNode = nodeMap.get(edge.to);
             if (!fromNode || !toNode) return null;
@@ -141,32 +145,48 @@ export function ArchitectureDiagram({
                   y2={end.y}
                   stroke={
                     touchesPrimary && !edge.dashed
-                      ? 'rgba(200, 255, 0, 0.45)'
-                      : 'rgba(255, 255, 255, 0.24)'
+                      ? 'rgba(200, 255, 0, 0.35)'
+                      : 'rgba(255, 255, 255, 0.22)'
                   }
                   strokeWidth="1.2"
                   strokeDasharray={edge.dashed ? '4 4' : undefined}
                   markerEnd={`url(#${touchesPrimary && !edge.dashed ? accentMarkerId : markerId})`}
                 />
+
+                {!prefersReducedMotion ? (
+                  <line
+                    x1={start.x}
+                    y1={start.y}
+                    x2={end.x}
+                    y2={end.y}
+                    stroke="#C8FF00"
+                    strokeOpacity="0.88"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    style={{ animationDelay: `${(edgeIdx % 4) * 0.45}s` }}
+                    className="arch-flow-line"
+                  />
+                ) : null}
+
                 {edge.label ? (
                   <g transform={`translate(${midX}, ${midY})`}>
                     <rect
-                      x={-(edge.label.length * 2.8 + 5)}
-                      y="-8"
-                      width={edge.label.length * 5.6 + 10}
-                      height="16"
+                      x={-(edge.label.length * 3.1 + 6)}
+                      y="-9"
+                      width={edge.label.length * 6.2 + 12}
+                      height="18"
                       rx="2"
                       fill="#050507"
-                      stroke="rgba(255,255,255,0.18)"
-                      strokeWidth="0.85"
+                      stroke="rgba(255,255,255,0.20)"
+                      strokeWidth="0.9"
                     />
                     <text
                       x="0"
-                      y="2.8"
+                      y="3"
                       textAnchor="middle"
                       fill="#E4E4E7"
                       fontFamily="var(--font-mono)"
-                      fontSize="7.6"
+                      fontSize="8.2"
                       letterSpacing="0.06em"
                     >
                       {edge.label}
@@ -220,11 +240,11 @@ export function ArchitectureDiagram({
 
                 <text
                   x={node.x}
-                  y={node.sublabel ? node.y - 4 : node.y + 3.5}
+                  y={node.sublabel ? node.y - 4.5 : node.y + 3.5}
                   textAnchor="middle"
-                  fill={isPrimaryAccent ? '#F4F4F5' : '#F4F4F5'}
+                  fill="#F4F4F5"
                   fontFamily="var(--font-mono)"
-                  fontSize="9.8"
+                  fontSize="10.4"
                   fontWeight="600"
                   letterSpacing="0.03em"
                 >
@@ -234,12 +254,12 @@ export function ArchitectureDiagram({
                 {node.sublabel ? (
                   <text
                     x={node.x}
-                    y={node.y + 13}
+                    y={node.y + 14}
                     textAnchor="middle"
                     fill={isPrimaryAccent ? '#C8FF00' : '#9494A3'}
                     fillOpacity={isPrimaryAccent ? '0.92' : '0.95'}
                     fontFamily="var(--font-mono)"
-                    fontSize="8"
+                    fontSize="8.4"
                     letterSpacing="0.04em"
                   >
                     {node.sublabel}

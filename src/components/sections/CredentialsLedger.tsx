@@ -100,7 +100,7 @@ export function CredentialsLedger() {
                     onMouseLeave={() =>
                       setHoveredCert((current) => (current?.id === cert.id ? null : current))
                     }
-                    className="ledger-row-interactive group grid min-h-[64px] w-full grid-cols-1 items-center gap-2 px-3 py-4 text-left active:scale-[0.998] md:grid-cols-12 md:gap-6 md:px-4 md:py-5"
+                    className="ledger-row-interactive group grid min-h-[64px] w-full grid-cols-1 items-center gap-2 px-3 py-4 text-left active:scale-[0.975] md:grid-cols-12 md:gap-6 md:px-4 md:py-5"
                   >
                     <span className="whitespace-nowrap font-mono text-[12px] text-text-muted tabular-nums md:col-span-2">
                       {cert.date}
@@ -146,7 +146,11 @@ export function CredentialsLedger() {
           {showPreview ? (
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -top-4 right-4 z-20 hidden w-56 overflow-hidden rounded-[4px] border border-active bg-surface p-1.5 lg:block"
+              style={{
+                backdropFilter: 'blur(18px) saturate(140%)',
+                WebkitBackdropFilter: 'blur(18px) saturate(140%)',
+              }}
+              className="pointer-events-none absolute -top-4 right-4 z-20 hidden w-56 overflow-hidden rounded-[6px] border border-white/[0.12] bg-[#0A0A0F]/82 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_16px_40px_rgba(0,0,0,0.55)] lg:block"
             >
               <img
                 src={hoveredCert.imagePath}

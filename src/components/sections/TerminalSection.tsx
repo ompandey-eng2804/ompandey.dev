@@ -1,5 +1,7 @@
-import { RotateCcw, Terminal as TerminalIcon } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowUpRight, RotateCcw, Terminal as TerminalIcon } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { CornerBrackets } from '@/components/ui/CornerBrackets';
 import { useAppUI } from '@/context/AppUIContext';
 import { FLAGSHIP_BUILDS } from '@/data/builds';
 import { CREDENTIALS_LEDGER } from '@/data/credentials';
@@ -45,6 +47,7 @@ const QUICK_CHIPS: readonly string[] = [
 ];
 
 const MAX_HISTORY_ENTRIES = 60;
+const TACTICAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 function toneClass(tone?: TerminalLineTone): string {
   switch (tone) {
@@ -63,6 +66,7 @@ function toneClass(tone?: TerminalLineTone): string {
 
 export function TerminalSection() {
   const { selectBuild, selectCredential, showToast, terminalFocusRequestId } = useAppUI();
+  const prefersReducedMotion = Boolean(useReducedMotion());
   const [entries, setEntries] = useState<readonly TerminalEntry[]>(INITIAL_BOOT_ENTRIES);
   const [inputValue, setInputValue] = useState('');
   const [commandHistory, setCommandHistory] = useState<readonly string[]>([]);
@@ -239,7 +243,9 @@ export function TerminalSection() {
         </div>
 
         {/* Terminal Window */}
-        <div className="mt-8 overflow-hidden rounded-[4px] border border-hairline bg-surface shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
+        <div className="relative mt-8 overflow-hidden rounded-[4px] border border-hairline bg-surface shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
+          <CornerBrackets offsetClass="inset-1" />
+
           {/* Minimal 44px Top Chrome */}
           <div className="flex min-h-[44px] items-center justify-between border-b border-hairline px-4 py-1">
             <div className="flex items-center gap-2 font-mono text-[12px] text-text-secondary">
@@ -251,7 +257,7 @@ export function TerminalSection() {
               <button
                 type="button"
                 onClick={() => setEntries([])}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[2px] border border-hairline bg-elevated px-3 font-mono text-[10px] uppercase tracking-[0.08em] text-text-secondary transition-colors duration-fast hover:border-border-active hover:text-text-primary active:scale-[0.98]"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[2px] border border-hairline bg-elevated px-3 font-mono text-[10px] uppercase tracking-[0.08em] text-text-secondary transition-all duration-fast hover:border-border-active hover:text-text-primary active:scale-[0.975]"
               >
                 <RotateCcw className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
                 <span>CLEAR</span>
@@ -272,61 +278,113 @@ export function TerminalSection() {
             className="min-h-[240px] max-h-[400px] cursor-text overflow-y-auto px-4 py-4 font-mono text-[13px] leading-[1.65] md:px-6 md:py-5 md:text-[14px]"
           >
             <div className="space-y-4">
-              {entries.map((entry) => (
-                <div key={entry.id} className="space-y-1">
-                  {entry.command ? (
-                    <div className="flex flex-wrap items-baseline gap-x-2">
-                      <span className="text-text-muted">om@indore</span>
-                      <span className="text-accent">~</span>
-                      <span className="text-text-secondary">$</span>
-                      <span className="text-text-primary">{entry.command}</span>
-                    </div>
-                  ) : null}
-
-                  {entry.lines.map((line, lineIdx) => (
-                    <div
-                      key={`${entry.id}-${lineIdx}`}
-                      className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1"
-                    >
-                      <pre
-                        className={`m-0 whitespace-pre-wrap break-words font-mono text-[13px] leading-[1.65] md:text-[14px] ${toneClass(line.tone)}`}
+              {entries.map((entry) => {
+                const animateStream = !prefersReducedMotion && entry.id > 0;
+                return (
+                  <div key={entry.id} className="space-y-1.5">
+                    {entry.command ? (
+                      <motion.div
+                        initial={animateStream ? { opacity: 0, x: -6 } : false}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.14, ease: TACTICAL_EASE }}
+                        className="flex flex-wrap items-baseline gap-x-2"
                       >
-                        {line.text}
-                      </pre>
+                        <span className="text-text-muted">om@indore</span>
+                        <span className="text-accent">~</span>
+                        <span className="text-text-secondary">$</span>
+                        <span className="text-text-primary">{entry.command}</span>
+                      </motion.div>
+                    ) : null}
 
-                      {line.actionBuildId ? (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            selectBuild(line.actionBuildId ?? null);
-                          }}
-                          className="inline-flex min-h-[40px] shrink-0 items-center rounded-[2px] border border-hairline bg-elevated px-2.5 font-mono text-[11px] uppercase tracking-[0.06em] text-accent transition-colors duration-fast hover:border-border-active hover:bg-void active:scale-[0.98] md:min-h-[32px]"
-                        >
-                          [OPEN]
-                        </button>
-                      ) : null}
+                    {entry.lines.map((line, lineIdx) => {
+                      const lineDelay = animateStream ? Math.min((lineIdx + 1) * 0.024, 0.22) : 0;
 
-                      {line.actionCredentialId ? (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            selectCredential(line.actionCredentialId ?? null);
-                          }}
-                          className="inline-flex min-h-[40px] shrink-0 items-center rounded-[2px] border border-hairline bg-elevated px-2.5 font-mono text-[11px] uppercase tracking-[0.06em] text-accent transition-colors duration-fast hover:border-border-active hover:bg-void active:scale-[0.98] md:min-h-[32px]"
+                      if (line.structuredRow && line.actionBuildId) {
+                        const row = line.structuredRow;
+                        const buildId = line.actionBuildId;
+                        return (
+                          <motion.div
+                            key={`${entry.id}-${lineIdx}`}
+                            initial={animateStream ? { opacity: 0, x: -6 } : false}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ duration: 0.16, delay: lineDelay, ease: TACTICAL_EASE }}
+                            className="grid w-full grid-cols-[26px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 py-0.5 sm:grid-cols-[28px_175px_minmax(0,1fr)_auto]"
+                          >
+                            <span className="font-mono text-[12px] text-text-muted tabular-nums">
+                              {row.index}
+                            </span>
+                            <span className="hidden truncate font-mono text-[12px] text-text-secondary sm:block">
+                              {row.slug}
+                            </span>
+                            <span className="min-w-0 truncate font-mono text-[13px] text-text-primary md:text-[14px]">
+                              {row.title}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                selectBuild(buildId);
+                              }}
+                              className="inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-full border border-hairline bg-elevated px-3 font-mono text-[10px] uppercase tracking-[0.06em] text-accent transition-all duration-fast hover:border-border-active hover:bg-void active:scale-[0.975] md:min-h-[30px]"
+                            >
+                              <span>OPEN</span>
+                              <ArrowUpRight className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
+                            </button>
+                          </motion.div>
+                        );
+                      }
+
+                      return (
+                        <motion.div
+                          key={`${entry.id}-${lineIdx}`}
+                          initial={animateStream ? { opacity: 0, x: -6 } : false}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ duration: 0.16, delay: lineDelay, ease: TACTICAL_EASE }}
+                          className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1"
                         >
-                          [VERIFY]
-                        </button>
-                      ) : null}
-                    </div>
-                  ))}
-                </div>
-              ))}
+                          <pre
+                            className={`m-0 whitespace-pre-wrap break-words font-mono text-[13px] leading-[1.65] md:text-[14px] ${toneClass(line.tone)}`}
+                          >
+                            {line.text}
+                          </pre>
+
+                          {line.actionBuildId ? (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                selectBuild(line.actionBuildId ?? null);
+                              }}
+                              className="inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-full border border-hairline bg-elevated px-3 font-mono text-[10px] uppercase tracking-[0.06em] text-accent transition-all duration-fast hover:border-border-active hover:bg-void active:scale-[0.975] md:min-h-[30px]"
+                            >
+                              <span>OPEN</span>
+                              <ArrowUpRight className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
+                            </button>
+                          ) : null}
+
+                          {line.actionCredentialId ? (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                selectCredential(line.actionCredentialId ?? null);
+                              }}
+                              className="inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-full border border-hairline bg-elevated px-3 font-mono text-[10px] uppercase tracking-[0.06em] text-accent transition-all duration-fast hover:border-border-active hover:bg-void active:scale-[0.975] md:min-h-[30px]"
+                            >
+                              <span>VERIFY</span>
+                              <ArrowUpRight className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
+                            </button>
+                          ) : null}
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+                );
+              })}
             </div>
           </div>
 
-          {/* Live Input Row */}
+          {/* Live Input Row with Rectangular Block Cursor */}
           <form
             onSubmit={handleSubmit}
             className="flex items-center gap-2.5 border-t border-hairline bg-void/60 px-4 py-2.5 font-mono md:px-6"
@@ -338,6 +396,12 @@ export function TerminalSection() {
               <span className="text-text-muted">om@indore</span>
               <span className="text-accent">~</span>
               <span className="text-text-secondary">$</span>
+              {!prefersReducedMotion ? (
+                <span
+                  aria-hidden="true"
+                  className="terminal-block-cursor ml-0.5 inline-block h-[14px] w-[6px] shrink-0 bg-accent"
+                />
+              ) : null}
             </label>
 
             <input
@@ -358,7 +422,7 @@ export function TerminalSection() {
 
             <button
               type="submit"
-              className="hover-hairline-lift inline-flex min-h-[44px] shrink-0 items-center rounded-[2px] border border-hairline bg-elevated px-3 font-mono text-[11px] uppercase tracking-[0.08em] text-text-secondary active:scale-[0.98] md:min-h-[32px]"
+              className="hover-hairline-lift inline-flex min-h-[44px] shrink-0 items-center rounded-[2px] border border-hairline bg-elevated px-3 font-mono text-[11px] uppercase tracking-[0.08em] text-text-secondary active:scale-[0.975] md:min-h-[32px]"
             >
               RUN
             </button>
@@ -378,7 +442,7 @@ export function TerminalSection() {
                 runCommand(cmd);
                 inputRef.current?.focus({ preventScroll: true });
               }}
-              className="hover-hairline-lift inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] border border-hairline bg-surface px-3.5 font-mono text-[12px] text-text-secondary active:scale-[0.98]"
+              className="hover-hairline-lift inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] border border-hairline bg-surface px-3.5 font-mono text-[12px] text-text-secondary active:scale-[0.975]"
             >
               <span className="text-accent" aria-hidden="true">
                 $

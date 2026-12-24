@@ -1,5 +1,6 @@
 import { useReducedMotion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
+import { CornerBrackets } from '@/components/ui/CornerBrackets';
 import { useAppUI } from '@/context/AppUIContext';
 import { PROFILE } from '@/data/profile';
 import {
@@ -45,20 +46,8 @@ export function HeroPortrait() {
   }, [prefersReducedMotion]);
 
   return (
-    <div className="relative overflow-hidden rounded-[4px] border border-hairline bg-surface shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-      {/* Hairline corner crosshairs */}
-      <span
-        className="pointer-events-none absolute left-2 top-1.5 z-10 font-mono text-[11px] leading-none text-text-muted"
-        aria-hidden="true"
-      >
-        +
-      </span>
-      <span
-        className="pointer-events-none absolute right-2 top-1.5 z-10 font-mono text-[11px] leading-none text-text-muted"
-        aria-hidden="true"
-      >
-        +
-      </span>
+    <div className="group relative overflow-hidden rounded-[4px] border border-hairline bg-surface shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+      <CornerBrackets accentOnHover offsetClass="inset-1.5" />
 
       {/* Interactive WebGL2 Canvas Frame */}
       <div className="relative aspect-[4/4.5] w-full bg-void md:aspect-[4/5]">
@@ -84,7 +73,7 @@ export function HeroPortrait() {
             type="button"
             onClick={() => setPortraitMode('ascii')}
             aria-pressed={portraitMode === 'ascii'}
-            className={`min-h-[44px] min-w-[44px] rounded-[2px] px-3 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors duration-fast ${
+            className={`min-h-[44px] min-w-[44px] rounded-[2px] px-3 font-mono text-[11px] uppercase tracking-[0.08em] transition-all duration-fast active:scale-[0.975] ${
               portraitMode === 'ascii'
                 ? 'bg-elevated text-accent'
                 : 'text-text-secondary hover:text-text-primary'
@@ -96,7 +85,7 @@ export function HeroPortrait() {
             type="button"
             onClick={() => setPortraitMode('photo')}
             aria-pressed={portraitMode === 'photo'}
-            className={`min-h-[44px] min-w-[44px] rounded-[2px] px-3 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors duration-fast ${
+            className={`min-h-[44px] min-w-[44px] rounded-[2px] px-3 font-mono text-[11px] uppercase tracking-[0.08em] transition-all duration-fast active:scale-[0.975] ${
               portraitMode === 'photo'
                 ? 'bg-elevated text-accent'
                 : 'text-text-secondary hover:text-text-primary'

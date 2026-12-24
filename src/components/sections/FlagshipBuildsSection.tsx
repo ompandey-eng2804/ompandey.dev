@@ -5,6 +5,7 @@ import {
   SentinelPipelineVisual,
   ShaderGridVisual,
 } from '@/components/ui/BuildCardVisuals';
+import { CornerBrackets } from '@/components/ui/CornerBrackets';
 import { RotatingRing } from '@/components/ui/RotatingRing';
 import { TechBadge } from '@/components/ui/TechBadge';
 import { TechIcon } from '@/components/ui/TechIcon';
@@ -42,8 +43,9 @@ function BentoCard({
     <button
       type="button"
       onClick={() => onSelect(build.id)}
-      className={`build-card-interactive group flex w-full flex-col justify-between rounded-[4px] border border-hairline bg-surface p-6 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] active:scale-[0.995] md:p-7 ${colSpanClass}`}
+      className={`build-card-interactive group relative flex w-full flex-col justify-between rounded-[4px] border border-hairline bg-surface p-6 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] active:scale-[0.975] md:p-7 ${colSpanClass}`}
     >
+      <CornerBrackets accentOnHover offsetClass="inset-1.5" />
       <div
         className={
           isShaderCard ? 'grid w-full grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch' : 'w-full'
@@ -184,7 +186,7 @@ export function FlagshipBuildsSection() {
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => setActiveFilter(filter)}
-                  className={`inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border px-4 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors duration-fast ease-tactical active:scale-[0.98] ${
+                  className={`inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border px-4 font-mono text-[11px] uppercase tracking-[0.08em] transition-all duration-fast ease-tactical active:scale-[0.975] ${
                     isSelected
                       ? 'border-border-active bg-elevated text-text-primary'
                       : 'border-hairline bg-surface text-text-secondary hover:border-border-active hover:text-text-primary'
@@ -204,7 +206,8 @@ export function FlagshipBuildsSection() {
         {activeFilter === 'All' && spotlightBuild ? (
           <div className="mt-8 space-y-5">
             {/* Top Spotlight Band */}
-            <article className="grid grid-cols-1 overflow-hidden rounded-[4px] border border-hairline bg-surface shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] lg:grid-cols-12">
+            <article className="group relative grid grid-cols-1 overflow-hidden rounded-[4px] border border-hairline bg-surface shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] lg:grid-cols-12">
+              <CornerBrackets accentOnHover offsetClass="inset-1.5" />
               {/* Left (~58%) */}
               <div className="flex flex-col justify-between p-6 md:p-9 lg:col-span-7">
                 <div>
@@ -238,7 +241,7 @@ export function FlagshipBuildsSection() {
                   <button
                     type="button"
                     onClick={() => selectBuild(spotlightBuild.id)}
-                    className="cta-primary-lift inline-flex min-h-[44px] items-center gap-2.5 rounded-[4px] border border-text-primary bg-text-primary px-5 py-2.5 font-sans text-[14px] font-medium text-void transition-all duration-fast ease-tactical hover:bg-text-primary/95 active:scale-[0.98]"
+                    className="cta-primary-lift btn-chamfer inline-flex min-h-[44px] items-center gap-2.5 rounded-[4px] border border-text-primary bg-text-primary px-5 py-2.5 font-sans text-[14px] font-medium text-void transition-all duration-fast ease-tactical hover:bg-text-primary/95 active:scale-[0.975]"
                   >
                     <span>Inspect Architecture</span>
                     <ArrowRight
@@ -253,7 +256,7 @@ export function FlagshipBuildsSection() {
                       href={spotlightBuild.links.github}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="hover-hairline-lift inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-hairline bg-void px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.08em] text-text-secondary active:scale-[0.98]"
+                      className="hover-hairline-lift inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-hairline bg-void px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.08em] text-text-secondary active:scale-[0.975]"
                     >
                       <TechIcon name="github" className="h-3.5 w-3.5 shrink-0" />
                       <span>GitHub</span>

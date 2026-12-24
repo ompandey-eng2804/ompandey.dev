@@ -251,7 +251,7 @@ export function SecurityLogSection() {
                       key={`jump-${year}`}
                       type="button"
                       onClick={() => jumpToMilestone(firstIndexByYear[year])}
-                      className={`relative inline-flex min-h-[44px] items-center justify-center rounded-[4px] border px-4 font-mono text-[12px] tabular-nums transition-colors duration-fast active:scale-[0.98] ${
+                      className={`relative inline-flex min-h-[44px] items-center justify-center rounded-[4px] border px-4 font-mono text-[12px] tabular-nums transition-all duration-fast active:scale-[0.975] ${
                         isCurrent
                           ? 'border-transparent text-text-primary'
                           : 'border-hairline bg-surface text-text-muted hover:border-active hover:text-text-secondary'

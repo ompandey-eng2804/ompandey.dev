@@ -1,5 +1,5 @@
 import { useReducedMotion } from 'framer-motion';
-import { useEffect, useId, useRef, useState } from 'react';
+import { Fragment, useEffect, useId, useRef, useState } from 'react';
 
 interface RotatingRingProps {
   ringText?: string;
@@ -8,6 +8,12 @@ interface RotatingRingProps {
 const DEFAULT_RING_TEXT =
   'PYTHON ML · PHISHING DETECTION · REAL-TIME INFERENCE · 2026 · ';
 
+const PERIMETER_NODES = [
+  { cx: 184, cy: 108, delay: '0.8s' },
+  { cx: 168, cy: 188, delay: '3.2s' },
+  { cx: 92, cy: 130, delay: '5.7s' },
+] as const;
+
 export function RotatingRing({
   ringText = DEFAULT_RING_TEXT,
 }: RotatingRingProps) {
@@ -15,6 +21,7 @@ export function RotatingRing({
   const [isInView, setIsInView] = useState(true);
   const prefersReducedMotion = Boolean(useReducedMotion());
   const pathId = useId();
+  const wedgeGradId = useId();
 
   useEffect(() => {
     const el = containerRef.current;
@@ -35,80 +42,149 @@ export function RotatingRing({
   }, []);
 
   const isPaused = prefersReducedMotion || !isInView;
+  const textSegments = ringText.split('·');
 
   return (
     <div
       ref={containerRef}
       data-paused={isPaused ? 'true' : 'false'}
-      className="relative flex aspect-square w-full max-w-[260px] items-center justify-center select-none"
+      className="relative flex aspect-square w-full max-w-[272px] items-center justify-center select-none"
     >
-      {/* Rotating circular JetBrains Mono SVG text ring */}
+      {/* Rotating circular JetBrains Mono SVG text ring + live telemetry radar inside */}
       <svg
         viewBox="0 0 280 280"
-        className="rotating-ring-svg relative z-10 h-full w-full"
+        className="relative z-10 h-full w-full"
         aria-hidden="true"
       >
         <defs>
           <path
             id={pathId}
-            d="M 140, 140 m -114, 0 a 114,114 0 1,1 228,0 a 114,114 0 1,1 -228,0"
+            d="M 140, 140 m -116, 0 a 116,116 0 1,1 232,0 a 114,114 0 1,1 -232,0"
           />
+          <linearGradient id={wedgeGradId} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#C8FF00" stopOpacity="0" />
+            <stop offset="100%" stopColor="#C8FF00" stopOpacity="0.14" />
+          </linearGradient>
         </defs>
 
-        <text
-          fill="rgba(148, 148, 163, 0.72)"
-          fontFamily="var(--font-mono)"
-          fontSize="9.2"
-          letterSpacing="5.8"
-        >
-          <textPath href={`#${pathId}`} startOffset="0%">
-            {ringText}
-          </textPath>
-        </text>
+        {/* Outer rotating typography ring */}
+        <g className="rotating-ring-svg" style={{ transformOrigin: '140px 140px' }}>
+          <text
+            fill="rgba(244, 244, 245, 0.36)"
+            fontFamily="var(--font-mono)"
+            fontSize="9.2"
+            letterSpacing="5.6"
+          >
+            <textPath href={`#${pathId}`} startOffset="0%">
+              {textSegments.map((segment, idx) => (
+                <Fragment key={`${segment}-${idx}`}>
+                  {segment}
+                  {idx < textSegments.length - 1 ? (
+                    <tspan fill="#C8FF00" fillOpacity="0.88">
+                      ·
+                    </tspan>
+                  ) : null}
+                </Fragment>
+              ))}
+            </textPath>
+          </text>
+        </g>
+
+        {/* Inner dark radar aperture */}
+        <circle
+          cx="140"
+          cy="140"
+          r="80"
+          fill="#0D0D12"
+          stroke="rgba(255, 255, 255, 0.16)"
+          strokeWidth="1"
+        />
+
+        {/* Concentric dashed architectural rings */}
+        <circle
+          cx="140"
+          cy="140"
+          r="64"
+          fill="none"
+          stroke="rgba(255, 255, 255, 0.09)"
+          strokeWidth="1"
+          strokeDasharray="3 4"
+        />
+        <circle
+          cx="140"
+          cy="140"
+          r="42"
+          fill="none"
+          stroke="rgba(255, 255, 255, 0.11)"
+          strokeWidth="1"
+          strokeDasharray="2 4"
+        />
+        <circle
+          cx="140"
+          cy="140"
+          r="20"
+          fill="none"
+          stroke="rgba(255, 255, 255, 0.08)"
+          strokeWidth="1"
+        />
+
+        {/* Axis crosshairs */}
+        <line x1="60" y1="140" x2="220" y2="140" stroke="rgba(255, 255, 255, 0.07)" strokeWidth="1" />
+        <line x1="140" y1="60" x2="140" y2="220" stroke="rgba(255, 255, 255, 0.07)" strokeWidth="1" />
+
+        {/* Slow smooth sweeping radial scan line + trailing arc wedge */}
+        {!prefersReducedMotion ? (
+          <g className="radar-sweep-group">
+            <path
+              d="M 140 140 L 140 62 A 78 78 0 0 1 195 85 Z"
+              fill={`url(#${wedgeGradId})`}
+            />
+            <line
+              x1="140"
+              y1="140"
+              x2="195"
+              y2="85"
+              stroke="#C8FF00"
+              strokeOpacity="0.65"
+              strokeWidth="1.2"
+            />
+          </g>
+        ) : null}
+
+        {/* 3 crisp perimeter signal nodes */}
+        {PERIMETER_NODES.map((node, idx) => (
+          <g key={`radar-node-${idx}`}>
+            <circle
+              cx={node.cx}
+              cy={node.cy}
+              r="5.5"
+              fill="none"
+              stroke="#C8FF00"
+              strokeOpacity="0.28"
+              strokeWidth="0.9"
+              style={prefersReducedMotion ? undefined : { animationDelay: node.delay }}
+              className="radar-signal-node"
+            />
+            <circle
+              cx={node.cx}
+              cy={node.cy}
+              r="2.2"
+              fill="#C8FF00"
+              style={prefersReducedMotion ? undefined : { animationDelay: node.delay }}
+              className="radar-signal-node"
+            />
+          </g>
+        ))}
+
+        {/* Central hex shield + single focal Acid Lime core */}
+        <polygon
+          points="140,124 154,132 154,148 140,156 126,148 126,132"
+          fill="#050507"
+          stroke="rgba(244, 244, 245, 0.36)"
+          strokeWidth="1.15"
+        />
+        <circle cx="140" cy="140" r="3.5" fill="#C8FF00" />
       </svg>
-
-      {/* Spacious circular architectural emblem — single focal point, zero text collision */}
-      <div
-        aria-hidden="true"
-        className="absolute z-20 flex h-[54%] w-[54%] items-center justify-center rounded-full border border-border-active bg-surface shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
-      >
-        <svg viewBox="0 0 120 120" className="h-[82%] w-[82%]">
-          <circle
-            cx="60"
-            cy="60"
-            r="48"
-            fill="none"
-            stroke="rgba(255,255,255,0.09)"
-            strokeWidth="1"
-          />
-          <circle
-            cx="60"
-            cy="60"
-            r="30"
-            fill="none"
-            stroke="rgba(255,255,255,0.12)"
-            strokeWidth="1"
-            strokeDasharray="3 4"
-          />
-
-          {/* Four clean hairline cardinal ticks */}
-          <line x1="60" y1="6" x2="60" y2="16" stroke="rgba(255,255,255,0.22)" strokeWidth="1" />
-          <line x1="60" y1="104" x2="60" y2="114" stroke="rgba(255,255,255,0.22)" strokeWidth="1" />
-          <line x1="6" y1="60" x2="16" y2="60" stroke="rgba(255,255,255,0.22)" strokeWidth="1" />
-          <line x1="104" y1="60" x2="114" y2="60" stroke="rgba(255,255,255,0.22)" strokeWidth="1" />
-
-          {/* Clean architectural hex shield outline */}
-          <polygon
-            points="60,34 81,46 81,74 60,86 39,74 39,46"
-            fill="#050507"
-            stroke="rgba(244,244,245,0.34)"
-            strokeWidth="1.15"
-          />
-
-          {/* ONE surgical Acid Lime (#C8FF00) active core dot */}
-          <circle cx="60" cy="60" r="4.5" fill="#C8FF00" />
-        </svg>
-      </div>
     </div>
   );
 }

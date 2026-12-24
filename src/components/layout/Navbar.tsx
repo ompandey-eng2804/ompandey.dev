@@ -1,11 +1,50 @@
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+} from 'framer-motion';
 import { Command, Menu, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useAppUI } from '@/context/AppUIContext';
 import { PROFILE } from '@/data/profile';
+import type { SectionId } from '@/data/types';
+
+const SECTION_LABELS: Record<SectionId, string> = {
+  overview: 'Overview',
+  builds: 'Builds',
+  terminal: 'Terminal',
+  log: 'Log',
+  credentials: 'Credentials',
+  contact: 'Contact',
+};
+
+const TACTICAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export function Navbar() {
-  const { isIndexOpen, toggleIndex, openCommand, scrollToSection } = useAppUI();
+  const { activeSection, isIndexOpen, toggleIndex, openCommand, scrollToSection } = useAppUI();
+  const prefersReducedMotion = Boolean(useReducedMotion());
   const [shortcutLabel, setShortcutLabel] = useState<'⌘K' | 'CTRL+K'>('CTRL+K');
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 28,
+    mass: 0.2,
+  });
+  const progressScale = prefersReducedMotion ? scrollYProgress : smoothProgress;
+
+  useEffect(() => {
+    const onScroll = () => {
+      const next = window.scrollY > 80;
+      setIsScrolled((prev) => (prev === next ? prev : next));
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     if (typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform)) {
@@ -13,44 +52,82 @@ export function Navbar() {
     }
   }, []);
 
+  const activeLabel = SECTION_LABELS[activeSection] ?? 'Overview';
+
   return (
     <header
-      className={`sticky top-0 h-header w-full border-b border-hairline ${
-        isIndexOpen
-          ? 'z-[110] bg-void'
-          : 'z-[80] bg-[#050507]/95 backdrop-blur-md'
+      className={`fixed left-1/2 top-3.5 w-[calc(100%-24px)] -translate-x-1/2 transition-[max-width] duration-300 ease-tactical ${
+        isIndexOpen ? 'z-[110] max-w-[1180px]' : isScrolled ? 'z-[90] max-w-[920px]' : 'z-[90] max-w-[1180px]'
       }`}
     >
-      <div className="mx-auto flex h-full max-w-container items-center justify-between px-5 md:px-12">
-        {/* Left: Monogram + live status */}
-        <div className="flex items-center gap-4">
+      <div
+        style={{
+          backdropFilter: 'blur(18px) saturate(140%)',
+          WebkitBackdropFilter: 'blur(18px) saturate(140%)',
+        }}
+        className={`relative flex h-[54px] w-full items-center justify-between overflow-hidden rounded-full border border-white/[0.10] px-2.5 pl-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_12px_32px_rgba(0,0,0,0.45)] transition-colors duration-300 ease-tactical md:px-3 md:pl-5 ${
+          isIndexOpen
+            ? 'bg-[#0A0A0F]/92'
+            : isScrolled
+              ? 'bg-[#0A0A0F]/84'
+              : 'bg-[#0A0A0F]/72'
+        }`}
+      >
+        {/* Left: Monogram + live status + location */}
+        <div className="flex min-w-0 items-center gap-3">
           <button
             type="button"
             onClick={() => scrollToSection('overview')}
             aria-label="Scroll to overview"
-            className="inline-flex min-h-[44px] items-center gap-2.5 rounded-[4px] pr-2 text-left transition-colors duration-fast ease-tactical hover:text-text-primary"
+            className="inline-flex min-h-[40px] items-center gap-2.5 rounded-full pr-1 text-left transition-transform duration-150 active:scale-[0.975]"
           >
-            <span className="font-display text-[15px] font-bold tracking-[-0.03em] text-text-primary">
+            <span className="font-display text-[14px] font-bold tracking-[-0.03em] text-text-primary md:text-[15px]">
               {PROFILE.monogram}
             </span>
             <span
-              className="animate-status-pulse h-2 w-2 rounded-full bg-status-live"
+              className="animate-status-pulse h-2 w-2 shrink-0 rounded-full bg-status-live"
               aria-hidden="true"
             />
           </button>
 
-          <span className="hidden items-center gap-2 border-l border-hairline pl-4 font-mono text-[11px] uppercase tracking-[0.08em] text-text-secondary md:inline-flex">
+          <span className="hidden items-center gap-2 border-l border-white/[0.09] pl-3 font-mono text-[10px] uppercase tracking-[0.08em] text-text-secondary sm:inline-flex">
             <span>INDORE, IN</span>
           </span>
         </div>
 
-        {/* Right: Command Palette & Index/Close Toggle */}
-        <nav aria-label="Primary controls" className="flex items-center gap-2">
+        {/* Center (Desktop): Minimal live active section pill */}
+        <div
+          aria-live="polite"
+          className="pointer-events-none hidden items-center justify-center md:flex"
+        >
+          <div className="inline-flex h-7 items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 font-mono text-[10px] uppercase tracking-[0.1em] text-text-secondary">
+            <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={activeSection}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 5 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -5 }}
+                transition={
+                  prefersReducedMotion
+                    ? { duration: 0 }
+                    : { duration: 0.18, ease: TACTICAL_EASE }
+                }
+                className="text-text-primary"
+              >
+                {activeLabel}
+              </motion.span>
+            </AnimatePresence>
+          </div>
+        </div>
+
+        {/* Right: Concentric pill-shaped Command Palette & Index triggers */}
+        <nav aria-label="Primary controls" className="flex shrink-0 items-center gap-1.5">
           <button
             type="button"
             onClick={openCommand}
             aria-label="Open command palette"
-            className="hover-hairline-lift inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-[4px] border border-hairline bg-surface px-3 font-mono text-[11px] uppercase tracking-[0.08em] text-text-secondary active:scale-[0.98]"
+            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center gap-1.5 rounded-full border border-white/[0.10] bg-white/[0.04] px-3 font-mono text-[11px] uppercase tracking-[0.08em] text-text-secondary transition-all duration-150 ease-tactical hover:border-white/[0.22] hover:bg-white/[0.08] hover:text-text-primary active:scale-[0.975]"
           >
             <Command className="h-3.5 w-3.5 text-text-muted" strokeWidth={1.5} aria-hidden="true" />
             <span className="tabular-nums">{shortcutLabel === '⌘K' ? 'K' : 'CTRL+K'}</span>
@@ -62,7 +139,11 @@ export function Navbar() {
             aria-expanded={isIndexOpen}
             aria-controls="site-index-overlay"
             aria-label={isIndexOpen ? 'Close navigation index' : 'Open navigation index'}
-            className="hover-hairline-lift inline-flex min-h-[44px] items-center gap-2.5 rounded-[4px] border border-hairline bg-surface px-3.5 font-mono text-[11px] uppercase tracking-[0.08em] text-text-primary active:scale-[0.98]"
+            className={`inline-flex min-h-[40px] min-w-[40px] items-center gap-2 rounded-full border px-3.5 font-mono text-[11px] uppercase tracking-[0.08em] transition-all duration-150 ease-tactical active:scale-[0.975] ${
+              isIndexOpen
+                ? 'border-accent/50 bg-white/[0.08] text-text-primary'
+                : 'border-white/[0.10] bg-white/[0.05] text-text-primary hover:border-white/[0.22] hover:bg-white/[0.09]'
+            }`}
           >
             {isIndexOpen ? (
               <X className="h-3.5 w-3.5 text-accent" strokeWidth={1.5} aria-hidden="true" />
@@ -72,6 +153,17 @@ export function Navbar() {
             <span>{isIndexOpen ? 'CLOSE' : 'INDEX'}</span>
           </button>
         </nav>
+
+        {/* Whisper-thin 1px Acid Lime scroll-progress trace along bottom edge */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-7 bottom-0 h-px overflow-hidden"
+        >
+          <motion.div
+            style={{ scaleX: progressScale }}
+            className="h-full w-full origin-left bg-accent/85"
+          />
+        </div>
       </div>
     </header>
   );

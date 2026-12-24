@@ -43,11 +43,16 @@ function formatWhoami(): TerminalCommandResult {
 function formatBuilds(): TerminalCommandResult {
   return {
     lines: [
-      { text: `SHIPPED & ACTIVE BUILDS (${FLAGSHIP_BUILDS.length}) — click [OPEN] or run 'open <slug>'`, tone: 'primary' },
+      { text: `SHIPPED & ACTIVE BUILDS (${FLAGSHIP_BUILDS.length}) — click [OPEN ↗] or run 'open <slug>'`, tone: 'primary' },
       ...FLAGSHIP_BUILDS.map((build) => ({
-        text: `  ${build.index}  ${build.id.padEnd(20, ' ')} ${build.title}`,
+        text: `${build.index}  ${build.id}  ${build.title}`,
         tone: 'secondary' as const,
         actionBuildId: build.id,
+        structuredRow: {
+          index: build.index,
+          slug: build.id,
+          title: build.title,
+        },
       })),
     ],
   };

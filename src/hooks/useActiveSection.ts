@@ -14,21 +14,34 @@ export function useActiveSection(): void {
 
     if (elements.length === 0) return;
 
+    const visibleRects = new Map<string, number>();
+
     const observer = new IntersectionObserver(
       (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            visibleRects.set(entry.target.id, entry.intersectionRect.height);
+          } else {
+            visibleRects.delete(entry.target.id);
+          }
+        }
 
-        const top = visible[0];
-        if (top) {
-          const id = top.target.id as SectionId;
-          setActiveSection(id);
+        let bestId: SectionId | null = null;
+        let maxHeight = 0;
+        for (const [id, height] of visibleRects.entries()) {
+          if (height > maxHeight) {
+            maxHeight = height;
+            bestId = id as SectionId;
+          }
+        }
+
+        if (bestId) {
+          setActiveSection(bestId);
         }
       },
       {
-        rootMargin: '-30% 0px -50% 0px',
-        threshold: [0.1, 0.25, 0.5],
+        rootMargin: '-28% 0px -48% 0px',
+        threshold: [0, 0.02, 0.08, 0.2, 0.4],
       },
     );
 

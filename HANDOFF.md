@@ -1,5 +1,5 @@
 # HANDOFF.md
-- Done: Phases 1–5 complete — Hero & WebGL2 ASCII portrait, Kinetic Marquee, Flagship Builds + Dossier Drawer, Interactive Terminal, Security Log (2025 sticky fade fixed) + Credentials Lightbox, ContactFooterSection, custom OP+#C8FF00 favicon, OG meta, SPA rewrites in vercel.json, and mobile/perf audit passed.
-- Locked: All core sections (`HeroSection`, `KineticMarquee`, `FlagshipBuildsSection`, `TerminalSection`, `SecurityLogSection`, `CredentialsLedger`, `ContactFooterSection`) and overlays (`Navbar`, `IndexOverlay`, `CommandPalette`, `BuildDossierDrawer`, `CredentialLightbox`).
+- Done: Master Polish complete — Floating smoked-glass pill Navbar with live active section & 1px bottom scroll trace, fixed Terminal ls builds structured grid + line streaming + block cursor, compact single-viewport IndexOverlay with 6 distinct schematics, live AI Sentinel radar SVG, live ArchitectureDiagram flow pulses, Section 6 zero-CLS scroll-decode headline, official GitHub/LinkedIn SVG icons, CornerBrackets, chamfered CTAs, and global 1px ClickFeedback ring.
+- Locked: All core sections, overlays, WebGL2 portrait engine, and UI primitives.
 - Next: Production deployment on Vercel; optional replacement of placeholder LinkedIn URL and resume PDF when ready.
 - Open Notes: `public/resume/Om_Pandey_Resume.pdf` and `PROFILE.linkedin.url` (`src/data/profile.ts`) are safely guarded until updated.
