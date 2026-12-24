@@ -32,7 +32,7 @@ export function Toast() {
               type="button"
               onClick={dismissToast}
               aria-label="Dismiss notification"
-              className="ml-1 inline-flex min-h-[32px] min-w-[32px] items-center justify-center rounded-[2px] font-mono text-[10px] text-text-muted hover:text-text-primary"
+              className="ml-1 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[2px] font-mono text-[10px] text-text-muted hover:text-text-primary"
             >
               ESC
             </button>

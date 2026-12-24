@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  Award,
   Compass,
   Copy,
   FileText,
@@ -24,7 +25,7 @@ interface PaletteItem {
   label: string;
   hint: string;
   keywords: string;
-  icon: 'nav' | 'build' | 'terminal' | 'log' | 'copy' | 'resume' | 'github' | 'mail';
+  icon: 'nav' | 'build' | 'terminal' | 'log' | 'creds' | 'copy' | 'resume' | 'github' | 'mail';
   run: () => void;
 }
 
@@ -37,6 +38,8 @@ function PaletteIcon({ kind }: { kind: PaletteItem['icon'] }) {
       return <Terminal className={cls} strokeWidth={1.5} aria-hidden="true" />;
     case 'log':
       return <Shield className={cls} strokeWidth={1.5} aria-hidden="true" />;
+    case 'creds':
+      return <Award className={cls} strokeWidth={1.5} aria-hidden="true" />;
     case 'copy':
       return <Copy className={cls} strokeWidth={1.5} aria-hidden="true" />;
     case 'resume':
@@ -51,7 +54,14 @@ function PaletteIcon({ kind }: { kind: PaletteItem['icon'] }) {
 }
 
 export function CommandPalette() {
-  const { isCommandOpen, closeCommand, scrollToSection, selectBuild } = useAppUI();
+  const {
+    isCommandOpen,
+    closeCommand,
+    scrollToSection,
+    selectBuild,
+    portraitMode,
+    setPortraitMode,
+  } = useAppUI();
   const copyToClipboard = useCopyToClipboard();
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
@@ -81,11 +91,13 @@ export function CommandPalette() {
           ? 'terminal'
           : sec.id === 'log'
             ? 'log'
-            : sec.id === 'builds'
-              ? 'build'
-              : sec.id === 'contact'
-                ? 'mail'
-                : 'nav',
+            : sec.id === 'credentials'
+              ? 'creds'
+              : sec.id === 'builds'
+                ? 'build'
+                : sec.id === 'contact'
+                  ? 'mail'
+                  : 'nav',
       run: () => scrollToSection(sec.id),
     }));
 
@@ -108,19 +120,31 @@ export function CommandPalette() {
         keywords: `copy email contact ${PROFILE.email}`,
         icon: 'copy',
         run: () => {
-          void copyToClipboard(PROFILE.email, `COPIED TO CLIPBOARD // ${PROFILE.email}`);
+          void copyToClipboard(PROFILE.email, `Copied ${PROFILE.email}`);
           closeCommand();
         },
       },
       {
         id: 'action-resume',
         group: 'QUICK ACTIONS',
-        label: 'Open Resume PDF',
+        label: 'Download Resume PDF',
         hint: 'D R',
         keywords: 'resume pdf cv download',
         icon: 'resume',
         run: () => {
           window.open(PROFILE.resumePath, '_blank', 'noopener,noreferrer');
+          closeCommand();
+        },
+      },
+      {
+        id: 'action-toggle-portrait',
+        group: 'QUICK ACTIONS',
+        label: `Switch Portrait to ${portraitMode === 'ascii' ? 'Photo' : 'ASCII'}`,
+        hint: 'T P',
+        keywords: 'portrait ascii photo shader toggle webgl2',
+        icon: 'nav',
+        run: () => {
+          setPortraitMode(portraitMode === 'ascii' ? 'photo' : 'ascii');
           closeCommand();
         },
       },
@@ -139,7 +163,7 @@ export function CommandPalette() {
     ];
 
     return [...navItems, ...buildItems, ...actionItems];
-  }, [scrollToSection, selectBuild, copyToClipboard, closeCommand]);
+  }, [scrollToSection, selectBuild, copyToClipboard, closeCommand, portraitMode, setPortraitMode]);
 
   const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -195,7 +219,7 @@ export function CommandPalette() {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
           onClick={closeCommand}
-          className="fixed inset-0 z-palette flex items-start justify-center bg-void/85 px-4 pt-16 md:pt-24"
+          className="fixed inset-0 z-[120] flex items-start justify-center bg-void/90 px-4 pt-16 md:pt-24"
         >
           <motion.div
             initial={{ opacity: 0, y: 8, scale: 0.99 }}
@@ -232,7 +256,7 @@ export function CommandPalette() {
             <div className="max-h-[min(58dvh,420px)] overflow-y-auto py-2">
               {grouped.length === 0 ? (
                 <div className="px-4 py-8 text-center font-mono text-[12px] text-text-muted">
-                  NO MATCHING COMMANDS
+                  No matching commands
                 </div>
               ) : (
                 grouped.map((group) => (
@@ -287,7 +311,7 @@ export function CommandPalette() {
             {/* Footer Hints */}
             <div className="flex items-center justify-between border-t border-hairline px-4 py-2.5 font-mono text-[11px] text-text-muted">
               <span>Navigate · Open · Close</span>
-              <span className="tabular-nums">{filteredItems.length} COMMANDS</span>
+              <span className="tabular-nums">{filteredItems.length} commands</span>
             </div>
           </motion.div>
         </motion.div>

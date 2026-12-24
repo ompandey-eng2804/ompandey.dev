@@ -5,7 +5,7 @@ import { PROFILE } from '@/data/profile';
 
 export function Navbar() {
   const { isIndexOpen, toggleIndex, openCommand, scrollToSection } = useAppUI();
-  const [shortcutLabel, setShortcutLabel] = useState<'⌘K' | 'CTRL K'>('CTRL K');
+  const [shortcutLabel, setShortcutLabel] = useState<'⌘K' | 'CTRL+K'>('CTRL+K');
 
   useEffect(() => {
     if (typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform)) {
@@ -14,9 +14,13 @@ export function Navbar() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-header h-header w-full border-b border-hairline bg-void/90 md:backdrop-blur-md">
+    <header
+      className={`sticky top-0 z-[110] h-header w-full border-b border-hairline ${
+        isIndexOpen ? 'bg-void' : 'bg-void/90 md:backdrop-blur-md'
+      }`}
+    >
       <div className="mx-auto flex h-full max-w-container items-center justify-between px-5 md:px-12">
-        {/* Left: Monogram + live telemetry */}
+        {/* Left: Monogram + live status */}
         <div className="flex items-center gap-4">
           <button
             type="button"
@@ -34,15 +38,11 @@ export function Navbar() {
           </button>
 
           <span className="hidden items-center gap-2 border-l border-hairline pl-4 font-mono text-[11px] uppercase tracking-[0.08em] text-text-secondary md:inline-flex">
-            <span>INDORE</span>
-            <span className="text-text-muted" aria-hidden="true">
-              ·
-            </span>
-            <span className="text-text-primary">LIVE</span>
+            <span>INDORE, IN</span>
           </span>
         </div>
 
-        {/* Right: Command Palette & Index Toggle */}
+        {/* Right: Command Palette & Index/Close Toggle */}
         <nav aria-label="Primary controls" className="flex items-center gap-2">
           <button
             type="button"

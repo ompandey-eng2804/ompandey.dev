@@ -8,12 +8,15 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { FLAGSHIP_BUILDS } from '@/data/builds';
 import type { SectionId } from '@/data/types';
 
 export interface ToastState {
   message: string;
   id: number;
 }
+
+export type PortraitMode = 'ascii' | 'photo';
 
 interface AppUIContextValue {
   activeSection: SectionId;
@@ -28,6 +31,8 @@ interface AppUIContextValue {
   toggleCommand: () => void;
   selectedBuildId: string | null;
   selectBuild: (buildId: string | null) => void;
+  portraitMode: PortraitMode;
+  setPortraitMode: (mode: PortraitMode) => void;
   toast: ToastState | null;
   showToast: (message: string) => void;
   dismissToast: () => void;
@@ -41,6 +46,7 @@ export function AppUIProvider({ children }: { children: ReactNode }) {
   const [isIndexOpen, setIsIndexOpen] = useState(false);
   const [isCommandOpen, setIsCommandOpen] = useState(false);
   const [selectedBuildId, setSelectedBuildId] = useState<string | null>(null);
+  const [portraitMode, setPortraitMode] = useState<PortraitMode>('ascii');
   const [toast, setToast] = useState<ToastState | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
@@ -108,7 +114,8 @@ export function AppUIProvider({ children }: { children: ReactNode }) {
         setIsIndexOpen(false);
         const buildsEl = document.getElementById('builds');
         buildsEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        showToast(`SELECTED BUILD // ${buildId.toUpperCase()}`);
+        const build = FLAGSHIP_BUILDS.find((item) => item.id === buildId);
+        showToast(`Selected ${build?.shortTitle ?? buildId}`);
       }
     },
     [showToast],
@@ -138,6 +145,8 @@ export function AppUIProvider({ children }: { children: ReactNode }) {
       toggleCommand,
       selectedBuildId,
       selectBuild,
+      portraitMode,
+      setPortraitMode,
       toast,
       showToast,
       dismissToast,
@@ -155,6 +164,7 @@ export function AppUIProvider({ children }: { children: ReactNode }) {
       toggleCommand,
       selectedBuildId,
       selectBuild,
+      portraitMode,
       toast,
       showToast,
       dismissToast,

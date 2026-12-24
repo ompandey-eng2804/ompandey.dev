@@ -13,9 +13,9 @@
   --text-secondary: #9494A3;
   --text-muted: #52525E;
 
-  /* Single Primary Accent (<= 10% visual area per viewport) */
-  --accent: #FF4D00;
-  --accent-soft: rgba(255, 77, 0, 0.12);
+  /* Single Primary Accent (<= 8% visual area per viewport) */
+  --accent: #C8FF00;
+  --accent-soft: rgba(200, 255, 0, 0.12);
 
   /* Semantic Status (availability pulse dot ONLY) */
   --status-live: #22C55E;

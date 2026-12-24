@@ -127,6 +127,38 @@
   animation: status-pulse 2.4s var(--ease-tactical) infinite;
 }
 
+/* Kinetic Outlined Marquee */
+.marquee-stroke {
+  -webkit-text-stroke: 1px rgba(244, 244, 245, 0.22);
+  color: transparent;
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: marquee-scroll 35s linear infinite;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .marquee-band:hover .marquee-track {
+    animation-play-state: paused;
+  }
+
+  .marquee-band:hover .marquee-stroke {
+    -webkit-text-stroke-color: rgba(244, 244, 245, 0.45);
+  }
+}
+
 /* Hover guard for fine pointers only */
 @media (hover: hover) and (pointer: fine) {
   .hover-hairline-lift {

@@ -67,7 +67,8 @@ Defined as CSS custom properties in `src/styles/tokens.css` and mapped directly 
   --text-muted: #52525E;     /* Disabled states, subtle indices, structural captions */
 
   /* Single Primary Accent (<= 10% visual area per viewport) */
-  --accent: #FF4D00;         /* Signal Burnt Orange — swappable to #2563EB or #C8FF00 */
+  --accent: #C8FF00;         /* Surgical Acid Lime */
+  --accent-soft: rgba(200, 255, 0, 0.12);
 
   /* Semantic Status (availability pulse dot ONLY) */
   --status-live: #22C55E;
@@ -98,7 +99,7 @@ Defined as CSS custom properties in `src/styles/tokens.css` and mapped directly 
 }
 ```
 
-> **Accent Budget Rule:** `--accent` (`#FF4D00`) must occupy **<= 10%** of any rendered viewport. Reserved for active indices, primary hover highlights, CTA focal strokes/fills, terminal prompt carets, and WebGL2 glyph tinting.
+> **Accent Budget Rule:** `--accent` (`#C8FF00`) must occupy **<= 8%** of any rendered viewport. Reserved for active indices, hover highlights, cursor/status accents, terminal prompt carets, and subtle WebGL2 highlight tinting.
 
 ### 2.2 Typography Rules
 Self-hosted `.woff2` subsets (preferred for zero third-party font flicker & strict CSP) or Google Fonts with `font-display: swap`:
@@ -181,7 +182,7 @@ interface AppUIState {
   - Oversized Headline: `OM PANDEY` (`Space Grotesk` 700, tight leading `0.95`).
   - Technical Value Prop (max `52ch`): Concise 2-line statement referencing offline-first Rust/Tauri desktop tools, Python/YOLO computer vision pipelines, and custom WebGL2/GLSL shaders.
   - 2 Primary CTAs:
-    1. `Explore Builds` (solid `#FF4D00` accent or high-contrast `#F4F4F5` with hover shift — smooth scroll to `#builds`).
+    1. `Explore Builds` (crisp off-white `#F4F4F5` fill with obsidian text — smooth scroll to `#builds`).
     2. `Launch Terminal ⌘K` (outlined `--border-hairline` ghost button opening Command Palette or focusing `#terminal`).
 - **Right Column:**
   - **Interactive 4K WebGL2 ASCII-to-Photo Portrait Engine** inside a crisp `1px solid var(--border-hairline)` frame.
@@ -491,7 +492,7 @@ Located in `src/engines/webglAsciiPortrait.ts` and mounted via `src/components/u
 3. **Luminance Sampling & Contrast Curve:**
    - Sample studio portrait texture at the exact center UV of each snapped cell (`(cellIdx + 0.5) * cellSize / resolution`).
    - Convert RGB to perceptual luminance (`dot(rgb, vec3(0.2126, 0.7152, 0.0722))`), apply subtle contrast curve, map to glyph index in the atlas.
-   - Tint glyphs in monochrome `#F4F4F5` over `#050507`, shifting mid-high highlights subtly toward `--accent` (`#FF4D00`) when hovered or pulsing.
+   - Tint glyphs in monochrome `#E4E4E7` / `#8A8A93` over `#050507`, applying a subtle `--accent` (`#C8FF00`) tint only on top highlight edges and the hover reveal ripple.
 4. **GPU Cursor Ripple Reveal:**
    - Track normalized pointer position `(u_mouse)` with smoothed exponential damping inside `requestAnimationFrame`.
    - On pointer movement, compute radial distance + subtle harmonic ripple wave in the fragment shader to smoothly `mix(asciiColor, photoColor, revealMask)`.

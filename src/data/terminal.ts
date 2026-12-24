@@ -6,7 +6,7 @@ import type { TerminalCommandSpec, TerminalOutputLine } from './types';
 
 function formatWhoami(): readonly TerminalOutputLine[] {
   return [
-    { text: `${PROFILE.name.toUpperCase()} // ${PROFILE.role}`, tone: 'primary' },
+    { text: `${PROFILE.name} — ${PROFILE.role}`, tone: 'primary' },
     { text: `LOCATION : ${PROFILE.location}`, tone: 'secondary' },
     { text: `STATUS   : ${PROFILE.availabilityStatus}`, tone: 'live' },
     { text: `EMAIL    : ${PROFILE.email}`, tone: 'secondary' },
@@ -73,7 +73,7 @@ function formatCerts(): readonly TerminalOutputLine[] {
   return [
     { text: `VERIFIED CREDENTIALS LEDGER (${CREDENTIALS_LEDGER.length})`, tone: 'primary' },
     ...CREDENTIALS_LEDGER.map((cert) => ({
-      text: `  [${cert.date.padEnd(9, ' ')}] ${cert.title} // ${cert.issuer} (${cert.verificationStatus})`,
+      text: `  [${cert.date.padEnd(9, ' ')}] ${cert.title} — ${cert.issuer} (${cert.verificationStatus})`,
       tone: 'secondary' as const,
     })),
   ];

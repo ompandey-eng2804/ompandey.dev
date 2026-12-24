@@ -1,9 +1,9 @@
 export type SectionId =
   | 'overview'
-  | 'capabilities'
   | 'builds'
   | 'terminal'
   | 'log'
+  | 'credentials'
   | 'contact';
 
 export interface ProfileLink {
@@ -22,6 +22,10 @@ export interface ProfileConfig {
   shortRole: string;
   location: string;
   availabilityStatus: string;
+  heroHeadline: string;
+  heroSubheadline: string;
+  proofStrip: readonly string[];
+  portraitPath: string;
   email: string;
   resumePath: string;
   githubUrl: string;

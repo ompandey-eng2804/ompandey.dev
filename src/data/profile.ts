@@ -4,9 +4,14 @@ export const PROFILE: ProfileConfig = {
   monogram: 'OM.PANDEY',
   name: 'Om Pandey',
   role: 'B.Tech Cyber Security Undergraduate',
-  shortRole: 'B.TECH CYBER SECURITY · SYSTEMS & AI',
-  location: 'INDORE, IN',
-  availabilityStatus: 'OPEN FOR INTERNSHIPS & HACKATHONS',
+  shortRole: 'B.Tech Cyber Security · Systems & AI',
+  location: 'INDORE, INDIA',
+  availabilityStatus: 'INDORE, INDIA · AVAILABLE FOR INTERNSHIPS & HACKATHONS',
+  heroHeadline: 'Om Pandey',
+  heroSubheadline:
+    'B.Tech Cyber Security undergrad building offline-first Rust systems, computer vision pipelines, and custom GPU web interfaces.',
+  proofStrip: ['RUST · TAURI · PYTHON · WEBGL2', 'SIH 2026 TEAM LEAD', 'IPS ACADEMY, INDORE'],
+  portraitPath: '/portrait/om.png',
   email: 'eng.ompandey@gmail.com',
   resumePath: '/resume/Om_Pandey_Resume.pdf',
   githubUrl: 'https://github.com/ompandey-eng2804',
@@ -25,13 +30,13 @@ export const PROFILE: ProfileConfig = {
   links: [
     {
       id: 'github',
-      label: 'GITHUB',
+      label: 'GitHub',
       href: 'https://github.com/ompandey-eng2804',
       external: true,
     },
     {
       id: 'linkedin',
-      label: 'LINKEDIN',
+      label: 'LinkedIn',
       href: 'https://www.linkedin.com/in/om-pandey-placeholder',
       external: true,
       isPlaceholder: true,
@@ -39,9 +44,18 @@ export const PROFILE: ProfileConfig = {
     },
     {
       id: 'resume',
-      label: 'RESUME',
+      label: 'Resume',
       href: '/resume/Om_Pandey_Resume.pdf',
       external: false,
     },
   ],
 };
+
+export const MARQUEE_DISCIPLINES: readonly string[] = [
+  'CYBER SECURITY',
+  'RUST & TAURI',
+  'WEBGL2 SHADERS',
+  'COMPUTER VISION',
+  'OFFLINE SYSTEMS',
+  'CTF',
+];
