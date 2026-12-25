@@ -29,7 +29,8 @@ export function BuildDossierDrawer() {
 
   useEffect(() => {
     if (!activeBuild) return undefined;
-    setActiveVisualTab('architecture');
+    const cachedExists = availablePreviews[activeBuild.id] === true;
+    setActiveVisualTab(cachedExists ? 'preview' : 'architecture');
     scrollContainerRef.current?.scrollTo({ top: 0 });
     const timer = window.setTimeout(() => {
       closeButtonRef.current?.focus();
@@ -45,6 +46,9 @@ export function BuildDossierDrawer() {
           const exists = res.ok && ct.startsWith('image/');
           if (!cancelled) {
             setAvailablePreviews((prev) => ({ ...prev, [activeBuild.id]: exists }));
+            if (exists) {
+              setActiveVisualTab('preview');
+            }
           }
         })
         .catch(() => {
@@ -58,6 +62,7 @@ export function BuildDossierDrawer() {
       cancelled = true;
       window.clearTimeout(timer);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeBuild]);
 
   const handleClose = () => selectBuild(null);
@@ -181,19 +186,6 @@ export function BuildDossierDrawer() {
                       <button
                         type="button"
                         role="tab"
-                        aria-selected={activeVisualTab === 'architecture'}
-                        onClick={() => setActiveVisualTab('architecture')}
-                        className={`min-h-[32px] rounded-full px-3 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors duration-fast active:scale-[0.975] ${
-                          activeVisualTab === 'architecture'
-                            ? 'bg-elevated text-text-primary'
-                            : 'text-text-secondary hover:text-text-primary'
-                        }`}
-                      >
-                        Architecture
-                      </button>
-                      <button
-                        type="button"
-                        role="tab"
                         aria-selected={activeVisualTab === 'preview'}
                         onClick={() => setActiveVisualTab('preview')}
                         className={`min-h-[32px] rounded-full px-3 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors duration-fast active:scale-[0.975] ${
@@ -203,6 +195,19 @@ export function BuildDossierDrawer() {
                         }`}
                       >
                         Interface Preview
+                      </button>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={activeVisualTab === 'architecture'}
+                        onClick={() => setActiveVisualTab('architecture')}
+                        className={`min-h-[32px] rounded-full px-3 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors duration-fast active:scale-[0.975] ${
+                          activeVisualTab === 'architecture'
+                            ? 'bg-elevated text-text-primary'
+                            : 'text-text-secondary hover:text-text-primary'
+                        }`}
+                      >
+                        Architecture
                       </button>
                     </div>
                   ) : (

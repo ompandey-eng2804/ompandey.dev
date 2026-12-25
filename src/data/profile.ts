@@ -11,6 +11,7 @@ export const PROFILE: ProfileConfig = {
   heroSubheadline:
     'B.Tech Cyber Security undergrad building offline-first Rust systems, computer vision pipelines, and custom GPU web interfaces.',
   proofStrip: ['RUST · TAURI · PYTHON · WEBGL2', 'SIH 2026 TEAM LEAD', 'IPS ACADEMY, INDORE'],
+  currentlyBuilding: 'Currently building: Smart Clipboard — offline Rust & Tauri utility',
   portraitPath: '/portrait/om.png',
   email: 'eng.ompandey@gmail.com',
   resumePath: '/resume/Om_Pandey_Resume.pdf',
@@ -50,12 +51,12 @@ export const PROFILE: ProfileConfig = {
     },
   ],
   contact: {
-    eyebrow: '06 · CONTACT',
+    eyebrow: 'CONTACT',
     availability: 'INDORE, IN · OPEN FOR INTERNSHIPS & HACKATHONS',
-    headlinePrimary: "Let's build systems",
-    headlineAccentLine: "that don't break",
+    headlineLine1: 'Building reliable software.',
+    headlineLine2: "Let's talk",
     subheadline:
-      'Available for cyber security engineering internships, systems projects, and national hackathons.',
+      'Open for 2027 Cyber Security & Systems Engineering internships, technical collaborations, and national hackathons.',
     copyrightLocation: '© 2026 OM PANDEY · INDORE, INDIA',
     keyboardHint: 'Press ⌘K anywhere to navigate',
   },

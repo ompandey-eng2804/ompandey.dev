@@ -27,8 +27,8 @@ export interface OffTheClockItem {
 export interface ContactConfig {
   eyebrow: string;
   availability: string;
-  headlinePrimary: string;
-  headlineAccentLine: string;
+  headlineLine1: string;
+  headlineLine2: string;
   subheadline: string;
   copyrightLocation: string;
   keyboardHint: string;
@@ -44,6 +44,7 @@ export interface ProfileConfig {
   heroHeadline: string;
   heroSubheadline: string;
   proofStrip: readonly string[];
+  currentlyBuilding: string;
   portraitPath: string;
   email: string;
   resumePath: string;

@@ -55,9 +55,9 @@ function PortfolioShell() {
         <HeroSection />
         <KineticMarquee />
         <FlagshipBuildsSection />
-        <TerminalSection />
         <SecurityLogSection />
         <CredentialsLedger />
+        <TerminalSection />
         <OffTheClockSection />
       </main>
       <ContactFooterSection />

@@ -7,7 +7,7 @@ export const FLAGSHIP_BUILDS: readonly FlagshipBuild[] = [
     title: 'AI Sentinel',
     shortTitle: 'AI SENTINEL',
     tagline:
-      'Multi-vector phishing URL, scam payload, and synthetic media detection pipeline.',
+      'Classifies suspicious URLs, scam messages, and manipulated media using lexical checks, NLP, and artifact analysis.',
     year: '2026',
     category: 'CYBER SECURITY · ML',
     status: 'SHIPPED',
@@ -15,28 +15,28 @@ export const FLAGSHIP_BUILDS: readonly FlagshipBuild[] = [
     spotlight: true,
     previewImage: '/projects/ai-sentinel.webp',
     metrics: [
-      'MULTI-VECTOR TRIAGE',
-      'URL + TEXT + MEDIA SCORING',
-      'EXPLAINABLE VERDICT',
+      'URL LEXICAL CHECKS',
+      'NLP SCAM CLASSIFIER',
+      'MEDIA ARTIFACT SCAN',
     ],
     problem:
-      'Consumer and campus users face cross-channel social engineering combining typosquatted URLs, urgent scam copy, and manipulated media that single-classifier filters miss.',
+      'Phishing links, urgent scam texts, and manipulated images often bypass single-model filters when evaluated separately.',
     engineeringChallenge:
-      'Unified lexical URL entropy scoring, NLP scam-intent classification, and media artifact checks behind a deterministic Flask risk-scoring contract with explainable threat signals rather than opaque binary verdicts.',
+      'Combined URL lexical heuristics, an NLP text classifier, and image artifact inspection behind one Flask API that returns risk flags alongside the score.',
     architectureNodes: [
       { id: 'ingest', label: 'URL / MEDIA INPUT', sublabel: 'HTML5 · CSS3 · JS', x: 66, y: 138 },
-      { id: 'url', label: 'LEXICAL ENGINE', sublabel: 'ENTROPY & DNS', x: 246, y: 54 },
+      { id: 'url', label: 'URL HEURISTICS', sublabel: 'ENTROPY & TOKENS', x: 246, y: 54 },
       {
         id: 'nlp',
-        label: 'PYTHON ML CLASSIFIER',
-        sublabel: 'SCAM & PHISH MODEL',
+        label: 'ML CLASSIFIER',
+        sublabel: 'SCAM TEXT MODEL',
         x: 246,
         y: 138,
         accent: true,
       },
-      { id: 'media', label: 'MEDIA ARTIFACTS', sublabel: 'DEEPFAKE CHECK', x: 246, y: 222 },
-      { id: 'score', label: 'RISK SCORING', sublabel: 'FLASK API FUSION', x: 424, y: 138 },
-      { id: 'ui', label: 'TRIAGE CONSOLE', sublabel: 'VERDICT + REASONS', x: 606, y: 138 },
+      { id: 'media', label: 'MEDIA CHECKS', sublabel: 'ARTIFACT SCAN', x: 246, y: 222 },
+      { id: 'score', label: 'WEIGHTED SCORING', sublabel: 'FLASK BACKEND', x: 424, y: 138 },
+      { id: 'ui', label: 'RESULT CONSOLE', sublabel: 'FLAGS + REASONS', x: 606, y: 138 },
     ],
     architectureEdges: [
       { from: 'ingest', to: 'url' },
@@ -65,21 +65,21 @@ export const FLAGSHIP_BUILDS: readonly FlagshipBuild[] = [
     title: 'Universal Audio Separator (UAS)',
     shortTitle: 'AUDIO SEPARATOR',
     tagline:
-      'Offline-first desktop stem separation workstation engineered with Rust, Tauri, and TypeScript.',
+      'Offline desktop audio stem splitter built with Rust, Tauri, and TypeScript — runs locally with zero cloud uploads.',
     year: '2026',
     category: 'DESKTOP SYSTEMS · DSP',
     status: 'SHIPPED',
     bentoSpan: 'narrow',
     previewImage: '/projects/uas.webp',
     metrics: [
-      '100% OFFLINE LOCAL DSP',
-      'RUST IPC WORKER POOL',
+      'LOCAL AUDIO DSP',
+      'RUST WORKER THREADS',
       'ZERO CLOUD UPLOAD',
     ],
     problem:
-      'Browser-based audio splitters impose upload limits, queue latency, and privacy exposure while bundled Electron wrappers waste hundreds of megabytes of RAM.',
+      'Browser-based audio splitters impose file-size limits, upload wait times, and privacy concerns, while Electron wrappers carry heavy memory overhead.',
     engineeringChallenge:
-      'Built a native Tauri desktop bridge streaming chunked audio buffers across Rust background workers with real-time progress telemetry and deterministic cleanup.',
+      'Built a Tauri IPC bridge that streams chunked audio buffers to Rust worker threads with live progress updates and automatic temp cleanup.',
     architectureNodes: [
       { id: 'fs', label: 'LOCAL AUDIO', sublabel: 'WAV · FLAC · MP3', x: 66, y: 138 },
       { id: 'ui', label: 'TAURI DESKTOP UI', sublabel: 'TYPESCRIPT', x: 246, y: 70 },
@@ -118,7 +118,7 @@ export const FLAGSHIP_BUILDS: readonly FlagshipBuild[] = [
     title: 'SIH 2026 Systems: NetraAI & IBVAP',
     shortTitle: 'SIH 2026 SYSTEMS',
     tagline:
-      'Dual Smart India Hackathon 2026 architectures: Explainable DR retinal screening (SIH26038) & Border Video Analytics (SIH26187).',
+      'Two Smart India Hackathon 2026 prototypes: NetraAI retinal DR grading (SIH26038) and IBVAP border video analytics (SIH26187).',
     year: '2026',
     category: 'AI · COMPUTER VISION',
     status: 'ACTIVE',
@@ -130,9 +130,9 @@ export const FLAGSHIP_BUILDS: readonly FlagshipBuild[] = [
       'YOLOV11N + BOT-SORT + OCR',
     ],
     problem:
-      'High-stakes clinical screening and perimeter surveillance both fail when models act as slow black boxes or drop identity continuity across occluded video frames.',
+      'Clinical retinal screening needs visual explanations clinicians can verify, while multi-frame surveillance loses object IDs under occlusion.',
     engineeringChallenge:
-      'Combined YOLOv11 Nano detection, BoT-SORT multi-object tracking, and EasyOCR plate extraction inside a FastAPI + React C4ISR telemetry console alongside explainable saliency overlays for NetraAI retinal grading.',
+      'Paired YOLOv11 Nano detection, BoT-SORT tracking, and EasyOCR text extraction behind FastAPI + React for IBVAP alongside saliency overlays for NetraAI.',
     architectureNodes: [
       { id: 'feed', label: 'RTSP / FUNDUS', sublabel: 'DUAL INGEST', x: 66, y: 138 },
       {
@@ -175,21 +175,21 @@ export const FLAGSHIP_BUILDS: readonly FlagshipBuild[] = [
     title: '4K WebGL2 ASCII & Segmentation Engine',
     shortTitle: 'WEBGL2 ENGINE',
     tagline:
-      'Zero-bloat GLSL fragment shader with integer pixel-grid snapping, mipmapped glyph atlas, and lazy MediaPipe matting.',
+      'Custom GLSL fragment shader with integer pixel-grid snapping, mipmapped glyph atlas, and lazy MediaPipe matting.',
     year: '2026',
     category: 'GRAPHICS · WEBGPU/GLSL',
     status: 'SHIPPED',
     bentoSpan: 'wide',
     previewImage: '/projects/webgl-engine.webp',
     metrics: [
-      'INTEGER CELL SNAP',
-      'MIPMAPPED ATLAS',
-      'WEBGL2 + 2D FALLBACK',
+      'WEBGL2 · GLSL',
+      'INTEGER CELL GRID',
+      '2D CANVAS FALLBACK',
     ],
     problem:
-      'Naive DOM or canvas ASCII renderers burn main-thread CPU, produce sub-pixel Moiré shimmer on HiDPI displays, and bloat bundles with heavy 3D frameworks.',
+      'DOM-based ASCII renderers strain the main thread, shimmer on HiDPI screens due to fractional pixels, and bloat bundles with 3D libraries.',
     engineeringChallenge:
-      'Engineered an integer device-pixel cell snapping pass in GLSL sampling an offscreen mipmapped JetBrains Mono glyph atlas, paired with IntersectionObserver auto-pause and dynamic MediaPipe segmentation.',
+      'Snapped cell coordinates to integer device pixels in GLSL using a mipmapped JetBrains Mono glyph atlas, backed by an idle-pausing rAF loop and 2D Canvas fallback.',
     architectureNodes: [
       { id: 'src', label: 'STUDIO TEXTURE', sublabel: 'LOCKED UV CROP', x: 66, y: 70 },
       { id: 'atlas', label: 'GLYPH ATLAS', sublabel: 'MIPMAPPED CANVAS', x: 66, y: 206 },

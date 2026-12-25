@@ -1,7 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, RotateCcw, Terminal as TerminalIcon } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CornerBrackets } from '@/components/ui/CornerBrackets';
 import { useAppUI } from '@/context/AppUIContext';
 import { FLAGSHIP_BUILDS } from '@/data/builds';
 import { CREDENTIALS_LEDGER } from '@/data/credentials';
@@ -42,6 +41,7 @@ const QUICK_CHIPS: readonly string[] = [
   'cat stack',
   'ctf --log',
   'cat certs',
+  'security',
   'resume',
   'clear',
 ];
@@ -223,13 +223,13 @@ export function TerminalSection() {
     <section
       id="terminal"
       aria-labelledby="terminal-heading"
-      className="scroll-mt-28 border-b border-hairline py-20 md:py-28"
+      className="scroll-mt-28 border-b border-hairline bg-void py-20 md:py-28"
     >
       <div className="mx-auto max-w-container px-5 md:px-12">
         {/* Section Header */}
         <div className="border-b border-hairline pb-8">
-          <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-text-secondary tabular-nums">
-            03 · INTERACTIVE CLI
+          <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-text-secondary">
+            TERMINAL
           </p>
           <h2
             id="terminal-heading"
@@ -244,7 +244,6 @@ export function TerminalSection() {
 
         {/* Terminal Window */}
         <div className="relative mt-8 overflow-hidden rounded-[4px] border border-hairline bg-surface shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
-          <CornerBrackets offsetClass="inset-1" />
 
           {/* Minimal 44px Top Chrome */}
           <div className="flex min-h-[44px] items-center justify-between border-b border-hairline px-4 py-1">
@@ -454,7 +453,7 @@ export function TerminalSection() {
         {/* Quick-Run Command Chips */}
         <div
           aria-label="Quick terminal commands"
-          className="no-scrollbar mt-4 flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap"
+          className="mt-4 flex flex-wrap items-center gap-2"
         >
           {QUICK_CHIPS.map((cmd) => (
             <button
@@ -464,7 +463,7 @@ export function TerminalSection() {
                 runCommand(cmd);
                 inputRef.current?.focus({ preventScroll: true });
               }}
-              className="hover-hairline-lift inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[4px] border border-hairline bg-surface px-3.5 font-mono text-[12px] text-text-secondary active:scale-95"
+              className="hover-hairline-lift inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-[4px] border border-hairline bg-surface px-3.5 font-mono text-[12px] text-text-secondary active:scale-95"
             >
               <span className="text-accent" aria-hidden="true">
                 $

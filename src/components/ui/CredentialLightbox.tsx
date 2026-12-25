@@ -115,12 +115,12 @@ export function CredentialLightbox() {
               ) : (
                 <div className="w-full max-w-xl rounded-[4px] border border-hairline bg-surface p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] md:p-8">
                   <div className="flex items-center justify-between gap-3 border-b border-hairline pb-4">
-                    <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-text-primary">
+                    <div className="flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.06em] text-text-primary">
                       <ShieldCheck className="h-4 w-4 text-accent" strokeWidth={1.5} aria-hidden="true" />
-                      <span>Verified Record Summary</span>
+                      <span>Certificate Scan</span>
                     </div>
-                    <span className="rounded-[2px] border border-hairline bg-void px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-text-secondary">
-                      VERIFIED · SCAN ARCHIVED
+                    <span className="rounded-[2px] border border-hairline bg-void px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.06em] text-text-secondary">
+                      SCAN ARCHIVED
                     </span>
                   </div>
 
@@ -150,10 +150,10 @@ export function CredentialLightbox() {
 
             {/* Footer */}
             <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-hairline bg-surface px-5 py-3.5 md:px-6">
-              <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.08em] text-text-secondary tabular-nums">
-                <span>Recipient: {PROFILE.name} · Verified Record</span>
+              <div className="flex items-center gap-3 font-mono text-[12px] uppercase tracking-[0.06em] text-text-secondary tabular-nums">
+                <span>Recipient: {PROFILE.name} · Certificate Scan</span>
                 <span className="text-text-muted">·</span>
-                <span className="text-text-muted">
+                <span className="shrink-0 whitespace-nowrap text-text-muted">
                   {String(activeIndex + 1).padStart(2, '0')} /{' '}
                   {String(CREDENTIALS_LEDGER.length).padStart(2, '0')}
                 </span>

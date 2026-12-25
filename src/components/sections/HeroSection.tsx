@@ -1,25 +1,21 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, Command } from 'lucide-react';
-import { Fragment, useEffect, useState } from 'react';
+import { ArrowRight, ArrowUpRight, FileText } from 'lucide-react';
+import { Fragment, useState } from 'react';
 import { HeroPortrait } from '@/components/ui/HeroPortrait';
 import { KineticName } from '@/components/ui/KineticName';
 import { MagneticButton } from '@/components/ui/MagneticButton';
 import { TacticalGridBackdrop } from '@/components/ui/TacticalGridBackdrop';
+import { TechIcon } from '@/components/ui/TechIcon';
 import { useAppUI } from '@/context/AppUIContext';
 import { PROFILE } from '@/data/profile';
+import { isResumePdfAvailable, triggerResumeDownload } from '@/utils/resume';
 
 const TACTICAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export function HeroSection() {
-  const { scrollToSection, openCommand } = useAppUI();
+  const { scrollToSection, showToast } = useAppUI();
   const prefersReducedMotion = Boolean(useReducedMotion());
-  const [shortcutLabel, setShortcutLabel] = useState<'⌘K' | 'CTRL K'>('CTRL K');
-
-  useEffect(() => {
-    if (typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform)) {
-      setShortcutLabel('⌘K');
-    }
-  }, []);
+  const [isCheckingResume, setIsCheckingResume] = useState(false);
 
   const reveal = (delaySec: number) =>
     prefersReducedMotion
@@ -30,11 +26,27 @@ export function HeroSection() {
           transition: { duration: 0.22, delay: delaySec, ease: TACTICAL_EASE },
         };
 
+  const handleResumeDownload = async () => {
+    if (isCheckingResume) return;
+    setIsCheckingResume(true);
+    try {
+      const available = await isResumePdfAvailable();
+      if (available) {
+        triggerResumeDownload();
+        showToast('Downloading Om_Pandey_Resume.pdf');
+      } else {
+        showToast(`Resume PDF sync pending — copy ${PROFILE.email}`);
+      }
+    } finally {
+      setIsCheckingResume(false);
+    }
+  };
+
   return (
     <section
       id="overview"
       aria-labelledby="hero-heading"
-      className="relative scroll-mt-28 overflow-hidden border-b border-hairline"
+      className="relative scroll-mt-28 overflow-hidden border-b border-hairline bg-void"
     >
       <TacticalGridBackdrop />
 
@@ -45,7 +57,7 @@ export function HeroSection() {
             {/* Quiet availability status line */}
             <motion.div
               {...reveal(0)}
-              className="flex items-center gap-2.5 font-mono text-[12px] uppercase tracking-[0.1em] text-text-secondary"
+              className="flex items-center gap-2.5 font-mono text-[12px] uppercase tracking-[0.08em] text-text-secondary"
             >
               <span
                 className="animate-status-pulse h-2 w-2 shrink-0 rounded-full bg-status-live"
@@ -72,7 +84,7 @@ export function HeroSection() {
             {/* Compact 3-item factual proof strip */}
             <motion.div
               {...reveal(0.07)}
-              className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[12px] uppercase tracking-[0.06em] text-text-proof tabular-nums"
+              className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[12px] uppercase tracking-[0.06em] text-text-proof tabular-nums"
             >
               {PROFILE.proofStrip.map((item, idx) => (
                 <Fragment key={item}>
@@ -87,10 +99,18 @@ export function HeroSection() {
               ))}
             </motion.div>
 
-            {/* Primary & Secondary Action Row */}
+            {/* Quiet honest live build line */}
+            <motion.p
+              {...reveal(0.09)}
+              className="mt-3 font-mono text-[12px] tracking-[0.02em] text-text-muted"
+            >
+              {PROFILE.currentlyBuilding}
+            </motion.p>
+
+            {/* Recruiter-First Action Row */}
             <motion.div
               {...reveal(0.1)}
-              className="mt-8 grid w-full grid-cols-2 gap-3 sm:mt-10 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-4"
+              className="mt-8 grid w-full grid-cols-2 gap-3 sm:mt-9 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-4"
             >
               <MagneticButton maxOffset={5} className="w-full sm:w-auto">
                 <button
@@ -109,19 +129,34 @@ export function HeroSection() {
 
               <button
                 type="button"
-                onClick={openCommand}
-                className="hover-hairline-lift inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[4px] border border-hairline bg-surface px-3.5 py-2.5 font-sans text-[13.5px] font-medium text-text-primary active:scale-[0.975] sm:w-auto sm:gap-3 sm:px-5 sm:text-[14px]"
+                onClick={handleResumeDownload}
+                disabled={isCheckingResume}
+                className="hover-hairline-lift inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[4px] border border-hairline bg-surface px-3.5 py-2.5 font-sans text-[13.5px] font-medium text-text-primary active:scale-[0.975] disabled:opacity-60 sm:w-auto sm:gap-2.5 sm:px-5 sm:text-[14px]"
               >
-                <Command
-                  className="h-3.5 w-3.5 shrink-0 text-text-secondary md:hidden"
+                <FileText
+                  className="h-4 w-4 shrink-0 text-text-secondary"
                   strokeWidth={1.5}
                   aria-hidden="true"
                 />
-                <span>Command Menu</span>
-                <kbd className="hidden rounded-[2px] border border-hairline bg-void px-1.5 py-0.5 font-mono text-[10px] tracking-[0.06em] text-text-muted md:inline-block">
-                  {shortcutLabel}
-                </kbd>
+                <span>Download Resume</span>
               </button>
+
+              <a
+                href={PROFILE.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="col-span-2 group inline-flex min-h-[44px] items-center justify-center gap-2 px-2 font-mono text-[12px] uppercase tracking-[0.06em] text-text-secondary transition-colors duration-fast hover:text-text-primary active:scale-[0.975] sm:col-span-1 sm:justify-start"
+              >
+                <TechIcon name="github" className="h-4 w-4 shrink-0" />
+                <span className="underline decoration-transparent underline-offset-4 transition-colors duration-fast group-hover:decoration-accent">
+                  GitHub
+                </span>
+                <ArrowUpRight
+                  className="h-3.5 w-3.5 transition-colors duration-fast group-hover:text-accent"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
+              </a>
             </motion.div>
           </div>
 

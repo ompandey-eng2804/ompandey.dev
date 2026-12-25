@@ -1,7 +1,6 @@
 import { useReducedMotion } from 'framer-motion';
 import { ArrowDown } from 'lucide-react';
 import { useId } from 'react';
-import { CornerBrackets } from '@/components/ui/CornerBrackets';
 import type { ArchitectureEdge, ArchitectureNode } from '@/data/types';
 
 interface ArchitectureDiagramProps {
@@ -58,16 +57,15 @@ export function ArchitectureDiagram({
   return (
     <div className="relative overflow-hidden rounded-[4px] border border-hairline bg-void">
       <div className="flex items-center justify-between border-b border-hairline bg-surface/60 px-4 py-2.5">
-        <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-text-secondary">
+        <span className="font-mono text-[12px] uppercase tracking-[0.08em] text-text-secondary">
           SYSTEM SCHEMATIC
         </span>
-        <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-text-muted tabular-nums">
+        <span className="font-mono text-[12px] uppercase tracking-[0.06em] text-text-muted tabular-nums">
           {nodes.length} NODES · {edges.length} PATHS
         </span>
       </div>
 
       <div className="relative p-3 sm:p-5">
-        <CornerBrackets offsetClass="inset-2" />
 
         {/* Mobile (< 640px): Readable stacked vertical pipeline */}
         <div className="space-y-2 sm:hidden" role="img" aria-label={`${title} system architecture steps`}>

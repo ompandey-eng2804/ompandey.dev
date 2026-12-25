@@ -6,6 +6,7 @@ const config: Config = {
     extend: {
       colors: {
         void: 'var(--bg-void)',
+        band: 'var(--bg-band)',
         surface: 'var(--bg-surface)',
         elevated: 'var(--bg-elevated)',
         hairline: 'var(--border-hairline)',

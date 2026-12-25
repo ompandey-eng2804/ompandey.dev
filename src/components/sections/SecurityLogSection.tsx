@@ -150,13 +150,13 @@ export function SecurityLogSection() {
     <section
       id="log"
       aria-labelledby="log-heading"
-      className="scroll-mt-28 overflow-x-clip border-b border-hairline py-20 md:py-28"
+      className="scroll-mt-28 overflow-x-clip border-b border-hairline bg-void py-20 md:py-28"
     >
       <div className="mx-auto max-w-container px-5 md:px-12">
         {/* Section Header */}
         <div className="border-b border-hairline pb-8">
-          <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-text-secondary tabular-nums">
-            04 · TRACK RECORD
+          <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-text-secondary">
+            TRACK RECORD
           </p>
           <h2
             id="log-heading"
@@ -203,7 +203,7 @@ export function SecurityLogSection() {
                 </span>
               </div>
 
-              <span className="rounded-[2px] border border-hairline bg-elevated px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-text-secondary tabular-nums">
+              <span className="rounded-[2px] border border-hairline bg-elevated px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.06em] text-text-secondary tabular-nums">
                 {String(activeMilestoneIndex + 1).padStart(2, '0')} /{' '}
                 {String(SECURITY_LOGS.length).padStart(2, '0')}
               </span>
@@ -260,7 +260,7 @@ export function SecurityLogSection() {
               style={prefersReducedMotion ? undefined : { opacity: stickyExitOpacity }}
               className="sticky top-28 self-start"
             >
-              <div className="font-mono text-[11px] uppercase tracking-[0.1em] text-text-muted">
+              <div className="font-mono text-[12px] uppercase tracking-[0.08em] text-text-muted">
                 TIMELINE YEAR
               </div>
 
@@ -311,11 +311,11 @@ export function SecurityLogSection() {
                         : { duration: 0.24, ease: TACTICAL_EASE }
                     }
                   >
-                    <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-text-secondary tabular-nums">
+                    <p className="font-mono text-[12px] uppercase tracking-[0.06em] text-text-secondary tabular-nums">
                       ENTRY {String(activeMilestoneIndex + 1).padStart(2, '0')} /{' '}
                       {String(SECURITY_LOGS.length).padStart(2, '0')} · {activeYear}
                     </p>
-                    <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.08em] text-text-muted tabular-nums">
+                    <p className="mt-1 font-mono text-[12px] uppercase tracking-[0.06em] text-text-muted tabular-nums">
                       {String(yearCounts[activeYear]).padStart(2, '0')} MILESTONES IN {activeYear}
                     </p>
                   </motion.div>
@@ -333,7 +333,7 @@ export function SecurityLogSection() {
                     style={{ scaleX: progressScale }}
                   />
                 </div>
-                <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-text-muted tabular-nums">
+                <span className="font-mono text-[12px] uppercase tracking-[0.06em] text-text-muted tabular-nums">
                   {String(scrubPercent).padStart(2, '0')}%
                 </span>
               </div>

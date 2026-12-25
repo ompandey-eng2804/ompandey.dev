@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   AudioPipelineVisual,
   SentinelPipelineVisual,
@@ -46,7 +46,6 @@ function BentoCard({
       onClick={() => onSelect(build.id)}
       className={`build-card-interactive group relative flex w-full flex-col justify-between rounded-[4px] border border-hairline bg-surface p-6 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] active:scale-[0.975] md:p-7 ${colSpanClass}`}
     >
-      <CornerBrackets accentOnHover offsetClass="inset-1.5" />
       <div
         className={
           isShaderCard ? 'grid w-full grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch' : 'w-full'
@@ -55,7 +54,7 @@ function BentoCard({
         <div className={isShaderCard ? 'flex flex-col justify-between lg:col-span-7' : 'w-full'}>
           {/* Top metadata row */}
           <div className="flex items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.08em]">
+            <div className="flex flex-wrap items-center gap-2.5 font-mono text-[12px] uppercase tracking-[0.06em]">
               <span className="text-text-primary tabular-nums">{build.index}</span>
               <span className="text-text-muted">·</span>
               <span className="text-text-muted tabular-nums">{build.year}</span>
@@ -124,7 +123,7 @@ function BentoCard({
                 <TechBadge key={`${build.id}-${item.label}`} label={item.label} />
               ))}
             </div>
-            <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-text-muted transition-colors duration-fast group-hover:text-text-primary">
+            <span className="font-mono text-[12px] uppercase tracking-[0.06em] text-text-muted transition-colors duration-fast group-hover:text-text-primary">
               {build.links.labelNote ? `${build.links.labelNote} · ` : ''}Dossier
             </span>
           </div>
@@ -144,23 +143,49 @@ export function FlagshipBuildsSection() {
   const { selectBuild } = useAppUI();
   const prefersReducedMotion = Boolean(useReducedMotion());
   const [activeFilter, setActiveFilter] = useState<BuildFilter>('All');
+  const [hasSpotlightPreview, setHasSpotlightPreview] = useState(false);
+  const [spotlightStageView, setSpotlightStageView] = useState<'ui' | 'schematic'>('ui');
 
   const spotlightBuild = FLAGSHIP_BUILDS[0];
   const bentoBuilds = FLAGSHIP_BUILDS.slice(1);
   const filteredBuilds = FLAGSHIP_BUILDS.filter((b) => matchesFilter(b.id, activeFilter));
 
+  useEffect(() => {
+    const previewUrl = spotlightBuild?.previewImage;
+    if (!previewUrl) return undefined;
+
+    let cancelled = false;
+    void fetch(previewUrl, { method: 'HEAD' })
+      .then((res) => {
+        const ct = (res.headers.get('content-type') ?? '').toLowerCase();
+        if (!cancelled && res.ok && ct.startsWith('image/')) {
+          setHasSpotlightPreview(true);
+        }
+      })
+      .catch(() => {
+        // Keep radar schematic silently when screenshot is absent
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [spotlightBuild?.previewImage]);
+
+  const showSpotlightUi =
+    hasSpotlightPreview && spotlightStageView === 'ui' && Boolean(spotlightBuild?.previewImage);
+
   return (
     <section
       id="builds"
       aria-labelledby="builds-heading"
-      className="scroll-mt-28 border-b border-hairline py-20 md:py-28"
+      className="scroll-mt-28 border-b border-hairline bg-band py-20 md:py-28"
     >
       <div className="mx-auto max-w-container px-5 md:px-12">
         {/* Section Header */}
         <div className="flex flex-col justify-between gap-6 border-b border-hairline pb-8 lg:flex-row lg:items-end">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-text-secondary tabular-nums">
-              02 · SELECTED SYSTEMS
+            <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-text-secondary">
+              SELECTED BUILDS
             </p>
             <h2
               id="builds-heading"
@@ -225,20 +250,32 @@ export function FlagshipBuildsSection() {
             <article className="group relative grid grid-cols-1 overflow-hidden rounded-[4px] border border-hairline bg-surface shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] lg:grid-cols-12">
               <CornerBrackets accentOnHover offsetClass="inset-1.5" />
 
-              {/* Mobile Compact Radar Header Strip (150px) */}
+              {/* Mobile Compact Radar / UI Header Strip (150px) */}
               <div className="relative flex h-[150px] items-center justify-between border-b border-hairline bg-void px-5 lg:hidden">
-                <div className="flex flex-col justify-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.08em]">
-                  <span className="inline-flex items-center gap-1.5 text-accent tabular-nums">
-                    <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
-                    BUILD {spotlightBuild.index}
-                  </span>
-                  <span className="text-text-primary">RISK FUSION ENGINE</span>
-                  <span className="text-text-muted">TELEMETRY RADAR</span>
-                </div>
-                <RotatingRing
-                  compact
-                  ringText="PYTHON ML · PHISHING DETECTION · REAL-TIME INFERENCE · 2026 · "
-                />
+                {showSpotlightUi && spotlightBuild.previewImage ? (
+                  <img
+                    src={spotlightBuild.previewImage}
+                    alt={`${spotlightBuild.title} interface preview`}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-[126px] w-full rounded-[2px] border border-hairline object-cover"
+                  />
+                ) : (
+                  <>
+                    <div className="flex flex-col justify-center gap-1.5 font-mono text-[12px] uppercase tracking-[0.06em]">
+                      <span className="inline-flex items-center gap-1.5 text-accent tabular-nums">
+                        <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+                        BUILD {spotlightBuild.index}
+                      </span>
+                      <span className="text-text-primary">URL · NLP · MEDIA</span>
+                      <span className="text-text-muted">FLASK BACKEND</span>
+                    </div>
+                    <RotatingRing
+                      compact
+                      ringText="PYTHON ML · PHISHING DETECTION · URL & NLP · 2026 · "
+                    />
+                  </>
+                )}
               </div>
 
               {/* Left (~58%) */}
@@ -299,12 +336,58 @@ export function FlagshipBuildsSection() {
                 </div>
               </div>
 
-              {/* Right (~42%, Desktop): Deep #050507 Stage + De-cluttered Rotating Ring */}
+              {/* Right (~42%, Desktop): Real Screenshot (when present) or Radar Schematic */}
               <div className="relative hidden min-h-[340px] items-center justify-center border-l border-hairline bg-void p-6 lg:col-span-5 lg:flex">
-                <RotatingRing ringText="PYTHON ML · PHISHING DETECTION · REAL-TIME INFERENCE · 2026 · " />
-                <div className="pointer-events-none absolute bottom-4 left-5 right-5 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.08em] text-text-muted tabular-nums">
+                {hasSpotlightPreview ? (
+                  <div
+                    role="group"
+                    aria-label="Spotlight stage view"
+                    className="absolute right-4 top-4 z-20 inline-flex items-center gap-1 rounded-full border border-hairline bg-surface p-1"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setSpotlightStageView('ui')}
+                      aria-pressed={spotlightStageView === 'ui'}
+                      className={`min-h-[32px] rounded-full px-2.5 font-mono text-[11px] uppercase tracking-[0.06em] transition-colors duration-fast ${
+                        spotlightStageView === 'ui'
+                          ? 'bg-elevated text-accent'
+                          : 'text-text-secondary hover:text-text-primary'
+                      }`}
+                    >
+                      UI
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSpotlightStageView('schematic')}
+                      aria-pressed={spotlightStageView === 'schematic'}
+                      className={`min-h-[32px] rounded-full px-2.5 font-mono text-[11px] uppercase tracking-[0.06em] transition-colors duration-fast ${
+                        spotlightStageView === 'schematic'
+                          ? 'bg-elevated text-text-primary'
+                          : 'text-text-secondary hover:text-text-primary'
+                      }`}
+                    >
+                      Schematic
+                    </button>
+                  </div>
+                ) : null}
+
+                {showSpotlightUi && spotlightBuild.previewImage ? (
+                  <div className="w-full overflow-hidden rounded-[4px] border border-hairline bg-surface p-1.5">
+                    <img
+                      src={spotlightBuild.previewImage}
+                      alt={`${spotlightBuild.title} interface preview`}
+                      loading="lazy"
+                      decoding="async"
+                      className="aspect-[16/10] w-full rounded-[2px] bg-void object-cover"
+                    />
+                  </div>
+                ) : (
+                  <RotatingRing ringText="PYTHON ML · PHISHING DETECTION · URL & NLP · 2026 · " />
+                )}
+
+                <div className="pointer-events-none absolute bottom-4 left-5 right-5 flex items-center justify-between font-mono text-[12px] uppercase tracking-[0.06em] text-text-muted tabular-nums">
                   <span>BUILD {spotlightBuild.index}</span>
-                  <span>RISK FUSION ENGINE</span>
+                  <span>URL · NLP · MEDIA</span>
                 </div>
               </div>
             </article>

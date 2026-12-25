@@ -42,25 +42,28 @@ export function CredentialsLedger() {
     <section
       id="credentials"
       aria-labelledby="credentials-heading"
-      className="scroll-mt-28 border-b border-hairline py-20 md:py-24"
+      className="scroll-mt-28 border-b border-hairline bg-band py-20 md:py-24"
     >
       <div className="mx-auto max-w-container px-5 md:px-12">
         {/* Sub-header */}
         <div className="flex flex-col justify-between gap-4 pb-8 md:flex-row md:items-end">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-text-secondary tabular-nums">
-              05 · VERIFIED CREDENTIALS
+            <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-text-secondary">
+              CERTIFICATES
             </p>
             <h3
               id="credentials-heading"
               className="mt-3 font-display text-[clamp(1.75rem,3.5vw,2.75rem)] font-bold leading-[1.05] tracking-[-0.03em] text-text-primary"
             >
-              Certificates &amp; Seminars
+              Certificates
             </h3>
+            <p className="mt-2 text-[15px] leading-[1.5] text-text-secondary">
+              Competitions, Seminars &amp; Training
+            </p>
           </div>
 
-          <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-text-muted tabular-nums">
-            {String(CREDENTIALS_LEDGER.length).padStart(2, '0')} VERIFIED RECORDS
+          <span className="font-mono text-[12px] uppercase tracking-[0.06em] text-text-muted tabular-nums">
+            {String(CREDENTIALS_LEDGER.length).padStart(2, '0')} RECORDS
           </span>
         </div>
 
@@ -114,8 +117,8 @@ export function CredentialsLedger() {
                       {cert.issuer}
                     </span>
 
-                    <span className="ledger-verify-cta inline-flex min-h-[44px] items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-text-secondary transition-colors duration-fast md:col-span-2 md:min-h-0 md:justify-end">
-                      <span>Verify</span>
+                    <span className="ledger-verify-cta inline-flex min-h-[44px] items-center gap-1.5 font-mono text-[12px] uppercase tracking-[0.06em] text-text-secondary transition-colors duration-fast md:col-span-2 md:min-h-0 md:justify-end">
+                      <span>View</span>
                       <ArrowUpRight
                         className="ledger-verify-arrow h-3.5 w-3.5 transition-transform duration-fast ease-tactical"
                         strokeWidth={1.5}

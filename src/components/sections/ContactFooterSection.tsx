@@ -27,8 +27,8 @@ export function ContactFooterSection() {
 
   const isInView = useInView(headingRef, { once: false, amount: 0.35 });
 
-  const line1Words = useMemo(() => PROFILE.contact.headlinePrimary.split(' '), []);
-  const line2Words = useMemo(() => PROFILE.contact.headlineAccentLine.split(' '), []);
+  const line1Words = useMemo(() => PROFILE.contact.headlineLine1.split(' '), []);
+  const line2Words = useMemo(() => PROFILE.contact.headlineLine2.split(' '), []);
   const totalWords = line1Words.length + line2Words.length;
 
   useEffect(() => {
@@ -91,7 +91,7 @@ export function ContactFooterSection() {
     return words.map((word, idx) => {
       const wordOrder = startWordIndex + idx;
       const isLastInLine = idx === words.length - 1;
-      const isUnderlinePhrase = Boolean(options?.withUnderline && idx >= 1);
+      const isUnderlinePhrase = Boolean(options?.withUnderline && idx >= 0);
 
       return (
         <Fragment key={`${revealKey}-${startWordIndex}-${word}-${idx}`}>
@@ -159,11 +159,11 @@ export function ContactFooterSection() {
     <footer
       id="contact"
       aria-labelledby="contact-heading"
-      className="scroll-mt-28 py-24 md:py-32"
+      className="scroll-mt-28 bg-void py-24 md:py-32"
     >
       <div className="mx-auto max-w-container px-5 md:px-12">
         {/* Quiet Eyebrow */}
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[11px] uppercase tracking-[0.1em] text-text-secondary tabular-nums">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[12px] uppercase tracking-[0.08em] text-text-secondary tabular-nums">
           <span>{PROFILE.contact.eyebrow}</span>
           <span className="text-text-muted" aria-hidden="true">
             ·
@@ -184,7 +184,7 @@ export function ContactFooterSection() {
           className="mt-6 font-display text-[clamp(2.5rem,6.2vw,5.25rem)] font-bold leading-[0.96] tracking-[-0.04em] text-text-primary [text-wrap:balance]"
         >
           <span className="sr-only">
-            {PROFILE.contact.headlinePrimary} {PROFILE.contact.headlineAccentLine}.
+            {PROFILE.contact.headlineLine1} {PROFILE.contact.headlineLine2}.
           </span>
           <span aria-hidden="true" className="block overflow-hidden">
             {renderWordLine(line1Words, 0)}
@@ -312,7 +312,7 @@ export function ContactFooterSection() {
             </nav>
           </div>
 
-          <p className="mt-4 hidden font-mono text-[11px] text-text-muted md:block">
+          <p className="mt-4 hidden font-mono text-[12px] text-text-muted md:block">
             {PROFILE.contact.keyboardHint}
           </p>
         </div>

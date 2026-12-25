@@ -4,7 +4,7 @@ export const SECURITY_LOGS: readonly LogEntry[] = [
   {
     id: 'hunt-and-hack-ctf',
     year: 2026,
-    dateLabel: '2026.12',
+    dateLabel: '2026',
     category: 'SECURITY',
     title: 'Hunt & Hack CTF',
     organization: 'IPS Academy · Offensive Security Competition',

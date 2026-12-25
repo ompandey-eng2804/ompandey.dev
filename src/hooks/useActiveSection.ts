@@ -1,10 +1,13 @@
 import { useEffect } from 'react';
 import { useAppUI } from '@/context/AppUIContext';
-import { NAVIGATION_SECTIONS } from '@/data/navigation';
 import type { SectionId } from '@/data/types';
 
 const OBSERVED_SECTION_IDS: readonly SectionId[] = [
-  ...NAVIGATION_SECTIONS.map((s) => s.id).filter((id) => id !== 'contact'),
+  'overview',
+  'builds',
+  'log',
+  'credentials',
+  'terminal',
   'off-the-clock',
   'contact',
 ];

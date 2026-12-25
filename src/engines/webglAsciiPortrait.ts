@@ -166,7 +166,9 @@ void main() {
   vec2 exactPhotoUV = getSubjectUV(v_uv, u_resolution, u_imgSize);
   vec3 photoColor = texture(u_photoTex, exactPhotoUV).rgb;
 
-  // Precision Reveal Lens: clean feathered ASCII-to-photo melt + 1px crisp hairline reticle
+  // Precision Reveal Lens:
+  // - In ASCII mode (u_modeMix = 0): base is ASCII, hovering reveals true-color PHOTO
+  // - In PHOTO mode (u_modeMix = 1): base is PHOTO, hovering reveals live ASCII shader underneath
   vec2 aspectScale = vec2(u_resolution.x / max(u_resolution.y, 1.0), 1.0);
   vec2 delta = (v_uv - u_mouse) * aspectScale;
   float dist = length(delta);
@@ -174,8 +176,8 @@ void main() {
   float lensRadius = 0.24 * u_hover;
   float revealMask = (1.0 - smoothstep(lensRadius - 0.055, lensRadius + 0.012, dist)) * smoothstep(0.02, 0.15, u_hover);
 
-  float blend = clamp(max(revealMask, u_modeMix), 0.0, 1.0);
-  vec3 composed = mix(asciiColor, photoColor, blend);
+  float photoTarget = mix(revealMask, 1.0 - revealMask, u_modeMix);
+  vec3 composed = mix(asciiColor, photoColor, clamp(photoTarget, 0.0, 1.0));
 
   // Razor-sharp 1px hairline reticle + 4 cardinal micro crosshair ticks (zero blur/bloom)
   float pxUnit = 1.0 / min(u_resolution.x, u_resolution.y);
@@ -184,7 +186,7 @@ void main() {
 
   float onHorizontalAxis = step(abs(delta.y), pxUnit * 1.1) * step(lensRadius - pxUnit * 7.0, abs(delta.x)) * step(abs(delta.x), lensRadius + pxUnit * 7.0);
   float onVerticalAxis = step(abs(delta.x), pxUnit * 1.1) * step(lensRadius - pxUnit * 7.0, abs(delta.y)) * step(abs(delta.y), lensRadius + pxUnit * 7.0);
-  float reticleMask = clamp(ringStroke + onHorizontalAxis + onVerticalAxis, 0.0, 1.0) * smoothstep(0.15, 0.5, u_hover) * (1.0 - u_modeMix);
+  float reticleMask = clamp(ringStroke + onHorizontalAxis + onVerticalAxis, 0.0, 1.0) * smoothstep(0.15, 0.5, u_hover);
 
   composed = mix(composed, acidLime, reticleMask * 0.55);
 

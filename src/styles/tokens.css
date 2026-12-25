@@ -1,18 +1,19 @@
 :root {
-  /* Surfaces (60-30-10 Anodized Obsidian Tactical Dark) */
+  /* Surfaces (Matte Obsidian + Alternating Band + Card Surface) */
   --bg-void: #050507;
-  --bg-surface: #0B0B10;
-  --bg-elevated: #14141C;
+  --bg-band: #09090E;
+  --bg-surface: #0D0D12;
+  --bg-elevated: #15151D;
 
   /* Borders */
   --border-hairline: rgba(255, 255, 255, 0.08);
   --border-active: rgba(255, 255, 255, 0.22);
 
-  /* Typography */
+  /* Typography (WCAG AA+ contrast floor >= #A1A1AA for muted labels) */
   --text-primary: #F4F4F5;
-  --text-secondary: #9494A3;
-  --text-proof: rgba(244, 244, 245, 0.58);
-  --text-muted: #52525E;
+  --text-secondary: #B4B4BE;
+  --text-proof: rgba(244, 244, 245, 0.72);
+  --text-muted: #A1A1AA;
 
   /* Single Primary Accent (<= 8% visual area per viewport) */
   --accent: #C8FF00;

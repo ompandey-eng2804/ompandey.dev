@@ -70,13 +70,13 @@ export function OffTheClockSection() {
     <section
       id="off-the-clock"
       aria-labelledby="off-the-clock-heading"
-      className="scroll-mt-28 border-b border-hairline py-16 md:py-20"
+      className="scroll-mt-28 border-b border-hairline bg-band py-16 md:py-20"
     >
       <div className="mx-auto max-w-container px-5 md:px-12">
         {/* Quiet Editorial Header */}
         <div className="flex flex-col justify-between gap-2 pb-6 md:flex-row md:items-end">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-text-secondary">
+            <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-text-secondary">
               {OFF_THE_CLOCK_SECTION.eyebrow}
             </p>
             <h3
@@ -106,7 +106,7 @@ export function OffTheClockSection() {
               }`}
             >
               <div className="flex items-center justify-between gap-3">
-                <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-text-muted tabular-nums">
+                <span className="font-mono text-[12px] uppercase tracking-[0.06em] text-text-muted tabular-nums">
                   {item.index} · {item.category}
                 </span>
                 <ColumnMicroMark kind={item.id} />

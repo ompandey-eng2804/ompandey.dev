@@ -25,11 +25,11 @@ export const NAVIGATION_SECTIONS: readonly NavigationSection[] = [
     id: 'builds',
     index: '02',
     label: 'Flagship Builds',
-    shortLabel: 'Flagship Builds',
+    shortLabel: 'Builds',
     shortcut: 'G B',
     telemetryHeader: `${FLAGSHIP_BUILDS.length} Shipped Systems`,
     summary:
-      'Production-focused builds spanning multi-vector threat detection, native Rust audio DSP, SIH 2026 computer vision, and GLSL shaders.',
+      'Production-focused builds spanning phishing/scam detection, native Rust audio DSP, SIH 2026 computer vision, and GLSL shaders.',
     schematicVariant: 'builds',
     previewItems: FLAGSHIP_BUILDS.map((build) => ({
       code: build.index,
@@ -41,27 +41,10 @@ export const NAVIGATION_SECTIONS: readonly NavigationSection[] = [
     })),
   },
   {
-    id: 'terminal',
-    index: '03',
-    label: 'Terminal',
-    shortLabel: 'Terminal',
-    shortcut: 'G T',
-    telemetryHeader: 'Interactive Shell',
-    summary:
-      'Client-side command shell backed by the typed portfolio dataset: whoami, ls builds, cat stack, ctf --log, and cat certs.',
-    schematicVariant: 'terminal',
-    previewItems: [
-      { code: '$', label: 'whoami', meta: 'Profile' },
-      { code: '$', label: 'ls builds', meta: '4 Systems' },
-      { code: '$', label: 'cat stack', meta: 'Capabilities' },
-      { code: '$', label: 'ctf --log', meta: 'Security' },
-    ],
-  },
-  {
     id: 'log',
-    index: '04',
+    index: '03',
     label: 'Security Log',
-    shortLabel: 'Security Log',
+    shortLabel: 'Log',
     shortcut: 'G L',
     telemetryHeader: `${SECURITY_LOGS.length} Milestones · 2025–2026`,
     summary:
@@ -75,19 +58,36 @@ export const NAVIGATION_SECTIONS: readonly NavigationSection[] = [
   },
   {
     id: 'credentials',
-    index: '05',
-    label: 'Credentials',
-    shortLabel: 'Credentials',
+    index: '04',
+    label: 'Certificates',
+    shortLabel: 'Certificates',
     shortcut: 'G V',
-    telemetryHeader: `${CREDENTIALS_LEDGER.length} Verified Records`,
+    telemetryHeader: `${CREDENTIALS_LEDGER.length} Records`,
     summary:
-      'Monospace ledger of verified technical competitions, seminars, and cyber security training with high-resolution certificate inspection.',
+      'Monospace ledger of competitions, technical seminars, and cyber security training with high-resolution certificate inspection.',
     schematicVariant: 'marquee',
     previewItems: CREDENTIALS_LEDGER.map((cert) => ({
       code: cert.date,
       label: cert.title,
       meta: cert.issuer,
     })),
+  },
+  {
+    id: 'terminal',
+    index: '05',
+    label: 'Terminal',
+    shortLabel: 'Terminal',
+    shortcut: 'G T',
+    telemetryHeader: 'Interactive Shell',
+    summary:
+      'Client-side command shell backed by the typed portfolio dataset: whoami, ls builds, cat stack, ctf --log, and security.',
+    schematicVariant: 'terminal',
+    previewItems: [
+      { code: '$', label: 'whoami', meta: 'Profile' },
+      { code: '$', label: 'ls builds', meta: '4 Systems' },
+      { code: '$', label: 'cat stack', meta: 'Capabilities' },
+      { code: '$', label: 'security', meta: 'Controls' },
+    ],
   },
   {
     id: 'contact',
@@ -97,7 +97,7 @@ export const NAVIGATION_SECTIONS: readonly NavigationSection[] = [
     shortcut: 'G C',
     telemetryHeader: 'Direct Channels',
     summary:
-      'Available for cyber security engineering internships, applied AI systems R&D, and competitive hackathons.',
+      'Open for 2027 Cyber Security & Systems Engineering internships, technical collaborations, and national hackathons.',
     schematicVariant: 'contact',
     previewItems: [
       { code: 'MAIL', label: PROFILE.email, meta: 'Copy' },

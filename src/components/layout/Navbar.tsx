@@ -14,9 +14,9 @@ import type { SectionId } from '@/data/types';
 const SECTION_LABELS: Record<SectionId, string> = {
   overview: 'Overview',
   builds: 'Builds',
-  terminal: 'Terminal',
   log: 'Log',
-  credentials: 'Credentials',
+  credentials: 'Certificates',
+  terminal: 'Terminal',
   'off-the-clock': 'Off the Clock',
   contact: 'Contact',
 };

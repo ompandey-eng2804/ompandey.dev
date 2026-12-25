@@ -1,4 +1,3 @@
-import { CornerBrackets } from '@/components/ui/CornerBrackets';
 import type { NavigationSection } from '@/data/types';
 
 interface IndexPreviewPanelProps {
@@ -267,9 +266,8 @@ export function IndexPreviewPanel({ section }: IndexPreviewPanelProps) {
           <span className="tabular-nums text-accent">{section.index}</span>
         </div>
 
-        {/* Hairline 1px schematic container with precision corner reticles */}
+        {/* Hairline 1px schematic container */}
         <div className="relative rounded-[4px] border border-hairline bg-surface p-2.5">
-          <CornerBrackets offsetClass="inset-1" />
           <SchematicGraphic variant={section.schematicVariant} />
         </div>
 
@@ -283,7 +281,7 @@ export function IndexPreviewPanel({ section }: IndexPreviewPanelProps) {
         {section.previewItems.map((item) => (
           <div
             key={`${section.id}-${item.code}-${item.label}`}
-            className="flex items-baseline justify-between gap-3 py-2.5 font-mono text-[11px] tracking-[0.03em]"
+            className="flex items-baseline justify-between gap-3 py-2.5 font-mono text-[12px] tracking-[0.02em]"
           >
             <div className="flex min-w-0 flex-1 items-baseline gap-3">
               <span className="w-[68px] shrink-0 whitespace-nowrap text-text-muted tabular-nums">
