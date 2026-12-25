@@ -124,7 +124,7 @@ export function HeroSection() {
               className="mt-6 font-display text-[clamp(3.25rem,6.5vw,5.75rem)] font-bold leading-[0.95] tracking-[-0.04em] text-text-primary"
             />
 
-            {/* Calm Rotating Focus-Phrase Sub-headline (zero CLS) */}
+            {/* Calm Rotating Focus-Phrase Sub-headline (trailing period inside phrase, zero CLS) */}
             <motion.p
               {...reveal(0.04)}
               className="mt-6 max-w-[48ch] text-[18px] leading-[1.6] text-text-secondary md:text-[20px]"
@@ -151,29 +151,43 @@ export function HeroSection() {
                       animate={{ y: '0%', opacity: 1 }}
                       exit={{ y: '-110%', opacity: 0 }}
                       transition={{ duration: 0.42, ease: TACTICAL_EASE }}
-                      className="col-start-1 row-start-1 border-b border-[#C8FF00]/55 pb-[1px] font-medium text-text-primary will-change-transform"
+                      className="col-start-1 row-start-1 inline-block w-fit border-b border-[#C8FF00]/55 pb-[1px] font-medium text-text-primary will-change-transform"
                     >
                       {activePhrase}
                     </motion.span>
                   </AnimatePresence>
                 )}
               </span>
-              <span>.</span>
             </motion.p>
 
-            {/* Compact 3-item factual proof strip */}
+            {/* Frameless inline tech logos + factual proof strip */}
             <motion.div
               {...reveal(0.07)}
-              className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[12px] uppercase tracking-[0.06em] text-text-proof tabular-nums"
+              className="mt-7 flex flex-wrap items-center gap-x-2.5 gap-y-2 font-mono text-[12px] uppercase tracking-[0.06em] text-text-proof tabular-nums"
             >
-              {PROFILE.proofStrip.map((item, idx) => (
-                <Fragment key={item}>
+              {PROFILE.proofTechs.map((tech, idx) => (
+                <Fragment key={tech}>
                   {idx > 0 ? (
-                    <span
-                      className="hidden h-3 w-px bg-hairline sm:inline-block"
-                      aria-hidden="true"
-                    />
+                    <span className="text-text-muted" aria-hidden="true">
+                      ·
+                    </span>
                   ) : null}
+                  <span className="inline-flex items-center gap-1.5 text-text-primary">
+                    <TechIcon name={tech} className="h-3.5 w-3.5 shrink-0" />
+                    <span>{tech}</span>
+                  </span>
+                </Fragment>
+              ))}
+
+              {PROFILE.proofStrip.map((item) => (
+                <Fragment key={item}>
+                  <span
+                    className="hidden h-3 w-px bg-hairline sm:inline-block"
+                    aria-hidden="true"
+                  />
+                  <span className="text-text-muted sm:hidden" aria-hidden="true">
+                    ·
+                  </span>
                   <span>{item}</span>
                 </Fragment>
               ))}

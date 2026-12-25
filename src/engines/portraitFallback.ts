@@ -1,8 +1,7 @@
 export type PortraitSource = HTMLImageElement | HTMLCanvasElement;
 
-// 69-step density ramp ordered cleanly from sparse darkness to dense bright ink
-export const ASCII_GLYPH_RAMP =
-  " .'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
+// Curated 10-step structural glyph density ramp (void space -> dense ink)
+export const ASCII_GLYPH_RAMP = ' .:-=+*#%@';
 
 export const PORTRAIT_CROP_ZOOM = 1.06;
 export const PORTRAIT_CROP_CENTER_X = 0.495;
@@ -81,9 +80,9 @@ export function createFallbackPortraitCanvas(width = 800, height = 1000): HTMLCa
   ctx.fillRect(0, 0, width, height);
 
   const rimGrad = ctx.createLinearGradient(width * 0.25, height * 0.18, width * 0.78, height * 0.85);
-  rimGrad.addColorStop(0, '#e4e4e7');
-  rimGrad.addColorStop(0.45, '#8e8e9b');
-  rimGrad.addColorStop(1, '#2a2a32');
+  rimGrad.addColorStop(0, '#d8c5b4');
+  rimGrad.addColorStop(0.45, '#7e6f68');
+  rimGrad.addColorStop(1, '#26262f');
 
   ctx.fillStyle = rimGrad;
   ctx.beginPath();
@@ -123,12 +122,20 @@ export function render2DPortraitFallback(
     return;
   }
 
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const isCoarseOrLowEnd =
+    typeof window !== 'undefined' &&
+    (window.matchMedia('(pointer: coarse)').matches ||
+      (typeof navigator !== 'undefined' &&
+        typeof navigator.hardwareConcurrency === 'number' &&
+        navigator.hardwareConcurrency <= 4));
+  const dpr = Math.min(window.devicePixelRatio || 1, isCoarseOrLowEnd ? 1.5 : 2.0);
+
   const cssWidth = cw / dpr;
-  const baseCssCell = cssWidth < 460 ? 4 : 5;
-  const cellPx = Math.max(4, Math.round(baseCssCell * dpr));
-  const cols = Math.max(1, Math.floor(cw / cellPx));
-  const rows = Math.max(1, Math.floor(ch / cellPx));
+  const isMobile = cssWidth < 460;
+  const cellW = Math.max(6, Math.round((isMobile ? 7 : 8) * dpr));
+  const cellH = Math.max(8, Math.round((isMobile ? 9 : 10) * dpr));
+  const cols = Math.max(1, Math.floor(cw / cellW));
+  const rows = Math.max(1, Math.floor(ch / cellH));
 
   const sampleCanvas = document.createElement('canvas');
   sampleCanvas.width = cols;
@@ -139,49 +146,53 @@ export function render2DPortraitFallback(
   sampleCtx.drawImage(source, sx, sy, sw, sh, 0, 0, cols, rows);
   const pixels = sampleCtx.getImageData(0, 0, cols, rows).data;
 
-  ctx.font = `500 ${cellPx}px "JetBrains Mono", ui-monospace, monospace`;
+  const fontPx = Math.round(cellH * 0.88);
+  ctx.font = `700 ${fontPx}px "JetBrains Mono", ui-monospace, monospace`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
       const idx = (row * cols + col) * 4;
-      const r = pixels[idx] ?? 0;
-      const g = pixels[idx + 1] ?? 0;
-      const b = pixels[idx + 2] ?? 0;
+      const r = (pixels[idx] ?? 0) / 255;
+      const g = (pixels[idx + 1] ?? 0) / 255;
+      const b = (pixels[idx + 2] ?? 0) / 255;
 
-      // Elliptical vignette centered on face/upper torso
+      // Elliptical subject mask centered on Om's face & upper chest
       const ux = (col / cols - 0.5) / 0.45;
       const uy = (row / rows - 0.36) / 0.56;
       const vDist = Math.sqrt(ux * ux + uy * uy);
-      const vignette = 1 - Math.min(1, Math.max(0, (vDist - 0.55) / 0.72));
-      const vigGain = 0.35 + 0.65 * vignette;
+      const subjectMask = 1 - Math.min(1, Math.max(0, (vDist - 0.52) / 0.68));
 
-      const rawLum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-      const lifted = Math.pow(Math.min(1, Math.max(0, rawLum)), 0.56) * vigGain;
-      if (lifted < 0.04) continue;
+      const rawLum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      const fgSignal = rawLum * (0.28 + 0.72 * subjectMask);
+      if (fgSignal < 0.035) continue;
+
+      const lifted = Math.pow(Math.min(1, Math.max(0.001, rawLum)), 0.72);
+      const sCurve = lifted * lifted * (3 - 2 * lifted);
+      const shapedLum = Math.min(1, Math.max(0, (lifted * 0.55 + sCurve * 0.45) * (0.45 + 0.55 * subjectMask)));
 
       const glyphIdx = Math.min(
         ASCII_GLYPH_RAMP.length - 1,
-        Math.floor(lifted * ASCII_GLYPH_RAMP.length),
+        Math.max(1, Math.floor(shapedLum * (ASCII_GLYPH_RAMP.length - 0.01))),
       );
       const glyph = ASCII_GLYPH_RAMP[glyphIdx] ?? ' ';
       if (glyph === ' ') continue;
 
-      const monoR = Math.round(42 + lifted * 202);
-      const monoG = Math.round(42 + lifted * 202);
-      const monoB = Math.round(50 + lifted * 195);
-      const mixR = Math.round(monoR * 0.8 + r * 0.2);
-      const mixG = Math.round(monoG * 0.8 + g * 0.2);
-      const mixB = Math.round(monoB * 0.8 + b * 0.2);
+      // True-color editorial grading (1.08x saturation + shadow floor for hair/blazer)
+      const gain = (shapedLum + 0.09) / Math.max(rawLum, 0.04);
+      const gR = Math.min(1, r * gain);
+      const gG = Math.min(1, g * gain);
+      const gB = Math.min(1, b * gain);
+      const gLum = 0.2126 * gR + 0.7152 * gG + 0.0722 * gB;
 
-      if (lifted > 0.9 && vignette > 0.6) {
-        ctx.fillStyle = 'rgba(200, 255, 0, 0.85)';
-      } else {
-        ctx.fillStyle = `rgb(${mixR}, ${mixG}, ${mixB})`;
-      }
+      const sat = 1.08;
+      const outR = Math.round(Math.min(1, Math.max(0.11, gLum + (gR - gLum) * sat)) * 255);
+      const outG = Math.round(Math.min(1, Math.max(0.11, gLum + (gG - gLum) * sat)) * 255);
+      const outB = Math.round(Math.min(1, Math.max(0.14, gLum + (gB - gLum) * sat)) * 255);
 
-      ctx.fillText(glyph, (col + 0.5) * cellPx, (row + 0.5) * cellPx);
+      ctx.fillStyle = `rgb(${outR}, ${outG}, ${outB})`;
+      ctx.fillText(glyph, (col + 0.5) * cellW, (row + 0.52) * cellH);
     }
   }
 }

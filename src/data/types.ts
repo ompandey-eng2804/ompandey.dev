@@ -45,6 +45,7 @@ export interface ProfileConfig {
   heroSubheadline: string;
   heroLeadPrefix: string;
   heroFocusPhrases: readonly string[];
+  proofTechs: readonly string[];
   proofStrip: readonly string[];
   currentlyBuilding: string;
   portraitPath: string;

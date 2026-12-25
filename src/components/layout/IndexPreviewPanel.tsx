@@ -276,22 +276,24 @@ export function IndexPreviewPanel({ section }: IndexPreviewPanelProps) {
         </p>
       </div>
 
-      {/* Key metadata items — graceful wrapping without ugly mid-word cuts */}
+      {/* Structured 2-column grid prevents title squeezing across long subtitles */}
       <div className="divide-y divide-hairline border-t border-hairline">
         {section.previewItems.map((item) => (
           <div
             key={`${section.id}-${item.code}-${item.label}`}
-            className="flex items-baseline justify-between gap-3 py-2.5 font-mono text-[12px] tracking-[0.02em]"
+            className="grid grid-cols-[84px_minmax(0,1fr)] items-start gap-3 py-2.5"
           >
-            <div className="flex min-w-0 flex-1 items-baseline gap-3">
-              <span className="w-[68px] shrink-0 whitespace-nowrap text-text-muted tabular-nums">
-                {item.code}
-              </span>
-              <span className="min-w-0 flex-1 break-words leading-[1.35] text-text-primary">
+            <span className="whitespace-nowrap font-mono text-[12px] tracking-[0.02em] text-text-muted tabular-nums">
+              {item.code}
+            </span>
+            <div className="min-w-0">
+              <div className="line-clamp-1 font-display text-[13.5px] font-semibold leading-[1.3] text-text-primary">
                 {item.label}
-              </span>
+              </div>
+              <div className="mt-0.5 line-clamp-1 font-mono text-[11px] leading-[1.35] text-text-secondary">
+                {item.meta}
+              </div>
             </div>
-            <span className="shrink-0 whitespace-nowrap text-text-secondary">{item.meta}</span>
           </div>
         ))}
       </div>

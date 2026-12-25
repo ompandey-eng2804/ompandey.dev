@@ -25,8 +25,8 @@ export interface AsciiPortraitOptions {
   onEngineChange?: (kind: EngineRendererKind) => void;
 }
 
-const ATLAS_COLS = 16;
-const ATLAS_ROWS = 5;
+const ATLAS_COLS = ASCII_GLYPH_RAMP.length;
+const ATLAS_ROWS = 1;
 
 const VERTEX_SHADER_SOURCE = `#version 300 es
 precision highp float;
@@ -51,11 +51,10 @@ uniform sampler2D u_atlasTex;
 uniform vec2 u_resolution;
 uniform vec2 u_imgSize;
 uniform vec2 u_mouse;
-uniform float u_cellPx;
+uniform vec2 u_cellSize;
 uniform float u_hover;
 uniform float u_modeMix;
 uniform float u_atlasCols;
-uniform float u_atlasRows;
 uniform float u_glyphCount;
 uniform float u_cropZoom;
 uniform float u_cropCenterX;
@@ -84,91 +83,68 @@ vec2 getSubjectUV(vec2 uv, vec2 res, vec2 imgSize) {
   return clamp(vec2(mix(xMin, xMin + normW, uv.x), mix(yMin, yMax, uv.y)), 0.0, 1.0);
 }
 
-float sampleLuma(vec2 screenUV) {
-  vec3 rgb = texture(u_photoTex, getSubjectUV(screenUV, u_resolution, u_imgSize)).rgb;
-  return dot(rgb, vec3(0.2126, 0.7152, 0.0722));
-}
-
 void main() {
-  // Integer-snapped physical pixel grid (zero Moire shimmer)
-  vec2 cellCoord = floor(gl_FragCoord.xy / u_cellPx);
-  vec2 cellStepUV = u_cellPx / max(u_resolution, vec2(1.0));
+  // Integer-snapped ~8x10 (desktop) / ~7x9 (mobile) physical pixel grid (zero Moire)
+  vec2 cellCoord = floor(gl_FragCoord.xy / u_cellSize);
+  vec2 cellStepUV = u_cellSize / max(u_resolution, vec2(1.0));
   vec2 cellCenterScreenUV = (cellCoord + 0.5) * cellStepUV;
-  vec2 localUV = fract(gl_FragCoord.xy / u_cellPx);
+  vec2 localUV = fract(gl_FragCoord.xy / u_cellSize);
 
   vec2 cellPhotoUV = getSubjectUV(cellCenterScreenUV, u_resolution, u_imgSize);
   vec3 cellRgb = texture(u_photoTex, cellPhotoUV).rgb;
   float centerLuma = dot(cellRgb, vec3(0.2126, 0.7152, 0.0722));
 
-  // Mild 3x3 local edge-contrast boost so facial features and lapels read crisply
-  float avgNeighbor = (
-    sampleLuma(cellCenterScreenUV + vec2( cellStepUV.x,  0.0)) +
-    sampleLuma(cellCenterScreenUV + vec2(-cellStepUV.x,  0.0)) +
-    sampleLuma(cellCenterScreenUV + vec2( 0.0,  cellStepUV.y)) +
-    sampleLuma(cellCenterScreenUV + vec2( 0.0, -cellStepUV.y)) +
-    sampleLuma(cellCenterScreenUV + vec2( cellStepUV.x,  cellStepUV.y)) +
-    sampleLuma(cellCenterScreenUV + vec2(-cellStepUV.x,  cellStepUV.y)) +
-    sampleLuma(cellCenterScreenUV + vec2( cellStepUV.x, -cellStepUV.y)) +
-    sampleLuma(cellCenterScreenUV + vec2(-cellStepUV.x, -cellStepUV.y))
-  ) * 0.125;
-
-  float contrastedLuma = clamp(centerLuma + (centerLuma - avgNeighbor) * 0.65, 0.0, 1.0);
-
-  // Night-portrait dark/midtone recovery + subtle S-curve
-  float lifted = pow(contrastedLuma, 0.56);
-  float sCurve = lifted * lifted * (3.0 - 2.0 * lifted);
-  float recoveredLuma = mix(lifted, sCurve, 0.35);
-
-  // Elliptical vignette centered on Om's face & upper chest (v_uv.y ~ 0.64 in bottom-up UV)
+  // Elliptical vignette centered on Om's face & upper chest (v_uv.y ~ 0.64 bottom-up)
   vec2 vigDelta = vec2((cellCenterScreenUV.x - 0.5) / 0.45, (cellCenterScreenUV.y - 0.64) / 0.56);
   float vigDist = length(vigDelta);
-  float subjectMask = 1.0 - smoothstep(0.50, 1.18, vigDist);
-  float vigGain = mix(0.35, 1.0, subjectMask);
+  float subjectMask = 1.0 - smoothstep(0.52, 1.20, vigDist);
 
-  float shapedLum = clamp(recoveredLuma * vigGain, 0.0, 1.0);
+  // Suppress dark studio background clutter cleanly so #050507 void breathes between characters
+  float fgSignal = centerLuma * mix(0.28, 1.0, subjectMask);
+  float fgMask = smoothstep(0.035, 0.10, fgSignal);
 
-  // Sample 2D mipmapped glyph atlas
+  // Editorial luminance curve preserving dark hair/blazer detail + bright skin highlights
+  float lifted = pow(max(centerLuma, 0.001), 0.72);
+  float sCurve = lifted * lifted * (3.0 - 2.0 * lifted);
+  float shapedLum = clamp(mix(lifted, sCurve, 0.45) * mix(0.45, 1.0, subjectMask), 0.0, 1.0);
+
+  // Map luminance to curated 10-glyph structural ramp (" .:-=+*#%@")
   float glyphIdx = floor(shapedLum * (u_glyphCount - 0.001));
-  float col = mod(glyphIdx, u_atlasCols);
-  float rowFromTop = floor(glyphIdx / u_atlasCols);
-  float rowFromBottom = (u_atlasRows - 1.0) - rowFromTop;
+  glyphIdx = clamp(glyphIdx, 0.0, u_glyphCount - 1.0);
 
-  float padX = mix(0.08, 0.92, localUV.x);
-  float padY = mix(0.08, 0.92, localUV.y);
-  vec2 atlasUV = vec2((col + padX) / u_atlasCols, (rowFromBottom + padY) / u_atlasRows);
-  float glyphAlpha = texture(u_atlasTex, atlasUV).r;
+  // Enforce ~12% dark padding inside each cell and sample single-row crisp atlas
+  float inCellBounds =
+    step(0.10, localUV.x) * step(localUV.x, 0.90) *
+    step(0.08, localUV.y) * step(localUV.y, 0.92);
 
-  // Dimensional monochrome tones (#2A2A32 -> #8E8E9B -> #F4F4F5) + ~20% desaturated natural photo tone
+  float innerX = clamp((localUV.x - 0.10) / 0.80, 0.0, 1.0);
+  float innerY = clamp((localUV.y - 0.08) / 0.84, 0.0, 1.0);
+  float padAtlasX = mix(0.08, 0.92, innerX);
+  float padAtlasY = mix(0.06, 0.94, innerY);
+  vec2 atlasUV = vec2((glyphIdx + padAtlasX) / u_atlasCols, padAtlasY);
+
+  float rawAlpha = texture(u_atlasTex, atlasUV).r * inCellBounds;
+  // Crisp alpha thresholding eliminates muddy bilinear blur around character strokes
+  float glyphAlpha = smoothstep(0.22, 0.56, rawAlpha);
+
+  // Editorial True-Color Grading: preserve natural skin tones, hair, and outfit colors
+  float targetLuma = clamp(shapedLum + 0.09, 0.0, 1.0);
+  vec3 graded = cellRgb * (targetLuma / max(centerLuma, 0.04));
+  float gradedLuma = dot(graded, vec3(0.2126, 0.7152, 0.0722));
+  vec3 saturated = mix(vec3(gradedLuma), graded, 1.08);
+  // Subtle shadow floor on dark hair/blazer so dim colored glyphs stay readable on #050507
+  vec3 glyphColor = clamp(max(saturated, vec3(0.11, 0.11, 0.14) * fgMask), 0.0, 1.0);
+
   vec3 bgVoid = vec3(0.0196, 0.0196, 0.0275);
-  vec3 darkFabric = vec3(0.165, 0.165, 0.196);
-  vec3 midSilver = vec3(0.557, 0.557, 0.608);
-  vec3 highlightWhite = vec3(0.957, 0.957, 0.961);
-
-  vec3 monoTone = mix(
-    mix(darkFabric, midSilver, smoothstep(0.08, 0.52, shapedLum)),
-    highlightWhite,
-    smoothstep(0.52, 0.96, shapedLum)
-  );
-
-  // Subtle 20% natural desaturated photo tint
-  vec3 desatPhoto = mix(vec3(centerLuma), pow(clamp(cellRgb, 0.0, 1.0), vec3(0.75)), 0.45);
-  vec3 richTone = mix(monoTone, desatPhoto, 0.20);
-
-  // Ultra-subtle <= 5% Acid Lime highlight glint strictly inside the subject zone
-  vec3 acidLime = vec3(0.784, 1.0, 0.0);
-  float subjectGlint = smoothstep(0.88, 0.98, shapedLum) * smoothstep(0.65, 0.95, subjectMask) * 0.22;
-  vec3 charColor = mix(richTone, acidLime, subjectGlint);
-
-  float inkWeight = glyphAlpha * mix(0.28, 1.0, smoothstep(0.04, 0.85, shapedLum));
-  vec3 asciiColor = mix(bgVoid, charColor, inkWeight);
+  vec3 asciiColor = mix(bgVoid, glyphColor, glyphAlpha * fgMask);
 
   // Exact pixel-locked true-color photo sample
   vec2 exactPhotoUV = getSubjectUV(v_uv, u_resolution, u_imgSize);
   vec3 photoColor = texture(u_photoTex, exactPhotoUV).rgb;
 
   // Precision Reveal Lens:
-  // - In ASCII mode (u_modeMix = 0): base is ASCII, hovering reveals true-color PHOTO
-  // - In PHOTO mode (u_modeMix = 1): base is PHOTO, hovering reveals live ASCII shader underneath
+  // - In ASCII mode (u_modeMix = 0): base is colorful ASCII, hovering reveals PHOTO
+  // - In PHOTO mode (u_modeMix = 1): base is PHOTO, hovering reveals colorful ASCII underneath
   vec2 aspectScale = vec2(u_resolution.x / max(u_resolution.y, 1.0), 1.0);
   vec2 delta = (v_uv - u_mouse) * aspectScale;
   float dist = length(delta);
@@ -180,6 +156,7 @@ void main() {
   vec3 composed = mix(asciiColor, photoColor, clamp(photoTarget, 0.0, 1.0));
 
   // Razor-sharp 1px hairline reticle + 4 cardinal micro crosshair ticks (zero blur/bloom)
+  vec3 acidLime = vec3(0.784, 1.0, 0.0);
   float pxUnit = 1.0 / min(u_resolution.x, u_resolution.y);
   float ringThickness = pxUnit * 1.1;
   float ringStroke = 1.0 - smoothstep(0.0, ringThickness, abs(dist - lensRadius));
@@ -240,26 +217,25 @@ function createProgram(gl: WebGL2RenderingContext): WebGLProgram | null {
 }
 
 function createGlyphAtlasCanvas(): HTMLCanvasElement {
-  const cell = 64;
+  const cellW = 72;
+  const cellH = 90;
   const atlas = document.createElement('canvas');
-  atlas.width = ATLAS_COLS * cell;
-  atlas.height = ATLAS_ROWS * cell;
+  atlas.width = ATLAS_COLS * cellW;
+  atlas.height = ATLAS_ROWS * cellH;
   const ctx = atlas.getContext('2d');
   if (!ctx) return atlas;
 
   ctx.fillStyle = '#000000';
   ctx.fillRect(0, 0, atlas.width, atlas.height);
 
-  ctx.font = '500 40px "JetBrains Mono", ui-monospace, monospace';
+  ctx.font = '700 62px "JetBrains Mono", ui-monospace, monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#FFFFFF';
 
   for (let i = 0; i < ASCII_GLYPH_RAMP.length; i++) {
     const ch = ASCII_GLYPH_RAMP[i] ?? ' ';
-    const col = i % ATLAS_COLS;
-    const row = Math.floor(i / ATLAS_COLS);
-    ctx.fillText(ch, (col + 0.5) * cell, (row + 0.52) * cell);
+    ctx.fillText(ch, (i + 0.5) * cellW, cellH * 0.53);
   }
 
   return atlas;
@@ -314,10 +290,10 @@ export function mountAsciiPortraitEngine(options: AsciiPortraitOptions): AsciiPo
     gl.bindTexture(gl.TEXTURE_2D, atlasTex);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlasCanvas);
-    gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    // Single-row high-DPI atlas with LINEAR prevents cross-column mipmap bleed
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   };
 
@@ -380,8 +356,9 @@ export function mountAsciiPortraitEngine(options: AsciiPortraitOptions): AsciiPo
 
     const dpr = getAdaptiveDpr();
     const rect = canvas.getBoundingClientRect();
-    const baseCssCell = rect.width < 460 || dpr > 1.5 ? 4 : 5;
-    const cellPx = Math.max(4, Math.round(baseCssCell * dpr));
+    const isMobile = rect.width < 460;
+    const cellW = Math.max(6, Math.round((isMobile ? 7 : 8) * dpr));
+    const cellH = Math.max(8, Math.round((isMobile ? 9 : 10) * dpr));
     const { width: imgW, height: imgH } = getSourceDimensions(source);
 
     gl.useProgram(program);
@@ -392,11 +369,10 @@ export function mountAsciiPortraitEngine(options: AsciiPortraitOptions): AsciiPo
     gl.uniform2f(uniforms.u_resolution ?? null, canvas.width, canvas.height);
     gl.uniform2f(uniforms.u_imgSize ?? null, imgW, imgH);
     gl.uniform2f(uniforms.u_mouse ?? null, currentMouseX, currentMouseY);
-    gl.uniform1f(uniforms.u_cellPx ?? null, cellPx);
+    gl.uniform2f(uniforms.u_cellSize ?? null, cellW, cellH);
     gl.uniform1f(uniforms.u_hover ?? null, currentHover);
     gl.uniform1f(uniforms.u_modeMix ?? null, currentModeMix);
     gl.uniform1f(uniforms.u_atlasCols ?? null, ATLAS_COLS);
-    gl.uniform1f(uniforms.u_atlasRows ?? null, ATLAS_ROWS);
     gl.uniform1f(uniforms.u_glyphCount ?? null, ASCII_GLYPH_RAMP.length);
     gl.uniform1f(uniforms.u_cropZoom ?? null, PORTRAIT_CROP_ZOOM);
     gl.uniform1f(uniforms.u_cropCenterX ?? null, PORTRAIT_CROP_CENTER_X);
@@ -456,11 +432,10 @@ export function mountAsciiPortraitEngine(options: AsciiPortraitOptions): AsciiPo
       'u_resolution',
       'u_imgSize',
       'u_mouse',
-      'u_cellPx',
+      'u_cellSize',
       'u_hover',
       'u_modeMix',
       'u_atlasCols',
-      'u_atlasRows',
       'u_glyphCount',
       'u_cropZoom',
       'u_cropCenterX',
