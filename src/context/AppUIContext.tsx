@@ -139,6 +139,10 @@ export function AppUIProvider({ children }: { children: ReactNode }) {
     setIsIndexOpen(false);
     setIsCommandOpen(false);
     setActiveSection(sectionId);
+    if (sectionId === 'overview') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     const target = document.getElementById(sectionId);
     if (target) {
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });

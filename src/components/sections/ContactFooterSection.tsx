@@ -1,6 +1,6 @@
 import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { ArrowUp, ArrowUpRight, Check, Copy, FileText } from 'lucide-react';
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, forwardRef, useEffect, useMemo, useRef, useState } from 'react';
 import { MagneticButton } from '@/components/ui/MagneticButton';
 import { TechIcon } from '@/components/ui/TechIcon';
 import { useAppUI } from '@/context/AppUIContext';
@@ -11,7 +11,10 @@ import { isResumePdfAvailable, triggerResumeDownload } from '@/utils/resume';
 const TACTICAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const REVEAL_COOLDOWN_MS = 1100;
 
-export function ContactFooterSection() {
+export const ContactFooterSection = forwardRef<HTMLElement>(function ContactFooterSection(
+  _props,
+  forwardedRef,
+) {
   const { scrollToSection, showToast } = useAppUI();
   const copyToClipboard = useCopyToClipboard();
   const prefersReducedMotion = Boolean(useReducedMotion());
@@ -83,72 +86,52 @@ export function ContactFooterSection() {
     }
   };
 
-  const renderWordLine = (
+  const renderInkLine = (
     words: readonly string[],
     startWordIndex: number,
-    options?: { withPeriod?: boolean; withUnderline?: boolean },
+    options?: { withPeriod?: boolean },
   ) => {
     return words.map((word, idx) => {
       const wordOrder = startWordIndex + idx;
       const isLastInLine = idx === words.length - 1;
-      const isUnderlinePhrase = Boolean(options?.withUnderline && idx >= 0);
 
       return (
         <Fragment key={`${revealKey}-${startWordIndex}-${word}-${idx}`}>
           {idx > 0 ? ' ' : null}
-          <span className="relative inline-block overflow-hidden pb-[0.06em] -mb-[0.06em] align-bottom">
+          <motion.span
+            initial={prefersReducedMotion ? false : { opacity: 0.16, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={
+              prefersReducedMotion
+                ? { duration: 0 }
+                : {
+                    duration: 0.55,
+                    delay: wordOrder * 0.065,
+                    ease: TACTICAL_EASE,
+                  }
+            }
+            className="inline-block will-change-transform"
+          >
+            {word}
+          </motion.span>
+
+          {options?.withPeriod && isLastInLine ? (
             <motion.span
-              initial={prefersReducedMotion ? false : { y: '115%' }}
-              animate={{ y: '0%' }}
+              initial={prefersReducedMotion ? false : { scale: 0.6, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
               transition={
                 prefersReducedMotion
                   ? { duration: 0 }
                   : {
-                      duration: 0.65,
-                      delay: wordOrder * 0.055,
+                      duration: 0.36,
+                      delay: totalWords * 0.065,
                       ease: TACTICAL_EASE,
                     }
               }
-              className="inline-block will-change-transform"
+              className="inline-block text-accent will-change-transform"
             >
-              {word}
+              .
             </motion.span>
-
-            {isUnderlinePhrase && !prefersReducedMotion ? (
-              <motion.span
-                aria-hidden="true"
-                initial={{ scaleX: 0, opacity: 0.9 }}
-                animate={{ scaleX: [0, 1, 1], opacity: [0.9, 0.9, 0] }}
-                transition={{
-                  duration: 0.85,
-                  delay: (totalWords - 1) * 0.055 + 0.15,
-                  times: [0, 0.55, 1],
-                  ease: TACTICAL_EASE,
-                }}
-                className="pointer-events-none absolute bottom-[0.05em] left-0 right-0 h-px origin-left bg-accent"
-              />
-            ) : null}
-          </span>
-
-          {options?.withPeriod && isLastInLine ? (
-            <span className="inline-block overflow-hidden pb-[0.06em] -mb-[0.06em] align-bottom">
-              <motion.span
-                initial={prefersReducedMotion ? false : { y: '115%', scale: 0.8 }}
-                animate={{ y: '0%', scale: 1 }}
-                transition={
-                  prefersReducedMotion
-                    ? { duration: 0 }
-                    : {
-                        duration: 0.55,
-                        delay: totalWords * 0.055,
-                        ease: TACTICAL_EASE,
-                      }
-                }
-                className="inline-block text-accent will-change-transform"
-              >
-                .
-              </motion.span>
-            </span>
           ) : null}
         </Fragment>
       );
@@ -157,9 +140,10 @@ export function ContactFooterSection() {
 
   return (
     <footer
+      ref={forwardedRef}
       id="contact"
       aria-labelledby="contact-heading"
-      className="scroll-mt-28 bg-void py-24 md:py-32"
+      className="relative z-20 scroll-mt-28 rounded-t-[24px] border-t border-white/[0.12] bg-[#050507] py-24 shadow-[0_-28px_68px_rgba(0,0,0,0.88)] md:rounded-t-[32px] md:py-32"
     >
       <div className="mx-auto max-w-container px-5 md:px-12">
         {/* Quiet Eyebrow */}
@@ -177,7 +161,7 @@ export function ContactFooterSection() {
           </span>
         </div>
 
-        {/* Hero-Scale Stacked Display Statement with Masked Editorial Word Rise */}
+        {/* Hero-Scale Stacked Display Statement with Soft Ink Sweep */}
         <h2
           ref={headingRef}
           id="contact-heading"
@@ -186,14 +170,11 @@ export function ContactFooterSection() {
           <span className="sr-only">
             {PROFILE.contact.headlineLine1} {PROFILE.contact.headlineLine2}.
           </span>
-          <span aria-hidden="true" className="block overflow-hidden">
-            {renderWordLine(line1Words, 0)}
+          <span aria-hidden="true" className="block">
+            {renderInkLine(line1Words, 0)}
           </span>
-          <span aria-hidden="true" className="block overflow-hidden">
-            {renderWordLine(line2Words, line1Words.length, {
-              withPeriod: true,
-              withUnderline: true,
-            })}
+          <span aria-hidden="true" className="block">
+            {renderInkLine(line2Words, line1Words.length, { withPeriod: true })}
           </span>
         </h2>
 
@@ -319,4 +300,4 @@ export function ContactFooterSection() {
       </div>
     </footer>
   );
-}
+});

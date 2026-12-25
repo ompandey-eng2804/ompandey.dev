@@ -1,4 +1,5 @@
-import { lazy, Suspense } from 'react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { CommandPalette } from '@/components/layout/CommandPalette';
 import { IndexOverlay } from '@/components/layout/IndexOverlay';
 import { Navbar } from '@/components/layout/Navbar';
@@ -28,12 +29,50 @@ const CredentialLightbox = lazy(() =>
   })),
 );
 
+function useMediaQuery(query: string): boolean {
+  const [matches, setMatches] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia(query).matches : false,
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const mq = window.matchMedia(query);
+    const update = () => setMatches(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, [query]);
+
+  return matches;
+}
+
 function PortfolioShell() {
   useKeyboardShortcuts();
   useActiveSection();
 
+  const prefersReducedMotion = Boolean(useReducedMotion());
+  const isDesktopLg = useMediaQuery('(min-width: 1024px)');
+  const isTabletMd = useMediaQuery('(min-width: 768px)');
+
+  const buildsSheetRef = useRef<HTMLElement | null>(null);
+  const contactSheetRef = useRef<HTMLElement | null>(null);
+
+  const { scrollYProgress: seam1Progress } = useScroll({
+    target: buildsSheetRef,
+    offset: ['start end', 'start start'],
+  });
+  const seam1Scale = useTransform(seam1Progress, [0, 1], [1, 0.965]);
+  const seam1Opacity = useTransform(seam1Progress, [0, 1], [1, 0.42]);
+
+  const { scrollYProgress: seam2Progress } = useScroll({
+    target: contactSheetRef,
+    offset: ['start end', 'start 64px'],
+  });
+  const seam2Scale = useTransform(seam2Progress, [0, 1], [1, 0.97]);
+  const seam2Opacity = useTransform(seam2Progress, [0, 1], [1, 0.5]);
+
   return (
-    <div className="relative min-h-dvh bg-void text-text-primary">
+    <div className="relative min-h-dvh overflow-x-clip bg-void text-text-primary">
       {/* Ultra-subtle noise grain & Swiss vertical rule lines */}
       <div className="tactical-noise-overlay" aria-hidden="true" />
       <div
@@ -51,16 +90,45 @@ function PortfolioShell() {
       <ClickFeedback />
       <Toast />
 
-      <main className="relative z-base">
-        <HeroSection />
-        <KineticMarquee />
-        <FlagshipBuildsSection />
+      <main className="relative z-base overflow-x-clip">
+        {/* Seam 1: Sticky Hero (+ Marquee) receding smoothly as Flagship Builds rises */}
+        <div className="relative overflow-x-clip">
+          <motion.div
+            style={
+              isDesktopLg && !prefersReducedMotion
+                ? { scale: seam1Scale, opacity: seam1Opacity, transformOrigin: 'center top' }
+                : undefined
+            }
+            className="relative lg:sticky lg:top-0 lg:z-10"
+          >
+            <HeroSection />
+            <KineticMarquee />
+          </motion.div>
+
+          <FlagshipBuildsSection ref={buildsSheetRef} />
+        </div>
+
+        {/* Independent middle flow — SecurityLogSection retains uncontested internal sticky timeline */}
         <SecurityLogSection />
         <CredentialsLedger />
         <TerminalSection />
-        <OffTheClockSection />
+
+        {/* Seam 2: Softly pinned Off the Clock receding beneath final Contact sheet */}
+        <div className="relative overflow-x-clip">
+          <motion.div
+            style={
+              isTabletMd && !prefersReducedMotion
+                ? { scale: seam2Scale, opacity: seam2Opacity, transformOrigin: 'center top' }
+                : undefined
+            }
+            className="relative md:sticky md:top-16 md:z-10"
+          >
+            <OffTheClockSection />
+          </motion.div>
+
+          <ContactFooterSection ref={contactSheetRef} />
+        </div>
       </main>
-      <ContactFooterSection />
     </div>
   );
 }

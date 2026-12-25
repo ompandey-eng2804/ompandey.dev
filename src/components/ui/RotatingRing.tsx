@@ -51,7 +51,7 @@ export function RotatingRing({
       ref={containerRef}
       data-paused={isPaused ? 'true' : 'false'}
       className={`relative flex aspect-square items-center justify-center select-none ${
-        compact ? 'h-[118px] w-[118px]' : 'w-full max-w-[272px]'
+        compact ? 'h-[118px] w-[118px]' : 'w-full max-w-[228px] xl:max-w-[256px]'
       }`}
     >
       {/* Rotating circular JetBrains Mono SVG text ring + live telemetry radar inside */}

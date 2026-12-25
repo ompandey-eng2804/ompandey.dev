@@ -43,6 +43,8 @@ export interface ProfileConfig {
   availabilityStatus: string;
   heroHeadline: string;
   heroSubheadline: string;
+  heroLeadPrefix: string;
+  heroFocusPhrases: readonly string[];
   proofStrip: readonly string[];
   currentlyBuilding: string;
   portraitPath: string;

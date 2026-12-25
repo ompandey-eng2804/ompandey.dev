@@ -9,7 +9,13 @@ export const PROFILE: ProfileConfig = {
   availabilityStatus: 'INDORE, INDIA · AVAILABLE FOR INTERNSHIPS & HACKATHONS',
   heroHeadline: 'Om Pandey',
   heroSubheadline:
-    'B.Tech Cyber Security undergrad building offline-first Rust systems, computer vision pipelines, and custom GPU web interfaces.',
+    'Cyber Security student & systems engineer shipping offline Rust & Tauri tools, ML phishing & threat detectors, and real-time WebGL2 pipelines.',
+  heroLeadPrefix: 'Cyber Security student & systems engineer shipping',
+  heroFocusPhrases: [
+    'offline Rust & Tauri tools',
+    'ML phishing & threat detectors',
+    'real-time WebGL2 pipelines',
+  ],
   proofStrip: ['RUST · TAURI · PYTHON · WEBGL2', 'SIH 2026 TEAM LEAD', 'IPS ACADEMY, INDORE'],
   currentlyBuilding: 'Currently building: Smart Clipboard — offline Rust & Tauri utility',
   portraitPath: '/portrait/om.png',

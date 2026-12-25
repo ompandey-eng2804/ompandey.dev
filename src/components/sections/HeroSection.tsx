@@ -1,6 +1,6 @@
-import { motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, FileText } from 'lucide-react';
-import { Fragment, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { HeroPortrait } from '@/components/ui/HeroPortrait';
 import { KineticName } from '@/components/ui/KineticName';
 import { MagneticButton } from '@/components/ui/MagneticButton';
@@ -11,11 +11,59 @@ import { PROFILE } from '@/data/profile';
 import { isResumePdfAvailable, triggerResumeDownload } from '@/utils/resume';
 
 const TACTICAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const FOCUS_ROTATE_MS = 3600;
 
 export function HeroSection() {
   const { scrollToSection, showToast } = useAppUI();
   const prefersReducedMotion = Boolean(useReducedMotion());
   const [isCheckingResume, setIsCheckingResume] = useState(false);
+  const [phraseIndex, setPhraseIndex] = useState(0);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const isInViewRef = useRef(true);
+
+  const phrases = PROFILE.heroFocusPhrases;
+  const longestPhrase = useMemo(
+    () =>
+      phrases.reduce(
+        (longest, curr) => (curr.length > longest.length ? curr : longest),
+        phrases[0] ?? '',
+      ),
+    [phrases],
+  );
+
+  useEffect(() => {
+    if (prefersReducedMotion || phrases.length <= 1) {
+      setPhraseIndex(0);
+      return undefined;
+    }
+
+    const sectionEl = sectionRef.current;
+    const io =
+      sectionEl && typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            (entries) => {
+              const entry = entries[0];
+              isInViewRef.current = entry ? entry.isIntersecting : true;
+            },
+            { threshold: 0.05 },
+          )
+        : null;
+
+    if (sectionEl && io) {
+      io.observe(sectionEl);
+    }
+
+    const intervalId = window.setInterval(() => {
+      if (isInViewRef.current && !document.hidden) {
+        setPhraseIndex((prev) => (prev + 1) % phrases.length);
+      }
+    }, FOCUS_ROTATE_MS);
+
+    return () => {
+      window.clearInterval(intervalId);
+      io?.disconnect();
+    };
+  }, [phrases.length, prefersReducedMotion]);
 
   const reveal = (delaySec: number) =>
     prefersReducedMotion
@@ -42,11 +90,14 @@ export function HeroSection() {
     }
   };
 
+  const activePhrase = phrases[phraseIndex] ?? phrases[0] ?? '';
+
   return (
     <section
+      ref={sectionRef}
       id="overview"
       aria-labelledby="hero-heading"
-      className="relative scroll-mt-28 overflow-hidden border-b border-hairline bg-void"
+      className="relative scroll-mt-28 overflow-x-clip border-b border-hairline bg-void"
     >
       <TacticalGridBackdrop />
 
@@ -73,12 +124,41 @@ export function HeroSection() {
               className="mt-6 font-display text-[clamp(3.25rem,6.5vw,5.75rem)] font-bold leading-[0.95] tracking-[-0.04em] text-text-primary"
             />
 
-            {/* Sub-headline */}
+            {/* Calm Rotating Focus-Phrase Sub-headline (zero CLS) */}
             <motion.p
               {...reveal(0.04)}
-              className="mt-6 max-w-[46ch] text-[18px] leading-[1.6] text-text-secondary md:text-[20px]"
+              className="mt-6 max-w-[48ch] text-[18px] leading-[1.6] text-text-secondary md:text-[20px]"
             >
-              {PROFILE.heroSubheadline}
+              <span>{PROFILE.heroLeadPrefix} </span>
+              <span className="inline-grid max-w-full overflow-hidden align-bottom">
+                {/* Invisible width/height lock matching longest capability phrase */}
+                <span
+                  aria-hidden="true"
+                  className="invisible col-start-1 row-start-1 select-none border-b border-transparent pb-[1px] font-medium"
+                >
+                  {longestPhrase}
+                </span>
+
+                {prefersReducedMotion ? (
+                  <span className="col-start-1 row-start-1 border-b border-[#C8FF00]/55 pb-[1px] font-medium text-text-primary">
+                    {phrases[0]}
+                  </span>
+                ) : (
+                  <AnimatePresence initial={false} mode="sync">
+                    <motion.span
+                      key={activePhrase}
+                      initial={{ y: '110%', opacity: 0 }}
+                      animate={{ y: '0%', opacity: 1 }}
+                      exit={{ y: '-110%', opacity: 0 }}
+                      transition={{ duration: 0.42, ease: TACTICAL_EASE }}
+                      className="col-start-1 row-start-1 border-b border-[#C8FF00]/55 pb-[1px] font-medium text-text-primary will-change-transform"
+                    >
+                      {activePhrase}
+                    </motion.span>
+                  </AnimatePresence>
+                )}
+              </span>
+              <span>.</span>
             </motion.p>
 
             {/* Compact 3-item factual proof strip */}

@@ -36,10 +36,11 @@ export function useActiveSection(): void {
 
         let bestId: SectionId | null = null;
         let maxHeight = 0;
-        for (const [id, height] of visibleRects.entries()) {
-          if (height > maxHeight) {
+        for (const id of OBSERVED_SECTION_IDS) {
+          const height = visibleRects.get(id) ?? 0;
+          if (height > 0 && height >= maxHeight) {
             maxHeight = height;
-            bestId = id as SectionId;
+            bestId = id;
           }
         }
 
