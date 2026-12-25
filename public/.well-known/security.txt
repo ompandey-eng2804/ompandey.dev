@@ -1,0 +1,5 @@
+# Update Canonical domain if deployed to a custom hostname
+Contact: mailto:eng.ompandey@gmail.com
+Preferred-Languages: en
+Expires: 2027-12-31T23:59:59.000Z
+Canonical: https://ompandey.dev/.well-known/security.txt

@@ -15,6 +15,7 @@ export function BuildDossierDrawer() {
   const { selectedBuildId, selectBuild } = useAppUI();
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const probedIdsRef = useRef<Set<string>>(new Set());
   const [activeVisualTab, setActiveVisualTab] = useState<DrawerVisualTab>('architecture');
   const [availablePreviews, setAvailablePreviews] = useState<Record<string, boolean>>({});
 
@@ -36,7 +37,8 @@ export function BuildDossierDrawer() {
 
     let cancelled = false;
     const previewUrl = activeBuild.previewImage;
-    if (previewUrl && availablePreviews[activeBuild.id] === undefined) {
+    if (previewUrl && !probedIdsRef.current.has(activeBuild.id)) {
+      probedIdsRef.current.add(activeBuild.id);
       void fetch(previewUrl, { method: 'HEAD' })
         .then((res) => {
           const ct = (res.headers.get('content-type') ?? '').toLowerCase();
@@ -56,7 +58,7 @@ export function BuildDossierDrawer() {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [activeBuild, availablePreviews]);
+  }, [activeBuild]);
 
   const handleClose = () => selectBuild(null);
 
@@ -82,7 +84,7 @@ export function BuildDossierDrawer() {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.22, ease: TACTICAL_EASE }}
           onClick={handleClose}
-          className="fixed inset-0 z-[115] flex justify-end bg-void/80 backdrop-blur-sm"
+          className="fixed inset-0 z-[130] flex justify-end bg-[#050507]/[0.95] md:bg-void/80 md:backdrop-blur-sm"
         >
           <motion.aside
             initial={{ x: '100%' }}
@@ -307,7 +309,7 @@ export function BuildDossierDrawer() {
                     type="button"
                     onClick={() => handleStep(-1)}
                     aria-label="Previous build"
-                    className="hover-hairline-lift inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-[4px] border border-hairline bg-surface px-3 font-mono text-[11px] uppercase tracking-[0.06em] text-text-secondary active:scale-[0.975]"
+                    className="hover-hairline-lift inline-flex h-[40px] w-[40px] items-center justify-center gap-1.5 rounded-[4px] border border-hairline bg-surface font-mono text-[11px] uppercase tracking-[0.06em] text-text-secondary active:scale-[0.975] sm:h-auto sm:min-h-[44px] sm:w-auto sm:min-w-[44px] sm:px-3"
                   >
                     <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                     <span className="hidden sm:inline">Prev</span>
@@ -319,7 +321,7 @@ export function BuildDossierDrawer() {
                     type="button"
                     onClick={() => handleStep(1)}
                     aria-label="Next build"
-                    className="hover-hairline-lift inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-[4px] border border-hairline bg-surface px-3 font-mono text-[11px] uppercase tracking-[0.06em] text-text-secondary active:scale-[0.975]"
+                    className="hover-hairline-lift inline-flex h-[40px] w-[40px] items-center justify-center gap-1.5 rounded-[4px] border border-hairline bg-surface font-mono text-[11px] uppercase tracking-[0.06em] text-text-secondary active:scale-[0.975] sm:h-auto sm:min-h-[44px] sm:w-auto sm:min-w-[44px] sm:px-3"
                   >
                     <span className="hidden sm:inline">Next</span>
                     <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />

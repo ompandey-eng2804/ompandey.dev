@@ -53,7 +53,7 @@ export function IndexOverlay() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-[100] flex h-dvh flex-col overflow-hidden bg-void pt-[78px]"
+          className="fixed inset-0 z-[130] flex h-dvh flex-col overflow-hidden bg-void pt-[78px]"
         >
           {/* Main 2-Column Swiss Split — fits cleanly in 100dvh desktop without internal scrollbar */}
           <div className="mx-auto grid min-h-0 w-full max-w-container flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-12 lg:overflow-hidden">

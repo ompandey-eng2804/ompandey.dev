@@ -203,13 +203,13 @@ export function ContactFooterSection() {
         </p>
 
         {/* High-Utility Action Bar */}
-        <div className="mt-10 flex flex-wrap items-center gap-4">
-          <MagneticButton maxOffset={5}>
+        <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+          <MagneticButton maxOffset={5} className="w-full sm:w-auto">
             <button
               type="button"
               onClick={handleCopyEmail}
               aria-label={`Copy email address ${PROFILE.email}`}
-              className="cta-primary-lift btn-chamfer inline-flex min-h-[44px] max-w-full items-center gap-3 rounded-[4px] border border-text-primary bg-text-primary px-5 py-2.5 font-mono text-[13px] font-medium text-void transition-all duration-fast ease-tactical hover:bg-text-primary/95 active:scale-[0.975]"
+              className="cta-primary-lift btn-chamfer inline-flex min-h-[46px] w-full max-w-full items-center justify-center gap-3 rounded-[4px] border border-text-primary bg-text-primary px-5 py-2.5 font-mono text-[13px] font-medium text-void transition-all duration-fast ease-tactical hover:bg-text-primary/95 active:scale-[0.975] sm:min-h-[44px] sm:w-auto sm:justify-start"
             >
               <span className="truncate">{PROFILE.email}</span>
               {copied ? (
@@ -224,7 +224,7 @@ export function ContactFooterSection() {
             type="button"
             onClick={handleResumeDownload}
             disabled={isCheckingResume}
-            className="hover-hairline-lift inline-flex min-h-[44px] items-center gap-2.5 rounded-[4px] border border-hairline bg-surface px-5 py-2.5 font-sans text-[14px] font-medium text-text-primary transition-all duration-fast active:scale-[0.975] disabled:opacity-60"
+            className="hover-hairline-lift inline-flex min-h-[46px] w-full items-center justify-center gap-2.5 rounded-[4px] border border-hairline bg-surface px-5 py-2.5 font-sans text-[14px] font-medium text-text-primary transition-all duration-fast active:scale-[0.975] disabled:opacity-60 sm:min-h-[44px] sm:w-auto sm:justify-start"
           >
             <FileText
               className="h-4 w-4 shrink-0 text-text-secondary"
@@ -241,7 +241,7 @@ export function ContactFooterSection() {
 
           <a
             href={`mailto:${PROFILE.email}`}
-            className="group inline-flex min-h-[44px] items-center gap-1.5 px-1 font-mono text-[12px] uppercase tracking-[0.06em] text-text-secondary transition-all duration-fast hover:text-text-primary active:scale-[0.975]"
+            className="group inline-flex min-h-[44px] items-center justify-center gap-1.5 px-1 font-mono text-[12px] uppercase tracking-[0.06em] text-text-secondary transition-all duration-fast hover:text-text-primary active:scale-[0.975] sm:justify-start"
           >
             <span className="underline decoration-transparent underline-offset-4 transition-colors duration-fast group-hover:decoration-accent">
               Open Mail Client
@@ -263,18 +263,18 @@ export function ContactFooterSection() {
 
             <nav
               aria-label="Footer links"
-              className="flex flex-wrap items-center gap-3 font-mono text-[12px] uppercase tracking-[0.06em] text-text-secondary"
+              className="grid grid-cols-3 gap-2 font-mono text-[11px] uppercase tracking-[0.05em] text-text-secondary sm:flex sm:flex-wrap sm:items-center sm:gap-3 sm:text-[12px]"
             >
               <a
                 href={PROFILE.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover-hairline-lift group inline-flex min-h-[44px] items-center gap-2 rounded-full border border-hairline bg-surface px-4 transition-all duration-fast hover:text-text-primary active:scale-[0.975]"
+                className="hover-hairline-lift group inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-hairline bg-surface px-2.5 transition-all duration-fast hover:text-text-primary active:scale-[0.975] sm:px-4"
               >
                 <TechIcon name="github" className="h-3.5 w-3.5 shrink-0" />
                 <span>GitHub</span>
                 <ArrowUpRight
-                  className="h-3.5 w-3.5 transition-colors duration-fast group-hover:text-accent"
+                  className="hidden h-3.5 w-3.5 transition-colors duration-fast group-hover:text-accent sm:inline-block"
                   strokeWidth={1.5}
                   aria-hidden="true"
                 />
@@ -284,12 +284,12 @@ export function ContactFooterSection() {
                 href={PROFILE.linkedin.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover-hairline-lift group inline-flex min-h-[44px] items-center gap-2 rounded-full border border-hairline bg-surface px-4 transition-all duration-fast hover:text-text-primary active:scale-[0.975]"
+                className="hover-hairline-lift group inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-hairline bg-surface px-2.5 transition-all duration-fast hover:text-text-primary active:scale-[0.975] sm:px-4"
               >
                 <TechIcon name="linkedin" className="h-3.5 w-3.5 shrink-0" />
                 <span>LinkedIn</span>
                 <ArrowUpRight
-                  className="h-3.5 w-3.5 transition-colors duration-fast group-hover:text-accent"
+                  className="hidden h-3.5 w-3.5 transition-colors duration-fast group-hover:text-accent sm:inline-block"
                   strokeWidth={1.5}
                   aria-hidden="true"
                 />
@@ -298,9 +298,11 @@ export function ContactFooterSection() {
               <button
                 type="button"
                 onClick={() => scrollToSection('overview')}
-                className="hover-hairline-lift group inline-flex min-h-[44px] items-center gap-2 rounded-full border border-hairline bg-surface px-4 transition-all duration-fast hover:text-text-primary active:scale-[0.975]"
+                aria-label="Back to top"
+                className="hover-hairline-lift group inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-hairline bg-surface px-2.5 transition-all duration-fast hover:text-text-primary active:scale-[0.975] sm:px-4"
               >
-                <span>Back to Top</span>
+                <span className="sm:hidden">Top</span>
+                <span className="hidden sm:inline">Back to Top</span>
                 <ArrowUp
                   className="h-3.5 w-3.5 transition-colors duration-fast group-hover:text-accent"
                   strokeWidth={1.5}

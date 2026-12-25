@@ -1,3 +1,4 @@
+import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { useState } from 'react';
 import {
@@ -141,6 +142,7 @@ function BentoCard({
 
 export function FlagshipBuildsSection() {
   const { selectBuild } = useAppUI();
+  const prefersReducedMotion = Boolean(useReducedMotion());
   const [activeFilter, setActiveFilter] = useState<BuildFilter>('All');
 
   const spotlightBuild = FLAGSHIP_BUILDS[0];
@@ -171,11 +173,11 @@ export function FlagshipBuildsSection() {
             </p>
           </div>
 
-          {/* Clean Category Filter Pills */}
+          {/* Clean Category Filter Pills — single-row horizontal swipe bar on mobile */}
           <div
             role="tablist"
             aria-label="Filter flagship builds by domain"
-            className="flex flex-wrap items-center gap-2"
+            className="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto pb-1"
           >
             {FILTER_OPTIONS.map((filter) => {
               const isSelected = activeFilter === filter;
@@ -186,16 +188,30 @@ export function FlagshipBuildsSection() {
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => setActiveFilter(filter)}
-                  className={`inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border px-4 font-mono text-[11px] uppercase tracking-[0.08em] transition-all duration-fast ease-tactical active:scale-[0.975] ${
+                  className={`relative inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-[4px] border px-4 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors duration-fast ease-tactical active:scale-[0.975] ${
                     isSelected
-                      ? 'border-border-active bg-elevated text-text-primary'
+                      ? 'border-transparent text-text-primary'
                       : 'border-hairline bg-surface text-text-secondary hover:border-border-active hover:text-text-primary'
                   }`}
                 >
                   {isSelected ? (
-                    <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+                    <motion.span
+                      layoutId="activeFilterPill"
+                      transition={
+                        prefersReducedMotion
+                          ? { duration: 0 }
+                          : { duration: 0.28, ease: [0.22, 1, 0.36, 1] }
+                      }
+                      aria-hidden="true"
+                      className="absolute inset-0 rounded-[4px] border border-accent bg-elevated"
+                    />
                   ) : null}
-                  <span>{filter}</span>
+                  <span className="relative z-10 inline-flex items-center gap-2">
+                    {isSelected ? (
+                      <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+                    ) : null}
+                    <span>{filter}</span>
+                  </span>
                 </button>
               );
             })}
@@ -208,6 +224,23 @@ export function FlagshipBuildsSection() {
             {/* Top Spotlight Band */}
             <article className="group relative grid grid-cols-1 overflow-hidden rounded-[4px] border border-hairline bg-surface shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] lg:grid-cols-12">
               <CornerBrackets accentOnHover offsetClass="inset-1.5" />
+
+              {/* Mobile Compact Radar Header Strip (150px) */}
+              <div className="relative flex h-[150px] items-center justify-between border-b border-hairline bg-void px-5 lg:hidden">
+                <div className="flex flex-col justify-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.08em]">
+                  <span className="inline-flex items-center gap-1.5 text-accent tabular-nums">
+                    <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+                    BUILD {spotlightBuild.index}
+                  </span>
+                  <span className="text-text-primary">RISK FUSION ENGINE</span>
+                  <span className="text-text-muted">TELEMETRY RADAR</span>
+                </div>
+                <RotatingRing
+                  compact
+                  ringText="PYTHON ML · PHISHING DETECTION · REAL-TIME INFERENCE · 2026 · "
+                />
+              </div>
+
               {/* Left (~58%) */}
               <div className="flex flex-col justify-between p-6 md:p-9 lg:col-span-7">
                 <div>
@@ -237,11 +270,11 @@ export function FlagshipBuildsSection() {
                 </div>
 
                 {/* Primary & Subtle Actions */}
-                <div className="mt-8 flex flex-wrap items-center gap-3 pt-2">
+                <div className="mt-8 grid grid-cols-1 gap-3 pt-2 sm:flex sm:flex-wrap sm:items-center">
                   <button
                     type="button"
                     onClick={() => selectBuild(spotlightBuild.id)}
-                    className="cta-primary-lift btn-chamfer inline-flex min-h-[44px] items-center gap-2.5 rounded-[4px] border border-text-primary bg-text-primary px-5 py-2.5 font-sans text-[14px] font-medium text-void transition-all duration-fast ease-tactical hover:bg-text-primary/95 active:scale-[0.975]"
+                    className="cta-primary-lift btn-chamfer inline-flex min-h-[44px] w-full items-center justify-center gap-2.5 rounded-[4px] border border-text-primary bg-text-primary px-5 py-2.5 font-sans text-[14px] font-medium text-void transition-all duration-fast ease-tactical hover:bg-text-primary/95 active:scale-[0.975] sm:w-auto"
                   >
                     <span>Inspect Architecture</span>
                     <ArrowRight
@@ -256,7 +289,7 @@ export function FlagshipBuildsSection() {
                       href={spotlightBuild.links.github}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="hover-hairline-lift inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-hairline bg-void px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.08em] text-text-secondary active:scale-[0.975]"
+                      className="hover-hairline-lift inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[4px] border border-hairline bg-void px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.08em] text-text-secondary active:scale-[0.975] sm:w-auto"
                     >
                       <TechIcon name="github" className="h-3.5 w-3.5 shrink-0" />
                       <span>GitHub</span>
@@ -266,8 +299,8 @@ export function FlagshipBuildsSection() {
                 </div>
               </div>
 
-              {/* Right (~42%): Deep #050507 Stage + De-cluttered Rotating Ring */}
-              <div className="relative flex min-h-[280px] items-center justify-center border-t border-hairline bg-void p-6 md:min-h-[340px] lg:col-span-5 lg:border-l lg:border-t-0">
+              {/* Right (~42%, Desktop): Deep #050507 Stage + De-cluttered Rotating Ring */}
+              <div className="relative hidden min-h-[340px] items-center justify-center border-l border-hairline bg-void p-6 lg:col-span-5 lg:flex">
                 <RotatingRing ringText="PYTHON ML · PHISHING DETECTION · REAL-TIME INFERENCE · 2026 · " />
                 <div className="pointer-events-none absolute bottom-4 left-5 right-5 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.08em] text-text-muted tabular-nums">
                   <span>BUILD {spotlightBuild.index}</span>

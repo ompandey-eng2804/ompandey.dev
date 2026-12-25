@@ -26,11 +26,31 @@ function formatWhoami(): TerminalCommandResult {
   return {
     lines: [
       { text: `${PROFILE.name} — ${PROFILE.role}`, tone: 'primary' },
-      { text: `EDUCATION : B.Tech Cyber Security · IPS Academy, Indore`, tone: 'secondary' },
-      { text: `LOCATION  : ${PROFILE.location}`, tone: 'secondary' },
-      { text: `STATUS    : ${PROFILE.availabilityStatus}`, tone: 'live' },
-      { text: `EMAIL     : ${PROFILE.email}`, tone: 'secondary' },
-      { text: `GITHUB    : ${PROFILE.githubUrl}`, tone: 'secondary' },
+      {
+        text: `EDUCATION : B.Tech Cyber Security · IPS Academy, Indore`,
+        tone: 'secondary',
+        kvRow: { key: 'EDUCATION', value: 'B.Tech Cyber Security · IPS Academy, Indore' },
+      },
+      {
+        text: `LOCATION  : ${PROFILE.location}`,
+        tone: 'secondary',
+        kvRow: { key: 'LOCATION', value: PROFILE.location },
+      },
+      {
+        text: `STATUS    : ${PROFILE.availabilityStatus}`,
+        tone: 'live',
+        kvRow: { key: 'STATUS', value: PROFILE.availabilityStatus },
+      },
+      {
+        text: `EMAIL     : ${PROFILE.email}`,
+        tone: 'secondary',
+        kvRow: { key: 'EMAIL', value: PROFILE.email },
+      },
+      {
+        text: `GITHUB    : ${PROFILE.githubUrl}`,
+        tone: 'secondary',
+        kvRow: { key: 'GITHUB', value: PROFILE.githubUrl },
+      },
       { text: 'FOCUS     :', tone: 'muted' },
       ...PROFILE.focusAreas.map((area) => ({
         text: `  - ${area}`,
@@ -89,10 +109,29 @@ function formatStack(): TerminalCommandResult {
   return {
     lines: [
       { text: 'TECHNICAL STACK', tone: 'primary' },
-      { text: `  Systems & Languages  :: ${systemsLangs.join(' · ')}`, tone: 'secondary' },
-      { text: `  AI / Computer Vision :: ${aiCv.join(' · ')} · BoT-SORT · EasyOCR`, tone: 'secondary' },
-      { text: `  Web & Graphics       :: ${webGraphics.join(' · ')}`, tone: 'secondary' },
-      { text: `  Security & Cloud     :: ${securityCloud.join(' · ')}`, tone: 'secondary' },
+      {
+        text: `Systems & Languages :: ${systemsLangs.join(' · ')}`,
+        tone: 'secondary',
+        kvRow: { key: 'SYSTEMS & LANGS', value: systemsLangs.join(' · ') },
+      },
+      {
+        text: `AI / Computer Vision :: ${aiCv.join(' · ')} · BoT-SORT · EasyOCR`,
+        tone: 'secondary',
+        kvRow: {
+          key: 'AI / VISION',
+          value: `${aiCv.join(' · ')} · BoT-SORT · EasyOCR`,
+        },
+      },
+      {
+        text: `Web & Graphics :: ${webGraphics.join(' · ')}`,
+        tone: 'secondary',
+        kvRow: { key: 'WEB & GRAPHICS', value: webGraphics.join(' · ') },
+      },
+      {
+        text: `Security & Cloud :: ${securityCloud.join(' · ')}`,
+        tone: 'secondary',
+        kvRow: { key: 'SECURITY & CLOUD', value: securityCloud.join(' · ') },
+      },
     ],
   };
 }
@@ -169,6 +208,54 @@ function formatOpenBuild(arg?: string): TerminalCommandResult {
   };
 }
 
+function formatSecurityControls(): TerminalCommandResult {
+  return {
+    lines: [
+      { text: 'ACTIVE SECURITY POSTURE', tone: 'primary' },
+      {
+        text: "CSP         : script-src 'self'; object-src 'none'; frame-ancestors 'none'",
+        tone: 'accent',
+        kvRow: {
+          key: 'CSP',
+          value: "default-src 'self'; script-src 'self'; object-src 'none'; frame-ancestors 'none'",
+        },
+      },
+      {
+        text: 'HSTS        : max-age=63072000; includeSubDomains; preload',
+        tone: 'secondary',
+        kvRow: { key: 'HSTS', value: 'max-age=63072000; includeSubDomains; preload' },
+      },
+      {
+        text: 'ISOLATION   : XFO DENY · CORP same-origin · COOP same-origin · nosniff',
+        tone: 'secondary',
+        kvRow: {
+          key: 'ISOLATION',
+          value: 'X-Frame-Options DENY · COOP/CORP same-origin · nosniff',
+        },
+      },
+      {
+        text: 'CLI DEFENSE : React text-node encoding · maxLength=80 · probe guard active',
+        tone: 'live',
+        kvRow: {
+          key: 'CLI DEFENSE',
+          value: 'React text-node encoding · maxLength=80 · probe guard active',
+        },
+      },
+      {
+        text: 'DISCLOSURE  : RFC 9116 /.well-known/security.txt · zero third-party trackers',
+        tone: 'secondary',
+        kvRow: {
+          key: 'DISCLOSURE',
+          value: 'RFC 9116 /.well-known/security.txt · zero third-party trackers',
+        },
+      },
+    ],
+  };
+}
+
+const PROBE_PATTERN =
+  /<script|onerror\s*=|onload\s*=|javascript:|<img|<svg|'\s*or\s*1\s*=\s*1|"\s*or\s*1\s*=\s*1|union\s+select/i;
+
 export const TERMINAL_COMMANDS: readonly TerminalCommandSpec[] = [
   {
     command: 'help',
@@ -226,6 +313,13 @@ export const TERMINAL_COMMANDS: readonly TerminalCommandSpec[] = [
     execute: formatCerts,
   },
   {
+    command: 'security',
+    aliases: ['sec'],
+    description: 'Inspect CSP, HSTS, CLI encoding, and RFC 9116 posture',
+    usage: 'security',
+    execute: formatSecurityControls,
+  },
+  {
     command: 'resume',
     description: 'Check availability and download Om_Pandey_Resume.pdf',
     usage: 'resume',
@@ -256,13 +350,25 @@ export const TERMINAL_AUTOCOMPLETE_CANDIDATES: readonly string[] = [
   'cat stack',
   'ctf --log',
   'cat certs',
+  'security',
   'resume',
   'clear',
 ];
 
 export function executeTerminalInput(rawInput: string): TerminalCommandResult | null {
-  const trimmed = rawInput.trim();
+  const trimmed = rawInput.slice(0, 80).trim();
   if (!trimmed) return null;
+
+  if (PROBE_PATTERN.test(trimmed)) {
+    return {
+      lines: [
+        {
+          text: "[sec-guard] Probe neutralized — strict React output encoding & CSP (script-src 'self') active.",
+          tone: 'accent',
+        },
+      ],
+    };
+  }
 
   const lower = trimmed.toLowerCase();
 

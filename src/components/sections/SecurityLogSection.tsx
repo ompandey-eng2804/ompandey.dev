@@ -5,6 +5,7 @@ import {
   useReducedMotion,
   useScroll,
   useSpring,
+  useTransform,
 } from 'framer-motion';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SECURITY_LOGS } from '@/data/logs';
@@ -45,6 +46,15 @@ export function SecurityLogSection() {
     target: timelineRef,
     offset: ['start 65%', 'end 60%'],
   });
+
+  // Smooth exit fade ONLY after ENTRY 09 passes below the active reading band (<= 300px)
+  // so 2026 | 2025 never peeks out underneath/above the floating pill when Credentials enters.
+  const { scrollYProgress: exitProgress } = useScroll({
+    target: timelineRef,
+    offset: ['end 300px', 'end 96px'],
+  });
+
+  const stickyExitOpacity = useTransform(exitProgress, [0, 1], [1, 0]);
 
   const smoothProgress = useSpring(scrollYProgress, {
     stiffness: 140,
@@ -159,11 +169,97 @@ export function SecurityLogSection() {
           </p>
         </div>
 
+        {/* Mobile/Tablet Sticky Smoked-Obsidian Chapter Bar (< 1024px) */}
+        <div className="sticky top-[74px] z-[60] mt-6 overflow-hidden rounded-[6px] border border-white/[0.11] bg-[#07070B]/[0.94] px-4 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_10px_24px_rgba(0,0,0,0.5)] lg:hidden">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              {/* Rolling Year Digit */}
+              <div
+                aria-live="polite"
+                className="flex items-baseline font-display text-[24px] font-bold leading-none tracking-[-0.04em] text-text-primary tabular-nums"
+              >
+                <span>2</span>
+                <span>0</span>
+                <span>2</span>
+                <span className="relative inline-block h-[1em] w-[0.64em] overflow-hidden align-top">
+                  <AnimatePresence mode="popLayout" initial={false} custom={rollDir}>
+                    <motion.span
+                      key={`mob-digit-${activeDigit}`}
+                      custom={rollDir}
+                      variants={prefersReducedMotion ? undefined : DIGIT_VARIANTS}
+                      initial={prefersReducedMotion ? { opacity: 1 } : 'enter'}
+                      animate={prefersReducedMotion ? { opacity: 1 } : 'center'}
+                      exit={prefersReducedMotion ? { opacity: 0 } : 'exit'}
+                      transition={
+                        prefersReducedMotion
+                          ? { duration: 0 }
+                          : { duration: 0.34, ease: TACTICAL_EASE }
+                      }
+                      className="absolute inset-0 block leading-none"
+                    >
+                      {activeDigit}
+                    </motion.span>
+                  </AnimatePresence>
+                </span>
+              </div>
+
+              <span className="rounded-[2px] border border-hairline bg-elevated px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-text-secondary tabular-nums">
+                {String(activeMilestoneIndex + 1).padStart(2, '0')} /{' '}
+                {String(SECURITY_LOGS.length).padStart(2, '0')}
+              </span>
+            </div>
+
+            {/* Compact Year Jump Pills */}
+            <div className="flex items-center gap-1.5">
+              {ORDERED_YEARS.map((year) => {
+                const isCurrent = year === activeYear;
+                return (
+                  <button
+                    key={`mob-jump-${year}`}
+                    type="button"
+                    onClick={() => jumpToMilestone(firstIndexByYear[year])}
+                    className={`relative inline-flex min-h-[40px] items-center justify-center rounded-[4px] border px-3 font-mono text-[11px] tabular-nums transition-colors duration-fast active:scale-95 ${
+                      isCurrent
+                        ? 'border-transparent text-text-primary'
+                        : 'border-hairline bg-surface text-text-muted'
+                    }`}
+                  >
+                    {isCurrent ? (
+                      <motion.span
+                        layoutId="activeYearPillMobile"
+                        transition={
+                          prefersReducedMotion
+                            ? { duration: 0 }
+                            : { duration: 0.28, ease: TACTICAL_EASE }
+                        }
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-[4px] border border-accent bg-elevated"
+                      />
+                    ) : null}
+                    <span className="relative z-10">{year}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Bottom 1.5px Acid Lime live horizontal scroll-progress bar */}
+          <div aria-hidden="true" className="mt-2.5 h-[1.5px] w-full overflow-hidden bg-hairline">
+            <motion.div
+              className="h-full w-full origin-left bg-accent"
+              style={{ scaleX: progressScale }}
+            />
+          </div>
+        </div>
+
         {/* Two-Column Swiss Time Story */}
-        <div className="mt-10 grid grid-cols-1 gap-10 pb-16 md:mt-12 md:grid-cols-12 md:gap-12">
-          {/* Left Sticky Mechanical Year Column (Desktop) */}
-          <aside className="hidden md:col-span-4 md:block">
-            <div className="sticky top-28 self-start">
+        <div className="mt-8 grid grid-cols-1 gap-10 pb-2 lg:mt-12 lg:grid-cols-12 lg:gap-12">
+          {/* Left Sticky Mechanical Year Column (Desktop >= 1024px) */}
+          <aside className="hidden lg:col-span-4 lg:block">
+            <motion.div
+              style={prefersReducedMotion ? undefined : { opacity: stickyExitOpacity }}
+              className="sticky top-28 self-start"
+            >
               <div className="font-mono text-[11px] uppercase tracking-[0.1em] text-text-muted">
                 TIMELINE YEAR
               </div>
@@ -274,11 +370,11 @@ export function SecurityLogSection() {
                   );
                 })}
               </div>
-            </div>
+            </motion.div>
           </aside>
 
           {/* Right Column: Live Scroll-Drawn Architectural Spine + Sliding Milestones */}
-          <div ref={timelineRef} className="relative md:col-span-8">
+          <div ref={timelineRef} className="relative lg:col-span-8">
             {/* Continuous 1px hairline rail */}
             <div
               aria-hidden="true"
@@ -294,7 +390,6 @@ export function SecurityLogSection() {
             <div className="space-y-1">
               {SECURITY_LOGS.map((entry, idx) => {
                 const prevEntry = idx > 0 ? SECURITY_LOGS[idx - 1] : undefined;
-                const isFirstOfYear = idx === 0 || prevEntry?.year !== entry.year;
                 const isYearBoundary2025 = idx > 0 && prevEntry?.year === 2026 && entry.year === 2025;
                 const isActive = idx === activeMilestoneIndex;
                 const isPassed = idx < activeMilestoneIndex;
@@ -320,30 +415,15 @@ export function SecurityLogSection() {
                       </div>
                     ) : null}
 
-                    {/* Mobile Inline/Sticky Year Divider */}
-                    {isFirstOfYear ? (
-                      <div className="sticky top-header z-10 mb-2 flex items-center justify-between border-b border-hairline bg-[#050507]/95 py-2.5 pl-8 backdrop-blur-sm md:hidden">
-                        <div className="flex items-center gap-3">
-                          <span className="h-[2px] w-4 bg-accent" aria-hidden="true" />
-                          <span className="font-display text-[22px] font-bold leading-none tracking-[-0.04em] text-text-primary tabular-nums">
-                            {entry.year}
-                          </span>
-                        </div>
-                        <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-text-muted tabular-nums">
-                          {String(yearCounts[entry.year]).padStart(2, '0')} ENTRIES
-                        </span>
-                      </div>
-                    ) : null}
-
                     {/* Scroll-Sliding Milestone Row */}
                     <motion.div
                       ref={(el) => {
                         rowRefs.current[idx] = el;
                       }}
-                      initial={prefersReducedMotion ? false : { opacity: 0, x: 28 }}
-                      whileInView={{ opacity: 1, x: 0 }}
-                      viewport={{ once: true, amount: 0.25 }}
-                      transition={{ duration: 0.48, ease: TACTICAL_EASE }}
+                      initial={prefersReducedMotion ? false : { opacity: 0.45, y: 18 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.2 }}
+                      transition={{ duration: 0.45, ease: TACTICAL_EASE }}
                       className="relative pl-7 md:pl-10"
                     >
                       {/* Spine Square Node */}

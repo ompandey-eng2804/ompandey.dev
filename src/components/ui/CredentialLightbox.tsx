@@ -57,7 +57,7 @@ export function CredentialLightbox() {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16, ease: TACTICAL_EASE }}
           onClick={handleClose}
-          className="fixed inset-0 z-[120] flex items-center justify-center bg-[#050507]/[0.92] p-4 backdrop-blur-md md:p-8"
+          className="fixed inset-0 z-[130] flex items-center justify-center bg-[#050507]/[0.96] p-4 md:p-8 md:backdrop-blur-md"
         >
           <motion.div
             initial={{ opacity: 0, y: 8, scale: 0.99 }}
@@ -65,7 +65,7 @@ export function CredentialLightbox() {
             exit={{ opacity: 0, y: 4, scale: 0.99 }}
             transition={{ duration: 0.16, ease: TACTICAL_EASE }}
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-[4px] border border-active bg-surface shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+            className="flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-[6px] border border-white/[0.14] bg-[#0B0B10] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
           >
             {/* Header */}
             <header className="flex items-start justify-between gap-4 border-b border-hairline px-5 py-4 md:px-6">
@@ -97,9 +97,9 @@ export function CredentialLightbox() {
             </header>
 
             {/* Dark Document Stage */}
-            <div className="flex flex-1 items-center justify-center overflow-y-auto bg-void p-4 md:p-6">
+            <div className="flex flex-1 items-center justify-center overflow-y-auto bg-void p-3 md:p-6">
               {!hasImageError ? (
-                <div className="flex max-h-[65vh] w-full items-center justify-center rounded-[2px] border border-hairline bg-void p-2">
+                <div className="flex max-h-[56dvh] w-full items-center justify-center rounded-[2px] border border-hairline bg-void p-2 md:max-h-[65dvh]">
                   <img
                     key={activeCredential.id}
                     src={activeCredential.imagePath}
@@ -109,7 +109,7 @@ export function CredentialLightbox() {
                     onError={() =>
                       setFailedImages((prev) => ({ ...prev, [activeCredential.id]: true }))
                     }
-                    className="max-h-[62vh] w-auto max-w-full rounded-[2px] object-contain"
+                    className="max-h-[52dvh] w-full rounded-[2px] object-contain md:max-h-[62dvh]"
                   />
                 </div>
               ) : (

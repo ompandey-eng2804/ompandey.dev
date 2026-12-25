@@ -137,7 +137,7 @@ export function TerminalSection() {
 
   const runCommand = useCallback(
     (rawCommand: string) => {
-      const trimmed = rawCommand.trim();
+      const trimmed = rawCommand.slice(0, 80).trim();
       if (!trimmed) return;
 
       const result = executeTerminalInput(trimmed);
@@ -334,6 +334,27 @@ export function TerminalSection() {
                         );
                       }
 
+                      if (line.kvRow) {
+                        return (
+                          <motion.div
+                            key={`${entry.id}-${lineIdx}`}
+                            initial={animateStream ? { opacity: 0, x: -6 } : false}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ duration: 0.16, delay: lineDelay, ease: TACTICAL_EASE }}
+                            className="flex flex-col gap-0.5 py-0.5 sm:flex-row sm:items-baseline sm:gap-3"
+                          >
+                            <span className="shrink-0 font-mono text-[11px] uppercase tracking-[0.06em] text-text-muted sm:w-[152px]">
+                              {line.kvRow.key}
+                            </span>
+                            <span
+                              className={`min-w-0 break-words font-mono text-[13px] leading-[1.6] md:text-[14px] ${toneClass(line.tone)}`}
+                            >
+                              {line.kvRow.value}
+                            </span>
+                          </motion.div>
+                        );
+                      }
+
                       return (
                         <motion.div
                           key={`${entry.id}-${lineIdx}`}
@@ -393,7 +414,7 @@ export function TerminalSection() {
               htmlFor="cli-command-input"
               className="flex shrink-0 items-center gap-1.5 text-[13px] md:text-[14px]"
             >
-              <span className="text-text-muted">om@indore</span>
+              <span className="hidden text-text-muted sm:inline">om@indore</span>
               <span className="text-accent">~</span>
               <span className="text-text-secondary">$</span>
               {!prefersReducedMotion ? (
@@ -408,16 +429,17 @@ export function TerminalSection() {
               id="cli-command-input"
               ref={inputRef}
               type="text"
+              maxLength={80}
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Type a command (try 'help' or Tab to complete)"
+              placeholder="Type command..."
               aria-label="System terminal command input"
               autoCapitalize="none"
               autoComplete="off"
               autoCorrect="off"
               spellCheck={false}
-              className="min-h-[44px] w-full bg-transparent font-mono text-[16px] text-text-primary placeholder:text-text-muted focus:outline-none md:min-h-[36px] md:text-[14px]"
+              className="min-h-[44px] min-w-0 w-full bg-transparent font-mono text-[16px] text-text-primary placeholder:text-text-muted focus:outline-none md:min-h-[36px] md:text-[14px]"
             />
 
             <button
@@ -432,7 +454,7 @@ export function TerminalSection() {
         {/* Quick-Run Command Chips */}
         <div
           aria-label="Quick terminal commands"
-          className="mt-4 flex flex-wrap items-center gap-2"
+          className="no-scrollbar mt-4 flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap"
         >
           {QUICK_CHIPS.map((cmd) => (
             <button
@@ -442,7 +464,7 @@ export function TerminalSection() {
                 runCommand(cmd);
                 inputRef.current?.focus({ preventScroll: true });
               }}
-              className="hover-hairline-lift inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] border border-hairline bg-surface px-3.5 font-mono text-[12px] text-text-secondary active:scale-[0.975]"
+              className="hover-hairline-lift inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[4px] border border-hairline bg-surface px-3.5 font-mono text-[12px] text-text-secondary active:scale-95"
             >
               <span className="text-accent" aria-hidden="true">
                 $

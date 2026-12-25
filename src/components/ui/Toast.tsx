@@ -8,7 +8,7 @@ export function Toast() {
     <div
       aria-live="polite"
       aria-atomic="true"
-      className="pointer-events-none fixed bottom-5 left-4 right-4 z-toast flex justify-center md:bottom-8 md:left-auto md:right-12 md:justify-end"
+      className="pointer-events-none fixed bottom-5 left-4 right-4 z-[150] flex justify-center md:bottom-8 md:left-auto md:right-12 md:justify-end"
     >
       <AnimatePresence mode="wait">
         {toast ? (

@@ -1,4 +1,5 @@
 import { useReducedMotion } from 'framer-motion';
+import { ArrowDown } from 'lucide-react';
 import { useId } from 'react';
 import { CornerBrackets } from '@/components/ui/CornerBrackets';
 import type { ArchitectureEdge, ArchitectureNode } from '@/data/types';
@@ -67,11 +68,54 @@ export function ArchitectureDiagram({
 
       <div className="relative p-3 sm:p-5">
         <CornerBrackets offsetClass="inset-2" />
+
+        {/* Mobile (< 640px): Readable stacked vertical pipeline */}
+        <div className="space-y-2 sm:hidden" role="img" aria-label={`${title} system architecture steps`}>
+          {nodes.map((node, idx) => {
+            const isPrimaryAccent = node.id === primaryAccentNodeId;
+            return (
+              <div key={`mob-${node.id}`}>
+                <div
+                  className={`rounded-[3px] border px-3.5 py-2.5 ${
+                    isPrimaryAccent
+                      ? 'border-accent bg-elevated'
+                      : 'border-hairline bg-surface'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[11px] font-semibold tracking-[0.04em] text-text-primary">
+                      {node.label}
+                    </span>
+                    <span className="font-mono text-[10px] text-text-muted tabular-nums">
+                      0{idx + 1}
+                    </span>
+                  </div>
+                  {node.sublabel ? (
+                    <div
+                      className={`mt-0.5 font-mono text-[10px] tracking-[0.04em] ${
+                        isPrimaryAccent ? 'text-accent' : 'text-text-secondary'
+                      }`}
+                    >
+                      {node.sublabel}
+                    </div>
+                  ) : null}
+                </div>
+                {idx < nodes.length - 1 ? (
+                  <div className="flex justify-center py-1" aria-hidden="true">
+                    <ArrowDown className="h-3.5 w-3.5 text-text-muted" strokeWidth={1.5} />
+                  </div>
+                ) : null}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Desktop/Tablet (>= 640px): Full Horizontal Animated SVG Schematic */}
         <svg
           viewBox="-24 -6 720 288"
           role="img"
           aria-label={`${title} system architecture diagram`}
-          className="block h-auto w-full"
+          className="hidden h-auto w-full sm:block"
         >
           <defs>
             <pattern

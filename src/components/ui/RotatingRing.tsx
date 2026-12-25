@@ -3,6 +3,7 @@ import { Fragment, useEffect, useId, useRef, useState } from 'react';
 
 interface RotatingRingProps {
   ringText?: string;
+  compact?: boolean;
 }
 
 const DEFAULT_RING_TEXT =
@@ -16,6 +17,7 @@ const PERIMETER_NODES = [
 
 export function RotatingRing({
   ringText = DEFAULT_RING_TEXT,
+  compact = false,
 }: RotatingRingProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [isInView, setIsInView] = useState(true);
@@ -48,7 +50,9 @@ export function RotatingRing({
     <div
       ref={containerRef}
       data-paused={isPaused ? 'true' : 'false'}
-      className="relative flex aspect-square w-full max-w-[272px] items-center justify-center select-none"
+      className={`relative flex aspect-square items-center justify-center select-none ${
+        compact ? 'h-[118px] w-[118px]' : 'w-full max-w-[272px]'
+      }`}
     >
       {/* Rotating circular JetBrains Mono SVG text ring + live telemetry radar inside */}
       <svg

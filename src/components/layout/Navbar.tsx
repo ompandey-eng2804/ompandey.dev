@@ -58,7 +58,7 @@ export function Navbar() {
   return (
     <header
       className={`fixed left-1/2 top-3.5 w-[calc(100%-24px)] -translate-x-1/2 transition-[max-width] duration-300 ease-tactical ${
-        isIndexOpen ? 'z-[110] max-w-[1180px]' : isScrolled ? 'z-[90] max-w-[920px]' : 'z-[90] max-w-[1180px]'
+        isIndexOpen ? 'z-[135] max-w-[1180px]' : isScrolled ? 'z-[90] max-w-[920px]' : 'z-[90] max-w-[1180px]'
       }`}
     >
       <div
@@ -127,11 +127,11 @@ export function Navbar() {
           <button
             type="button"
             onClick={openCommand}
-            aria-label="Open command palette"
-            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center gap-1.5 rounded-full border border-white/[0.10] bg-white/[0.04] px-3 font-mono text-[11px] uppercase tracking-[0.08em] text-text-secondary transition-all duration-150 ease-tactical hover:border-white/[0.22] hover:bg-white/[0.08] hover:text-text-primary active:scale-[0.975]"
+            aria-label="Open Command Palette"
+            className="inline-flex h-10 w-10 items-center justify-center gap-1.5 rounded-full border border-white/[0.10] bg-white/[0.04] font-mono text-[11px] uppercase tracking-[0.08em] text-text-secondary transition-all duration-150 ease-tactical hover:border-white/[0.22] hover:bg-white/[0.08] hover:text-text-primary active:scale-[0.975] sm:h-auto sm:min-h-[40px] sm:w-auto sm:min-w-[40px] sm:px-3"
           >
-            <Command className="h-3.5 w-3.5 text-text-muted" strokeWidth={1.5} aria-hidden="true" />
-            <span className="tabular-nums">{shortcutLabel === '⌘K' ? 'K' : 'CTRL+K'}</span>
+            <Command className="h-3.5 w-3.5 text-text-muted sm:text-text-muted" strokeWidth={1.5} aria-hidden="true" />
+            <span className="hidden tabular-nums sm:inline">{shortcutLabel === '⌘K' ? 'K' : 'CTRL+K'}</span>
           </button>
 
           <button

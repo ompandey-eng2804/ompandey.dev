@@ -146,6 +146,10 @@ export interface TerminalOutputLine {
     slug: string;
     title: string;
   };
+  kvRow?: {
+    key: string;
+    value: string;
+  };
 }
 
 export interface TerminalCommandResult {

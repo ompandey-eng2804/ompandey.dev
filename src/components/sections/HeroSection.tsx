@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Command } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import { HeroPortrait } from '@/components/ui/HeroPortrait';
 import { KineticName } from '@/components/ui/KineticName';
@@ -38,8 +38,8 @@ export function HeroSection() {
     >
       <TacticalGridBackdrop />
 
-      <div className="relative z-10 mx-auto flex min-h-dvh max-w-container items-center px-5 pb-12 pt-24 md:px-12 md:pb-16 md:pt-28">
-        <div className="grid w-full grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-12">
+      <div className="relative z-10 mx-auto flex min-h-dvh max-w-container items-center px-5 pb-10 pt-[76px] md:px-12 md:pb-16 md:pt-28">
+        <div className="grid w-full grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
           {/* Left Column (~58%) */}
           <div className="flex flex-col items-start lg:col-span-7">
             {/* Quiet availability status line */}
@@ -88,16 +88,19 @@ export function HeroSection() {
             </motion.div>
 
             {/* Primary & Secondary Action Row */}
-            <motion.div {...reveal(0.1)} className="mt-10 flex flex-wrap items-center gap-4">
-              <MagneticButton maxOffset={5}>
+            <motion.div
+              {...reveal(0.1)}
+              className="mt-8 grid w-full grid-cols-2 gap-3 sm:mt-10 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-4"
+            >
+              <MagneticButton maxOffset={5} className="w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={() => scrollToSection('builds')}
-                  className="cta-primary-lift btn-chamfer inline-flex min-h-[44px] items-center gap-2.5 rounded-[4px] border border-text-primary bg-text-primary px-5 py-2.5 font-sans text-[14px] font-medium text-void transition-all duration-fast ease-tactical hover:bg-text-primary/95 active:scale-[0.975]"
+                  className="cta-primary-lift btn-chamfer inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[4px] border border-text-primary bg-text-primary px-3.5 py-2.5 font-sans text-[13.5px] font-medium text-void transition-all duration-fast ease-tactical hover:bg-text-primary/95 active:scale-[0.975] sm:w-auto sm:gap-2.5 sm:px-5 sm:text-[14px]"
                 >
                   <span>Explore Builds</span>
                   <ArrowRight
-                    className="cta-arrow-glide h-4 w-4 transition-transform duration-fast ease-tactical"
+                    className="cta-arrow-glide h-4 w-4 shrink-0 transition-transform duration-fast ease-tactical"
                     strokeWidth={1.5}
                     aria-hidden="true"
                   />
@@ -107,10 +110,15 @@ export function HeroSection() {
               <button
                 type="button"
                 onClick={openCommand}
-                className="hover-hairline-lift inline-flex min-h-[44px] items-center gap-3 rounded-[4px] border border-hairline bg-surface px-5 py-2.5 font-sans text-[14px] font-medium text-text-primary active:scale-[0.975]"
+                className="hover-hairline-lift inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[4px] border border-hairline bg-surface px-3.5 py-2.5 font-sans text-[13.5px] font-medium text-text-primary active:scale-[0.975] sm:w-auto sm:gap-3 sm:px-5 sm:text-[14px]"
               >
+                <Command
+                  className="h-3.5 w-3.5 shrink-0 text-text-secondary md:hidden"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
                 <span>Command Menu</span>
-                <kbd className="rounded-[2px] border border-hairline bg-void px-1.5 py-0.5 font-mono text-[10px] tracking-[0.06em] text-text-muted">
+                <kbd className="hidden rounded-[2px] border border-hairline bg-void px-1.5 py-0.5 font-mono text-[10px] tracking-[0.06em] text-text-muted md:inline-block">
                   {shortcutLabel}
                 </kbd>
               </button>

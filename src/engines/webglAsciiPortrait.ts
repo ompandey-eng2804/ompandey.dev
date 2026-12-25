@@ -319,9 +319,19 @@ export function mountAsciiPortraitEngine(options: AsciiPortraitOptions): AsciiPo
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   };
 
+  const getAdaptiveDpr = () => {
+    if (typeof window === 'undefined') return 1;
+    const isCoarseOrLowEnd =
+      window.matchMedia('(pointer: coarse)').matches ||
+      (typeof navigator !== 'undefined' &&
+        typeof navigator.hardwareConcurrency === 'number' &&
+        navigator.hardwareConcurrency <= 4);
+    return Math.min(window.devicePixelRatio || 1, isCoarseOrLowEnd ? 1.5 : 2.0);
+  };
+
   const syncCanvasSize = () => {
     const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = getAdaptiveDpr();
     const nextW = Math.max(1, Math.round(rect.width * dpr));
     const nextH = Math.max(1, Math.round(rect.height * dpr));
     if (canvas.width !== nextW || canvas.height !== nextH) {
@@ -352,7 +362,21 @@ export function mountAsciiPortraitEngine(options: AsciiPortraitOptions): AsciiPo
     currentHover += (targetHover - currentHover) * lerpRate;
     currentModeMix += (targetModeMix - currentModeMix) * lerpRate;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const isSettled =
+      isReducedMotion ||
+      (Math.abs(targetHover - currentHover) < 0.001 &&
+        Math.abs(targetMouseX - currentMouseX) < 0.001 &&
+        Math.abs(targetMouseY - currentMouseY) < 0.001 &&
+        Math.abs(targetModeMix - currentModeMix) < 0.001);
+
+    if (isSettled) {
+      currentMouseX = targetMouseX;
+      currentMouseY = targetMouseY;
+      currentHover = targetHover;
+      currentModeMix = targetModeMix;
+    }
+
+    const dpr = getAdaptiveDpr();
     const rect = canvas.getBoundingClientRect();
     const baseCssCell = rect.width < 460 || dpr > 1.5 ? 4 : 5;
     const cellPx = Math.max(4, Math.round(baseCssCell * dpr));
@@ -378,14 +402,7 @@ export function mountAsciiPortraitEngine(options: AsciiPortraitOptions): AsciiPo
 
     gl.drawArrays(gl.TRIANGLES, 0, 6);
 
-    const isAnimating =
-      !isReducedMotion &&
-      (Math.abs(targetHover - currentHover) > 0.004 ||
-        Math.abs(targetMouseX - currentMouseX) > 0.002 ||
-        Math.abs(targetMouseY - currentMouseY) > 0.002 ||
-        Math.abs(targetModeMix - currentModeMix) > 0.004);
-
-    if (isVisible && isTabVisible && isAnimating) {
+    if (isVisible && isTabVisible && !isSettled) {
       rafId = window.requestAnimationFrame(drawFrame);
     }
   };
