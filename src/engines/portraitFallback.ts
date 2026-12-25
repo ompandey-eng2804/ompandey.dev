@@ -1,7 +1,7 @@
 export type PortraitSource = HTMLImageElement | HTMLCanvasElement;
 
-// Curated 10-step structural glyph density ramp (void space -> dense ink)
-export const ASCII_GLYPH_RAMP = ' .:-=+*#%@';
+// Balanced 16-character technical monospace ramp (index 0 = space, index 15 = dense M)
+export const ASCII_GLYPH_RAMP = ' .,:;-~=+*xo#%@M';
 
 export const PORTRAIT_CROP_ZOOM = 1.06;
 export const PORTRAIT_CROP_CENTER_X = 0.495;
@@ -53,6 +53,74 @@ export function computeSubjectCropRect(
     sw: normW * iw,
     sh: normH * ih,
   };
+}
+
+export function getAdaptivePortraitDpr(): number {
+  if (typeof window === 'undefined') return 1;
+  const isCoarseOrLowEnd =
+    window.matchMedia('(pointer: coarse)').matches ||
+    (typeof navigator !== 'undefined' &&
+      typeof navigator.hardwareConcurrency === 'number' &&
+      navigator.hardwareConcurrency <= 4);
+  return Math.min(window.devicePixelRatio || 1, isCoarseOrLowEnd ? 1.5 : 2.0);
+}
+
+/**
+ * Computes integer device-pixel cell pitch targeting ~78-86 columns on desktop
+ * and ~62-68 columns on mobile (~5.2-6.0px x 7.2-8.2px CSS).
+ */
+export function computeAsciiCellSize(
+  canvasPixelWidth: number,
+  cssWidth: number,
+  dpr: number,
+): { cellW: number; cellH: number } {
+  const isMobile = cssWidth < 460;
+  const targetCols = isMobile ? 66 : 84;
+  const rawCssW = cssWidth / targetCols;
+  const clampedCssW = Math.min(6.3, Math.max(5.0, rawCssW));
+  const cellW = Math.max(5, Math.min(Math.round(clampedCssW * dpr), Math.floor(canvasPixelWidth / 48)));
+  const cellH = Math.max(7, Math.round(cellW * 1.36));
+  return { cellW, cellH };
+}
+
+function smoothstep(edge0: number, edge1: number, x: number): number {
+  const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+}
+
+/**
+ * Clean subject silhouette mask (head/hair + neck + quilted jacket/shoulders) in bottom-up UV,
+ * excluding night foliage halo around hair, lower-corner/under-arm pavement, and right white railing.
+ */
+function evaluateSubjectSilhouette(uvX: number, uvYBottomUp: number, rawLuma: number): number {
+  const hx = (uvX - 0.495) / 0.175;
+  const hy = (uvYBottomUp - 0.75) / 0.19;
+  const dHead = Math.sqrt(hx * hx + hy * hy);
+  const headBase = 1 - smoothstep(0.76, 1.08, dHead);
+  const headRimSuppression =
+    1 - smoothstep(0.62, 0.98, dHead) * (1 - smoothstep(0.018, 0.052, rawLuma));
+  const headMask = headBase * headRimSuppression;
+
+  const nx = (uvX - 0.505) / 0.145;
+  const ny = (uvYBottomUp - 0.57) / 0.115;
+  const neckMask = 1 - smoothstep(0.72, 1.05, Math.sqrt(nx * nx + ny * ny));
+
+  const torsoProgress = Math.min(1, Math.max(0, uvYBottomUp / 0.56));
+  const torsoCenter = 0.49 + 0.015 * torsoProgress;
+  const torsoHalfW = 0.37 - 0.08 * smoothstep(0.16, 0.56, uvYBottomUp);
+  const dTorso = Math.abs(uvX - torsoCenter) / torsoHalfW;
+  const torsoYMask = 1 - smoothstep(0.49, 0.60, uvYBottomUp);
+  const torsoMask = (1 - smoothstep(0.80, 1.03, dTorso)) * torsoYMask;
+
+  let mask = Math.max(headMask, neckMask, torsoMask);
+
+  // Lower half contains only dark jacket & burgundy shirt (hands in pockets),
+  // so brighter concrete pavement (under-arm gap / corners) & white railing separate cleanly.
+  const lowerHalf = 1 - smoothstep(0.43, 0.50, uvYBottomUp);
+  const brightGround = smoothstep(0.20, 0.30, rawLuma);
+  mask *= 1 - lowerHalf * brightGround;
+
+  return Math.min(1, Math.max(0, mask));
 }
 
 export function createFallbackPortraitCanvas(width = 800, height = 1000): HTMLCanvasElement {
@@ -122,74 +190,79 @@ export function render2DPortraitFallback(
     return;
   }
 
-  const isCoarseOrLowEnd =
-    typeof window !== 'undefined' &&
-    (window.matchMedia('(pointer: coarse)').matches ||
-      (typeof navigator !== 'undefined' &&
-        typeof navigator.hardwareConcurrency === 'number' &&
-        navigator.hardwareConcurrency <= 4));
-  const dpr = Math.min(window.devicePixelRatio || 1, isCoarseOrLowEnd ? 1.5 : 2.0);
-
+  const dpr = getAdaptivePortraitDpr();
   const cssWidth = cw / dpr;
-  const isMobile = cssWidth < 460;
-  const cellW = Math.max(6, Math.round((isMobile ? 7 : 8) * dpr));
-  const cellH = Math.max(8, Math.round((isMobile ? 9 : 10) * dpr));
+  const { cellW, cellH } = computeAsciiCellSize(cw, cssWidth, dpr);
   const cols = Math.max(1, Math.floor(cw / cellW));
   const rows = Math.max(1, Math.floor(ch / cellH));
 
+  // 2x sample resolution enables smooth 2x2 (4-tap) box averaging per cell
   const sampleCanvas = document.createElement('canvas');
-  sampleCanvas.width = cols;
-  sampleCanvas.height = rows;
+  sampleCanvas.width = cols * 2;
+  sampleCanvas.height = rows * 2;
   const sampleCtx = sampleCanvas.getContext('2d');
   if (!sampleCtx) return;
 
-  sampleCtx.drawImage(source, sx, sy, sw, sh, 0, 0, cols, rows);
-  const pixels = sampleCtx.getImageData(0, 0, cols, rows).data;
+  sampleCtx.drawImage(source, sx, sy, sw, sh, 0, 0, cols * 2, rows * 2);
+  const pixels = sampleCtx.getImageData(0, 0, cols * 2, rows * 2).data;
 
-  const fontPx = Math.round(cellH * 0.88);
-  ctx.font = `700 ${fontPx}px "JetBrains Mono", ui-monospace, monospace`;
+  const fontPx = Math.round(cellH * 0.92);
+  ctx.font = `600 ${fontPx}px "JetBrains Mono", ui-monospace, monospace`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
+  const rowStride = cols * 2;
+
   for (let row = 0; row < rows; row++) {
+    const uvYBottomUp = 1 - (row + 0.5) / rows;
     for (let col = 0; col < cols; col++) {
-      const idx = (row * cols + col) * 4;
-      const r = (pixels[idx] ?? 0) / 255;
-      const g = (pixels[idx + 1] ?? 0) / 255;
-      const b = (pixels[idx + 2] ?? 0) / 255;
+      const uvX = (col + 0.5) / cols;
 
-      // Elliptical subject mask centered on Om's face & upper chest
-      const ux = (col / cols - 0.5) / 0.45;
-      const uy = (row / rows - 0.36) / 0.56;
-      const vDist = Math.sqrt(ux * ux + uy * uy);
-      const subjectMask = 1 - Math.min(1, Math.max(0, (vDist - 0.52) / 0.68));
+      // 2x2 (4-tap) box average inside cell
+      const sx0 = col * 2;
+      const sy0 = row * 2;
+      const i0 = (sy0 * rowStride + sx0) * 4;
+      const i1 = (sy0 * rowStride + sx0 + 1) * 4;
+      const i2 = ((sy0 + 1) * rowStride + sx0) * 4;
+      const i3 = ((sy0 + 1) * rowStride + sx0 + 1) * 4;
 
-      const rawLum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-      const fgSignal = rawLum * (0.28 + 0.72 * subjectMask);
-      if (fgSignal < 0.035) continue;
+      const r = ((pixels[i0] ?? 0) + (pixels[i1] ?? 0) + (pixels[i2] ?? 0) + (pixels[i3] ?? 0)) / (4 * 255);
+      const g = ((pixels[i0 + 1] ?? 0) + (pixels[i1 + 1] ?? 0) + (pixels[i2 + 1] ?? 0) + (pixels[i3 + 1] ?? 0)) / (4 * 255);
+      const b = ((pixels[i0 + 2] ?? 0) + (pixels[i1 + 2] ?? 0) + (pixels[i2 + 2] ?? 0) + (pixels[i3 + 2] ?? 0)) / (4 * 255);
 
-      const lifted = Math.pow(Math.min(1, Math.max(0.001, rawLum)), 0.72);
-      const sCurve = lifted * lifted * (3 - 2 * lifted);
-      const shapedLum = Math.min(1, Math.max(0, (lifted * 0.55 + sCurve * 0.45) * (0.45 + 0.55 * subjectMask)));
+      const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+      const subjectMask = evaluateSubjectSilhouette(uvX, uvYBottomUp, luma);
+      if (subjectMask < 0.08) continue;
+
+      const rawLuma = Math.min(1, Math.max(0, luma));
+      const shapeTone = Math.pow(rawLuma, 0.86);
+      const liftFloor = 0.22 + shapeTone * 0.78;
+      const glyphWeight = Math.min(1, Math.max(liftFloor, shapeTone)) * subjectMask;
 
       const glyphIdx = Math.min(
         ASCII_GLYPH_RAMP.length - 1,
-        Math.max(1, Math.floor(shapedLum * (ASCII_GLYPH_RAMP.length - 0.01))),
+        Math.max(1, Math.floor(glyphWeight * (ASCII_GLYPH_RAMP.length - 0.01))),
       );
       const glyph = ASCII_GLYPH_RAMP[glyphIdx] ?? ' ';
       if (glyph === ' ') continue;
 
-      // True-color editorial grading (1.08x saturation + shadow floor for hair/blazer)
-      const gain = (shapedLum + 0.09) / Math.max(rawLum, 0.04);
-      const gR = Math.min(1, r * gain);
-      const gG = Math.min(1, g * gain);
-      const gB = Math.min(1, b * gain);
-      const gLum = 0.2126 * gR + 0.7152 * gG + 0.0722 * gB;
+      // Natural editorial true-color grading + preserves warm maroon shirt & cool charcoal jacket
+      const gr = luma + (r - luma) * 0.72;
+      const gg = luma + (g - luma) * 0.72;
+      const gb = luma + (b - luma) * 0.72;
 
-      const sat = 1.08;
-      const outR = Math.round(Math.min(1, Math.max(0.11, gLum + (gR - gLum) * sat)) * 255);
-      const outG = Math.round(Math.min(1, Math.max(0.11, gLum + (gG - gLum) * sat)) * 255);
-      const outB = Math.round(Math.min(1, Math.max(0.14, gLum + (gB - gLum) * sat)) * 255);
+      const slateBlend = smoothstep(0.025, 0.12, luma);
+      const sr = 0.46 + (gr - 0.46) * slateBlend;
+      const sg = 0.50 + (gg - 0.50) * slateBlend;
+      const sb = 0.56 + (gb - 0.56) * slateBlend;
+
+      const peak = Math.max(sr, sg, sb, 0.34);
+      const lumBright = 0.48 + 0.62 * Math.pow(shapeTone, 0.82);
+      const scale = lumBright / peak;
+
+      const outR = Math.round(Math.min(1, Math.max(0, sr * scale)) * 255);
+      const outG = Math.round(Math.min(1, Math.max(0, sg * scale)) * 255);
+      const outB = Math.round(Math.min(1, Math.max(0, sb * scale)) * 255);
 
       ctx.fillStyle = `rgb(${outR}, ${outG}, ${outB})`;
       ctx.fillText(glyph, (col + 0.5) * cellW, (row + 0.52) * cellH);
