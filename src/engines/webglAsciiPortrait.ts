@@ -1,13 +1,11 @@
 import {
-  ASCII_GLYPH_RAMP,
   PORTRAIT_CROP_CENTER_X,
   PORTRAIT_CROP_TOP_OFFSET,
   PORTRAIT_CROP_ZOOM,
-  computeAsciiCellSize,
+  computeSubjectCropRect,
   createFallbackPortraitCanvas,
   getAdaptivePortraitDpr,
   getSourceDimensions,
-  render2DPortraitFallback,
   type PortraitSource,
 } from './portraitFallback';
 
@@ -27,33 +25,194 @@ export interface AsciiPortraitOptions {
   onEngineChange?: (kind: EngineRendererKind) => void;
 }
 
-const GLYPH_RAMP = ASCII_GLYPH_RAMP; // ' .,:;-=+*#%@'
-const ATLAS_COLS = GLYPH_RAMP.length; // 12
-const ATLAS_ROWS = 1;
-const ATLAS_CELL_W = 48;
-const ATLAS_CELL_H = 72;
+// Crisp 10-character iconic ASCII ramp (zero messy commas/semicolons)
+const GLYPH_RAMP = ' .:-=+*#%@';
+const ATLAS_COLS = GLYPH_RAMP.length;
 
-function createGlyphAtlasCanvas(): HTMLCanvasElement {
+function clamp01(value: number): number {
+  return Math.min(1, Math.max(0, value));
+}
+
+function smoothstep(edge0: number, edge1: number, x: number): number {
+  const t = clamp01((x - edge0) / (edge1 - edge0));
+  return t * t * (3 - 2 * t);
+}
+
+/**
+ * Readable terminal-grade cell pitch (~62 cols desktop, ~44 cols mobile < 640px)
+ * snapped strictly to integer physical device pixels.
+ */
+function computePixelExactCellSize(
+  cssWidth: number,
+  dpr: number,
+): { cellW: number; cellH: number } {
+  const isMobile =
+    typeof window !== 'undefined' ? window.innerWidth < 640 : cssWidth < 420;
+  const targetCols = isMobile ? 44 : 62;
+  const cellWCss = Math.max(7.0, cssWidth / targetCols);
+  const cellHCss = cellWCss * 1.55;
+  const cellW = Math.max(8, Math.round(cellWCss * dpr));
+  const cellH = Math.max(12, Math.round(cellHCss * dpr));
+  return { cellW, cellH };
+}
+
+/**
+ * Dynamic 1:1 pixel-exact glyph atlas rendered at the exact active device-pixel cellW x cellH.
+ */
+function createGlyphAtlasCanvas(cellW: number, cellH: number): HTMLCanvasElement {
   const atlas = document.createElement('canvas');
-  atlas.width = ATLAS_COLS * ATLAS_CELL_W;
-  atlas.height = ATLAS_ROWS * ATLAS_CELL_H;
+  atlas.width = ATLAS_COLS * cellW;
+  atlas.height = cellH;
   const ctx = atlas.getContext('2d');
   if (!ctx) return atlas;
 
   ctx.fillStyle = '#000000';
   ctx.fillRect(0, 0, atlas.width, atlas.height);
 
-  ctx.font = '600 50px "JetBrains Mono", "Consolas", ui-monospace, monospace';
+  const fontPx = Math.max(8, Math.round(cellH * 0.9));
+  ctx.font = `600 ${fontPx}px "JetBrains Mono", "Consolas", ui-monospace, monospace`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#FFFFFF';
 
   for (let i = 0; i < GLYPH_RAMP.length; i++) {
     const ch = GLYPH_RAMP[i] ?? ' ';
-    ctx.fillText(ch, (i + 0.5) * ATLAS_CELL_W, ATLAS_CELL_H * 0.52);
+    ctx.fillText(ch, (i + 0.5) * cellW, cellH * 0.53);
   }
 
   return atlas;
+}
+
+// Preserved anatomical silhouette mask matching GLSL getSubjectMask cleanly
+function evaluateSubjectSilhouette(uvX: number, uvYBottomUp: number, rawLuma: number): number {
+  const hx = (uvX - 0.495) / 0.175;
+  const hy = (uvYBottomUp - 0.75) / 0.19;
+  const dHead = Math.sqrt(hx * hx + hy * hy);
+  const headBase = 1 - smoothstep(0.76, 1.08, dHead);
+  const headRimSuppression =
+    1 - smoothstep(0.62, 0.98, dHead) * (1 - smoothstep(0.018, 0.052, rawLuma));
+  const headMask = headBase * headRimSuppression;
+
+  const nx = (uvX - 0.505) / 0.145;
+  const ny = (uvYBottomUp - 0.57) / 0.115;
+  const neckMask = 1 - smoothstep(0.72, 1.05, Math.sqrt(nx * nx + ny * ny));
+
+  const torsoProgress = clamp01(uvYBottomUp / 0.56);
+  const torsoCenter = 0.49 + 0.015 * torsoProgress;
+  const torsoHalfW = 0.37 - 0.08 * smoothstep(0.16, 0.56, uvYBottomUp);
+  const dTorso = Math.abs(uvX - torsoCenter) / torsoHalfW;
+  const torsoYMask = 1 - smoothstep(0.49, 0.60, uvYBottomUp);
+  const torsoMask = (1 - smoothstep(0.80, 1.03, dTorso)) * torsoYMask;
+
+  let mask = Math.max(headMask, neckMask, torsoMask);
+  const lowerHalf = 1 - smoothstep(0.43, 0.50, uvYBottomUp);
+  const brightGround = smoothstep(0.20, 0.30, rawLuma);
+  mask *= 1 - lowerHalf * brightGround;
+
+  return clamp01(mask);
+}
+
+/**
+ * Pixel-exact 2D Canvas fallback mirrored to the 62/44-col Hybrid Cell-Underlay pipeline.
+ */
+function renderPixelExact2DFallback(
+  canvas: HTMLCanvasElement,
+  source: PortraitSource,
+  mode: 'ascii' | 'photo',
+): void {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const { width: cw, height: ch } = canvas;
+  if (cw <= 0 || ch <= 0) return;
+
+  const { width: iw, height: ih } = getSourceDimensions(source);
+  const { sx, sy, sw, sh } = computeSubjectCropRect(cw, ch, iw, ih);
+
+  ctx.clearRect(0, 0, cw, ch);
+  ctx.fillStyle = '#050507';
+  ctx.fillRect(0, 0, cw, ch);
+
+  if (mode === 'photo') {
+    ctx.drawImage(source, sx, sy, sw, sh, 0, 0, cw, ch);
+    return;
+  }
+
+  const dpr = getAdaptivePortraitDpr();
+  const cssWidth = cw / dpr;
+  const { cellW, cellH } = computePixelExactCellSize(cssWidth, dpr);
+  const cols = Math.max(1, Math.floor(cw / cellW));
+  const rows = Math.max(1, Math.floor(ch / cellH));
+
+  const sampleCanvas = document.createElement('canvas');
+  sampleCanvas.width = cols * 2;
+  sampleCanvas.height = rows * 2;
+  const sampleCtx = sampleCanvas.getContext('2d');
+  if (!sampleCtx) return;
+
+  sampleCtx.drawImage(source, sx, sy, sw, sh, 0, 0, cols * 2, rows * 2);
+  const pixels = sampleCtx.getImageData(0, 0, cols * 2, rows * 2).data;
+
+  const fontPx = Math.max(8, Math.round(cellH * 0.9));
+  ctx.font = `600 ${fontPx}px "JetBrains Mono", "Consolas", ui-monospace, monospace`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  const rowStride = cols * 2;
+  const bgVoidR = 0.0196;
+  const bgVoidG = 0.0196;
+  const bgVoidB = 0.0275;
+
+  for (let row = 0; row < rows; row++) {
+    const uvYBottomUp = 1 - (row + 0.5) / rows;
+    for (let col = 0; col < cols; col++) {
+      const uvX = (col + 0.5) / cols;
+      const sx0 = col * 2;
+      const sy0 = row * 2;
+      const i0 = (sy0 * rowStride + sx0) * 4;
+      const i1 = (sy0 * rowStride + sx0 + 1) * 4;
+      const i2 = ((sy0 + 1) * rowStride + sx0) * 4;
+      const i3 = ((sy0 + 1) * rowStride + sx0 + 1) * 4;
+
+      const r = ((pixels[i0] ?? 0) + (pixels[i1] ?? 0) + (pixels[i2] ?? 0) + (pixels[i3] ?? 0)) / (4 * 255);
+      const g = ((pixels[i0 + 1] ?? 0) + (pixels[i1 + 1] ?? 0) + (pixels[i2 + 1] ?? 0) + (pixels[i3 + 1] ?? 0)) / (4 * 255);
+      const b = ((pixels[i0 + 2] ?? 0) + (pixels[i1 + 2] ?? 0) + (pixels[i2 + 2] ?? 0) + (pixels[i3 + 2] ?? 0)) / (4 * 255);
+
+      const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      const subjectMask = evaluateSubjectSilhouette(uvX, uvYBottomUp, luma);
+      if (subjectMask < 0.04) continue;
+
+      const tonal = clamp01(Math.pow(Math.max(luma, 0), 0.76));
+      const glyphIdx = Math.floor(
+        Math.min(ATLAS_COLS - 1, Math.max(1, 1 + tonal * (ATLAS_COLS - 1.01))),
+      );
+      const glyph = GLYPH_RAMP[glyphIdx] ?? '.';
+
+      const ptR = Math.pow(Math.max(r, 0.008), 0.78);
+      const ptG = Math.pow(Math.max(g, 0.008), 0.78);
+      const ptB = Math.pow(Math.max(b, 0.008), 0.78);
+      const tintLuma = 0.2126 * ptR + 0.7152 * ptG + 0.0722 * ptB;
+
+      const natR = Math.max(tintLuma + (ptR - tintLuma) * 0.92, 0.1 * subjectMask);
+      const natG = Math.max(tintLuma + (ptG - tintLuma) * 0.92, 0.11 * subjectMask);
+      const natB = Math.max(tintLuma + (ptB - tintLuma) * 0.92, 0.13 * subjectMask);
+
+      const baseR = Math.round((bgVoidR + (natR * 0.24 - bgVoidR) * subjectMask) * 255);
+      const baseG = Math.round((bgVoidG + (natG * 0.24 - bgVoidG) * subjectMask) * 255);
+      const baseB = Math.round((bgVoidB + (natB * 0.24 - bgVoidB) * subjectMask) * 255);
+      ctx.fillStyle = `rgb(${baseR}, ${baseG}, ${baseB})`;
+      ctx.fillRect(col * cellW, row * cellH, cellW, cellH);
+
+      const inkR = clamp01(natR * 1.18 + 0.025);
+      const inkG = clamp01(natG * 1.18 + 0.025);
+      const inkB = clamp01(natB * 1.18 + 0.025);
+
+      ctx.globalAlpha = subjectMask;
+      ctx.fillStyle = `rgb(${Math.round(inkR * 255)}, ${Math.round(inkG * 255)}, ${Math.round(inkB * 255)})`;
+      ctx.fillText(glyph, (col + 0.5) * cellW, (row + 0.53) * cellH);
+      ctx.globalAlpha = 1;
+    }
+  }
 }
 
 const VERTEX_SHADER_SOURCE = `#version 300 es
@@ -149,31 +308,19 @@ float getSubjectMask(vec2 screenUV, float rawLuma, float texAlpha) {
   return clamp(mask, 0.0, 1.0);
 }
 
-// Crisp anti-aliased single-cell atlas sample (zero neighbor bleed)
-float sampleAtlasGlyph(float slotIndex, vec2 localUV) {
-  float minX = (slotIndex + 0.08) / u_atlasCols;
-  float maxX = (slotIndex + 0.92) / u_atlasCols;
-  float cx = mix(minX, maxX, localUV.x);
-  float cy = mix(0.08, 0.92, localUV.y);
-
-  float dx = (maxX - minX) * 0.06;
-  float dy = 0.84 * 0.06;
-
-  float a0 = texture(u_atlasTex, vec2(clamp(cx - dx, minX, maxX), clamp(cy - dy, 0.04, 0.96))).r;
-  float a1 = texture(u_atlasTex, vec2(clamp(cx + dx, minX, maxX), clamp(cy - dy, 0.04, 0.96))).r;
-  float a2 = texture(u_atlasTex, vec2(clamp(cx - dx, minX, maxX), clamp(cy + dy, 0.04, 0.96))).r;
-  float a3 = texture(u_atlasTex, vec2(clamp(cx + dx, minX, maxX), clamp(cy + dy, 0.04, 0.96))).r;
-
-  float avgAlpha = (a0 + a1 + a2 + a3) * 0.25;
-  return smoothstep(0.16, 0.72, avgAlpha);
+// Bit-exact 1:1 pixel lookup matching the dynamically sized cellW x cellH glyph atlas
+float sampleAtlasGlyph(float slotIndex, vec2 fragXY, vec2 cellSize) {
+  vec2 cellPx = floor(mod(fragXY, cellSize));
+  float atlasU = (slotIndex * cellSize.x + cellPx.x + 0.5) / (u_atlasCols * cellSize.x);
+  float atlasV = (cellPx.y + 0.5) / cellSize.y;
+  return texture(u_atlasTex, vec2(atlasU, atlasV)).r;
 }
 
 void main() {
-  // Legible integer-snapped cell grid (86 cols desktop, 60 cols mobile)
+  // Terminal-grade 1:1 integer pixel grid (~62 cols desktop, ~44 cols mobile)
   vec2 cellCoord = floor(gl_FragCoord.xy / u_cellSize);
   vec2 cellStepUV = u_cellSize / max(u_resolution, vec2(1.0));
   vec2 cellCenterScreenUV = (cellCoord + 0.5) * cellStepUV;
-  vec2 localUV = fract(gl_FragCoord.xy / u_cellSize);
 
   vec4 avgSample = sampleCellBox(cellCenterScreenUV, cellStepUV);
   vec3 cellRGB = avgSample.rgb;
@@ -181,28 +328,20 @@ void main() {
 
   float subjectMask = getSubjectMask(cellCenterScreenUV, luma, avgSample.a);
 
-  // Smooth photographic luminance (NO aggressive unsharp/Sobel distortion, NO double-darkening)
+  // Smooth photographic luminance across crisp terminal glyphs (" .:-=+*#%@")
   float tonal = clamp(pow(max(luma, 0.0), 0.76), 0.0, 1.0);
+  float glyphSlot = floor(clamp(mix(1.0, u_atlasCols - 0.01, tonal), 1.0, u_atlasCols - 1.0));
+  float glyphAlpha = sampleAtlasGlyph(glyphSlot, gl_FragCoord.xy, u_cellSize);
 
-  // Map subject across visible symmetric glyphs (index 2..11: , : ; - = + * # % @)
-  // Never drop dark eye/mouth cells to blank space inside the subject!
-  float glyphSlot = floor(clamp(mix(2.0, u_atlasCols - 0.01, tonal), 2.0, u_atlasCols - 1.0));
-  float glyphAlpha = sampleAtlasGlyph(glyphSlot, localUV);
-
-  // Preserve TRUE natural hue (NEVER shift dark skin/eye shadows to cold blue-grey!)
+  // Preserve TRUE natural hue (warm skin & authentic dark clothing folds without blue-grey shift)
   vec3 photoTint = pow(max(cellRGB, vec3(0.008)), vec3(0.78));
   float tintLuma = dot(photoTint, vec3(0.2126, 0.7152, 0.0722));
-  // Subtle natural color balance (keeps warm skin & maroon shirt authentic without neon-orange)
   vec3 naturalColor = mix(vec3(tintLuma), photoTint, 0.92);
-  // Gentle dark-jacket visibility floor that preserves fold contrast & warm skin shadows
   naturalColor = max(naturalColor, vec3(0.10, 0.11, 0.13) * subjectMask);
 
-  // HYBRID CELL-UNDERLAY COMPOSITE:
-  // - Outside subjectMask: 100% pure matte #050507 void (zero stray noise)
-  // - Inside subjectMask: subtle 28% cell photo base + crisp 118% true-color ASCII glyph on top
-  //   completely eliminates hollow black skull eye sockets & mouth holes while keeping crisp readable ASCII!
+  // Smooth subtle underlay composite: 24% photo cell underlay + 1:1 crisp 118% true-color glyph
   vec3 bgVoid = vec3(0.0196, 0.0196, 0.0275);
-  vec3 cellBase = mix(bgVoid, naturalColor * 0.28, subjectMask);
+  vec3 cellBase = mix(bgVoid, naturalColor * 0.24, subjectMask);
   vec3 glyphInk = clamp(naturalColor * 1.18 + vec3(0.025), 0.0, 1.0);
   vec3 asciiColor = mix(cellBase, glyphInk, glyphAlpha * subjectMask);
 
@@ -305,6 +444,8 @@ export function mountAsciiPortraitEngine(options: AsciiPortraitOptions): AsciiPo
   let currentModeMix = initialMode === 'photo' ? 1 : 0;
   let rafId: number | null = null;
   let lastFrameTime = typeof performance !== 'undefined' ? performance.now() : 0;
+  let lastAtlasCellW = 0;
+  let lastAtlasCellH = 0;
 
   let gl: WebGL2RenderingContext | null = null;
   let program: WebGLProgram | null = null;
@@ -327,19 +468,21 @@ export function mountAsciiPortraitEngine(options: AsciiPortraitOptions): AsciiPo
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   };
 
-  const uploadAtlasTexture = () => {
+  const uploadAtlasTexture = (cellW: number, cellH: number, force = false) => {
     if (!gl || !atlasTex || useFallback) return;
-    const atlasCanvas = createGlyphAtlasCanvas();
+    if (!force && cellW === lastAtlasCellW && cellH === lastAtlasCellH) return;
+    lastAtlasCellW = cellW;
+    lastAtlasCellH = cellH;
+
+    const atlasCanvas = createGlyphAtlasCanvas(cellW, cellH);
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, atlasTex);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlasCanvas);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, 2);
-    gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
   };
 
   const syncCanvasSize = () => {
@@ -362,7 +505,7 @@ export function mountAsciiPortraitEngine(options: AsciiPortraitOptions): AsciiPo
 
     if (useFallback) {
       syncCanvasSize();
-      render2DPortraitFallback(canvas, source, mode);
+      renderPixelExact2DFallback(canvas, source, mode);
       return;
     }
 
@@ -396,7 +539,9 @@ export function mountAsciiPortraitEngine(options: AsciiPortraitOptions): AsciiPo
 
     const dpr = getAdaptivePortraitDpr();
     const rect = canvas.getBoundingClientRect();
-    const { cellW, cellH } = computeAsciiCellSize(canvas.width, rect.width, dpr);
+    const { cellW, cellH } = computePixelExactCellSize(rect.width, dpr);
+    uploadAtlasTexture(cellW, cellH);
+
     const { width: imgW, height: imgH } = getSourceDimensions(source);
 
     gl.useProgram(program);
@@ -482,7 +627,10 @@ export function mountAsciiPortraitEngine(options: AsciiPortraitOptions): AsciiPo
       uniforms[name] = context.getUniformLocation(program, name);
     }
 
-    uploadAtlasTexture();
+    const dpr = getAdaptivePortraitDpr();
+    const rect = canvas.getBoundingClientRect();
+    const { cellW, cellH } = computePixelExactCellSize(rect.width || 520, dpr);
+    uploadAtlasTexture(cellW, cellH, true);
     uploadSourceTexture();
     return true;
   };
@@ -491,7 +639,7 @@ export function mountAsciiPortraitEngine(options: AsciiPortraitOptions): AsciiPo
     useFallback = true;
     onEngineChange?.('fallback');
     syncCanvasSize();
-    render2DPortraitFallback(canvas, source, mode);
+    renderPixelExact2DFallback(canvas, source, mode);
   };
 
   if (initWebGL2()) {
@@ -505,9 +653,12 @@ export function mountAsciiPortraitEngine(options: AsciiPortraitOptions): AsciiPo
     void document.fonts.ready.then(() => {
       if (destroyed) return;
       if (useFallback) {
-        render2DPortraitFallback(canvas, source, mode);
+        renderPixelExact2DFallback(canvas, source, mode);
       } else {
-        uploadAtlasTexture();
+        const dpr = getAdaptivePortraitDpr();
+        const rect = canvas.getBoundingClientRect();
+        const { cellW, cellH } = computePixelExactCellSize(rect.width || 520, dpr);
+        uploadAtlasTexture(cellW, cellH, true);
         scheduleDraw();
       }
     });
@@ -519,7 +670,7 @@ export function mountAsciiPortraitEngine(options: AsciiPortraitOptions): AsciiPo
     if (destroyed || img.naturalWidth === 0) return;
     source = img;
     if (useFallback) {
-      render2DPortraitFallback(canvas, source, mode);
+      renderPixelExact2DFallback(canvas, source, mode);
     } else {
       uploadSourceTexture();
       scheduleDraw();
@@ -557,6 +708,8 @@ export function mountAsciiPortraitEngine(options: AsciiPortraitOptions): AsciiPo
   const handleContextRestored = () => {
     if (destroyed) return;
     useFallback = false;
+    lastAtlasCellW = 0;
+    lastAtlasCellH = 0;
     if (initWebGL2()) {
       onEngineChange?.('webgl2');
       scheduleDraw();
@@ -585,7 +738,7 @@ export function mountAsciiPortraitEngine(options: AsciiPortraitOptions): AsciiPo
     if (destroyed) return;
     syncCanvasSize();
     if (useFallback) {
-      render2DPortraitFallback(canvas, source, mode);
+      renderPixelExact2DFallback(canvas, source, mode);
     } else {
       scheduleDraw();
     }
@@ -612,7 +765,7 @@ export function mountAsciiPortraitEngine(options: AsciiPortraitOptions): AsciiPo
       mode = nextMode;
       targetModeMix = nextMode === 'photo' ? 1 : 0;
       if (useFallback) {
-        render2DPortraitFallback(canvas, source, mode);
+        renderPixelExact2DFallback(canvas, source, mode);
       } else {
         scheduleDraw();
       }
