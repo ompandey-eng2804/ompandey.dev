@@ -71,6 +71,28 @@ export function ArchitectureDiagram({
         <div className="space-y-2 sm:hidden" role="img" aria-label={`${title} system architecture steps`}>
           {nodes.map((node, idx) => {
             const isPrimaryAccent = node.id === primaryAccentNodeId;
+            const nextNode = nodes[idx + 1];
+            const hasDirectOrSameTrackNext = nextNode
+              ? edges.some(
+                  (e) =>
+                    (e.from === node.id && e.to === nextNode.id) ||
+                    (e.from === nextNode.id && e.to === node.id),
+                ) ||
+                edges.some((e) => e.from === node.id) &&
+                  edges.some((e) => e.to === nextNode.id) &&
+                  node.y === nextNode.y
+              : false;
+            const isTrackBoundary = nextNode
+              ? !edges.some((e) => e.from === node.id || e.to === nextNode.id) ||
+                (edges.every((e) => !(e.from === node.id && e.to === nextNode.id)) &&
+                  !edges.some(
+                    (e) =>
+                      (e.from === node.id || e.to === node.id) &&
+                      (e.from === nextNode.id || e.to === nextNode.id),
+                  ) &&
+                  Math.abs(node.y - nextNode.y) > 90)
+              : false;
+
             return (
               <div key={`mob-${node.id}`}>
                 <div
@@ -98,10 +120,21 @@ export function ArchitectureDiagram({
                     </div>
                   ) : null}
                 </div>
-                {idx < nodes.length - 1 ? (
-                  <div className="flex justify-center py-1" aria-hidden="true">
-                    <ArrowDown className="h-3.5 w-3.5 text-text-muted" strokeWidth={1.5} />
-                  </div>
+                {nextNode ? (
+                  isTrackBoundary || !hasDirectOrSameTrackNext && Math.abs(node.y - nextNode.y) > 100 ? (
+                    <div
+                      className="my-2 flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.08em] text-text-muted"
+                      aria-hidden="true"
+                    >
+                      <span className="h-px flex-1 bg-hairline" />
+                      <span>PARALLEL TRACK</span>
+                      <span className="h-px flex-1 bg-hairline" />
+                    </div>
+                  ) : (
+                    <div className="flex justify-center py-1" aria-hidden="true">
+                      <ArrowDown className="h-3.5 w-3.5 text-text-muted" strokeWidth={1.5} />
+                    </div>
+                  )
                 ) : null}
               </div>
             );

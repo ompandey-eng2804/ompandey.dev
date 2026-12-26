@@ -1,363 +1,273 @@
-export function SentinelPipelineVisual() {
+import { ArrowDown, ArrowRight } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import type { BuildPreviewMedia } from '@/data/types';
+
+interface StudioBezelProps {
+  title?: string;
+  rightSlot?: ReactNode;
+  children: ReactNode;
+  aspectClass?: string;
+}
+
+function StudioBezel({
+  title,
+  rightSlot,
+  children,
+  aspectClass = 'min-h-[214px] sm:min-h-0 sm:aspect-[16/10]',
+}: StudioBezelProps) {
   return (
     <div
-      aria-hidden="true"
-      className="mt-5 rounded-[2px] border border-hairline bg-void px-3.5 py-3"
+      className={`flex w-full flex-col overflow-hidden rounded-[8px] border border-white/[0.10] bg-[#08080D] ${aspectClass}`}
     >
-      <div className="mb-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.08em] text-text-muted">
-        <span>THREAT TRIAGE PIPELINE</span>
-        <span>URL · NLP · MEDIA</span>
+      {/* Top Studio Matte Bezel Bar */}
+      <div className="flex h-8 shrink-0 items-center justify-between gap-2 border-b border-white/[0.07] bg-white/[0.02] px-3">
+        <div className="flex min-w-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5" aria-hidden="true">
+            <span className="h-2 w-2 rounded-full bg-white/[0.18]" />
+            <span className="h-2 w-2 rounded-full bg-white/[0.14]" />
+            <span className="h-2 w-2 rounded-full bg-white/[0.10]" />
+          </div>
+          {title ? (
+            <span className="truncate font-mono text-[10px] uppercase tracking-[0.06em] text-text-muted">
+              {title}
+            </span>
+          ) : null}
+        </div>
+        {rightSlot ? <div className="shrink-0">{rightSlot}</div> : null}
       </div>
-      <svg viewBox="0 0 420 72" className="block h-auto w-full">
-        {/* Input vectors */}
-        <rect
-          x="4"
-          y="6"
-          width="96"
-          height="17"
-          rx="2"
-          fill="#0D0D12"
-          stroke="rgba(255,255,255,0.16)"
-          strokeWidth="1"
-        />
-        <text
-          x="52"
-          y="17.5"
-          textAnchor="middle"
-          fill="#9494A3"
-          fontFamily="var(--font-mono)"
-          fontSize="7.5"
-          letterSpacing="0.06em"
-        >
-          URL ENTROPY
-        </text>
 
-        <rect
-          x="4"
-          y="27.5"
-          width="96"
-          height="17"
-          rx="2"
-          fill="#0D0D12"
-          stroke="rgba(255,255,255,0.16)"
-          strokeWidth="1"
-        />
-        <text
-          x="52"
-          y="39"
-          textAnchor="middle"
-          fill="#9494A3"
-          fontFamily="var(--font-mono)"
-          fontSize="7.5"
-          letterSpacing="0.06em"
-        >
-          SCAM NLP
-        </text>
+      {/* Stage Body */}
+      <div className="relative flex flex-1 flex-col overflow-hidden">{children}</div>
+    </div>
+  );
+}
 
-        <rect
-          x="4"
-          y="49"
-          width="96"
-          height="17"
-          rx="2"
-          fill="#0D0D12"
-          stroke="rgba(255,255,255,0.16)"
-          strokeWidth="1"
-        />
-        <text
-          x="52"
-          y="60.5"
-          textAnchor="middle"
-          fill="#9494A3"
-          fontFamily="var(--font-mono)"
-          fontSize="7.5"
-          letterSpacing="0.06em"
-        >
-          DEEPFAKE SCAN
-        </text>
+function InlineConnector({ accent = false }: { accent?: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 16 10"
+      aria-hidden="true"
+      className="hidden h-2.5 w-3.5 shrink-0 sm:block"
+    >
+      <line
+        x1="0"
+        y1="5"
+        x2="12"
+        y2="5"
+        stroke={accent ? 'rgba(200,255,0,0.65)' : 'rgba(255,255,255,0.24)'}
+        strokeWidth="1.2"
+      />
+      <polyline
+        points="9,2 13,5 9,8"
+        fill="none"
+        stroke={accent ? '#C8FF00' : 'rgba(244,244,245,0.52)'}
+        strokeWidth="1.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
-        {/* Merge lines */}
-        <path
-          d="M100 14.5 L130 14.5 M100 36 L154 36 M100 57.5 L130 57.5 M130 14.5 L130 57.5"
-          fill="none"
-          stroke="rgba(255,255,255,0.22)"
-          strokeWidth="1"
-        />
+export function SentinelPipelineStrip({
+  className = '',
+}: {
+  className?: string;
+}) {
+  const stages = [
+    {
+      index: '01 INGEST',
+      detail: 'URL & Domain · Email/SMS/QR · Image & MP4',
+      accent: false,
+    },
+    {
+      index: '02 CORE ENGINE',
+      detail: 'Scikit-learn TF-IDF (phishing.pkl) + OpenCV / PIL ELA',
+      accent: true,
+    },
+    {
+      index: '03 VERDICT',
+      detail: 'Flask app.py · Risk Score & Local Router',
+      accent: false,
+    },
+  ] as const;
 
-        {/* Python ML Core (Single surgical Acid Lime node) */}
-        <rect
-          x="154"
-          y="14"
-          width="124"
-          height="44"
-          rx="2"
-          fill="#15151D"
-          stroke="#C8FF00"
-          strokeWidth="1.2"
-        />
-        <circle cx="164" cy="24" r="2" fill="#C8FF00" />
-        <text
-          x="216"
-          y="33"
-          textAnchor="middle"
-          fill="#F4F4F5"
-          fontFamily="var(--font-mono)"
-          fontSize="8.5"
-          letterSpacing="0.06em"
-        >
-          PYTHON ML
-        </text>
-        <text
-          x="216"
-          y="46"
-          textAnchor="middle"
-          fill="#C8FF00"
-          fontFamily="var(--font-mono)"
-          fontSize="7"
-          letterSpacing="0.05em"
-        >
-          FLASK SCORING
-        </text>
+  return (
+    <div
+      className={`rounded-[8px] border border-white/[0.08] bg-[#08080D]/80 p-3.5 ${className}`}
+    >
+      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.08em] text-text-muted">
+        <span>ARCHITECTURE PIPELINE · REPO-VERIFIED</span>
+        <span className="text-text-secondary">APP.PY · SEQUENCEMATCHER · OPENCV</span>
+      </div>
 
-        {/* Output line */}
-        <line
-          x1="278"
-          y1="36"
-          x2="310"
-          y2="36"
-          stroke="rgba(200,255,0,0.45)"
-          strokeWidth="1"
-        />
+      <div className="flex flex-col gap-2 md:flex-row md:items-stretch md:gap-2.5">
+        {stages.map((stage, idx) => (
+          <div key={stage.index} className="contents">
+            <div
+              className={`flex-1 rounded-[4px] border px-3 py-2.5 ${
+                stage.accent
+                  ? 'border-accent/80 bg-[#14141C]'
+                  : 'border-white/[0.10] bg-[#0D0D12]'
+              }`}
+            >
+              <div className="flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.06em]">
+                {stage.accent ? (
+                  <span
+                    className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
+                    aria-hidden="true"
+                  />
+                ) : null}
+                <span className={stage.accent ? 'text-accent' : 'text-text-primary'}>
+                  {stage.index}
+                </span>
+              </div>
+              <div className="mt-1 font-mono text-[11px] leading-[1.45] text-text-secondary">
+                {stage.detail}
+              </div>
+            </div>
 
-        {/* Verdict */}
-        <rect
-          x="310"
-          y="18"
-          width="106"
-          height="36"
-          rx="2"
-          fill="#0D0D12"
-          stroke="rgba(255,255,255,0.24)"
-          strokeWidth="1"
-        />
-        <text
-          x="363"
-          y="34"
-          textAnchor="middle"
-          fill="#F4F4F5"
-          fontFamily="var(--font-mono)"
-          fontSize="8"
-          letterSpacing="0.06em"
-        >
-          RISK VERDICT
-        </text>
-        <text
-          x="363"
-          y="46"
-          textAnchor="middle"
-          fill="#9494A3"
-          fontFamily="var(--font-mono)"
-          fontSize="7"
-          letterSpacing="0.05em"
-        >
-          EXPLAINABLE JSON
-        </text>
-      </svg>
+            {idx < stages.length - 1 ? (
+              <div
+                aria-hidden="true"
+                className="flex items-center justify-center text-text-muted md:px-0.5"
+              >
+                <ArrowDown className="h-3.5 w-3.5 md:hidden" strokeWidth={1.5} />
+                <ArrowRight className="hidden h-3.5 w-3.5 md:block" strokeWidth={1.5} />
+              </div>
+            ) : null}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function SentinelPreviewStage({
+  previewImage = '/projects/ai-sentinel.jpeg',
+}: {
+  previewImage?: string;
+}) {
+  const [imgFailed, setImgFailed] = useState(false);
+
+  return (
+    <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[8px] border border-white/[0.10] bg-[#050507]">
+      {!imgFailed && previewImage ? (
+        <>
+          <img
+            src={previewImage}
+            alt="AI Sentinel — Threat Detection Console UI"
+            loading="lazy"
+            decoding="async"
+            onError={() => setImgFailed(true)}
+            className="h-full w-full object-cover object-top"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050507]/85 via-transparent to-[#050507]/30 shadow-[inset_0_0_24px_rgba(5,5,7,0.65)]"
+          />
+        </>
+      ) : (
+        <div className="flex h-full w-full items-center justify-center font-mono text-[11px] uppercase tracking-[0.08em] text-text-muted">
+          AI SENTINEL CONSOLE
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function SentinelPipelineVisual({
+  previewImage = '/projects/ai-sentinel.jpeg',
+}: {
+  previewImage?: string;
+}) {
+  return (
+    <div className="space-y-3">
+      <SentinelPreviewStage previewImage={previewImage} />
+      <SentinelPipelineStrip />
     </div>
   );
 }
 
 export function AudioPipelineVisual() {
   const stemMeters = [
-    { label: 'VOCALS', width: '78%', peak: '-4.2 dB', accent: true },
-    { label: 'DRUMS', width: '64%', peak: '-6.8 dB', accent: false },
-    { label: 'BASS / INST', width: '72%', peak: '-5.1 dB', accent: false },
+    { label: 'VOCALS.WAV', width: '78%', note: '120Hz–11kHz FFT', accent: true },
+    { label: 'INSTRU.WAV', width: '68%', note: 'DRUMS+BASS+OTHER', accent: false },
+    { label: 'CPAL STREAM', width: '62%', note: '16-BIT PCM PLAY', accent: false },
   ] as const;
 
   return (
-    <div
-      aria-hidden="true"
-      className="flex aspect-[16/10] w-full flex-col overflow-hidden rounded-[8px] border border-white/[0.10] bg-[#08080D]"
-    >
-      {/* Top Window Bar */}
-      <div className="flex h-7 shrink-0 items-center justify-between gap-2 border-b border-white/[0.07] bg-white/[0.02] px-3">
-        <div className="flex min-w-0 items-center gap-2">
-          <div className="flex shrink-0 items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-white/[0.18]" />
-            <span className="h-2 w-2 rounded-full bg-white/[0.14]" />
-            <span className="h-2 w-2 rounded-full bg-white/[0.10]" />
-          </div>
-          <span className="truncate font-mono text-[10px] uppercase tracking-[0.06em] text-text-muted">
-            UAS-DESKTOP // LOCAL DSP PIPELINE
-          </span>
-        </div>
-        <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.06em] text-text-secondary tabular-nums">
+    <StudioBezel
+      title="UAS-DESKTOP // RUST + TAURI 2"
+      rightSlot={
+        <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-text-secondary tabular-nums">
           TAURI IPC · 0 CLOUD
         </span>
-      </div>
+      }
+    >
+      <div className="flex flex-1 flex-col justify-between p-3 sm:p-3.5">
+        {/* Crisp 4-Stage Repo-Grounded Rust DSP Pipeline */}
+        <div className="my-auto grid grid-cols-2 gap-1.5 sm:grid-cols-[0.95fr_auto_1.22fr_auto_1.05fr] sm:items-center sm:gap-1.5">
+          {/* Decode */}
+          <div className="rounded-[3px] border border-white/[0.12] bg-[#0D0D12] px-2.5 py-2">
+            <div className="font-mono text-[9px] uppercase tracking-[0.06em] text-text-muted">
+              DECODER.RS
+            </div>
+            <div className="mt-0.5 font-mono text-[10px] font-semibold text-text-primary">
+              SYMPHONIA
+            </div>
+            <div className="mt-0.5 font-mono text-[8.5px] text-text-secondary">
+              WAV · MP3 · FLAC
+            </div>
+          </div>
 
-      {/* Main Pipeline Canvas */}
-      <div className="flex flex-1 flex-col justify-between p-4">
-        <svg viewBox="0 0 420 96" className="my-auto block h-auto w-full">
-          {/* Input waveform */}
-          <rect
-            x="4"
-            y="22"
-            width="92"
-            height="52"
-            rx="3"
-            fill="#0D0D12"
-            stroke="rgba(255,255,255,0.14)"
-            strokeWidth="1"
-          />
-          <text
-            x="50"
-            y="34"
-            textAnchor="middle"
-            fill="#9494A3"
-            fontFamily="var(--font-mono)"
-            fontSize="6.5"
-            letterSpacing="0.06em"
-          >
-            INPUT WAVEFORM
-          </text>
-          <path
-            d="M16 53 L22 44 L28 60 L34 40 L40 64 L46 43 L52 59 L58 47 L64 57 L70 49 L76 56 L84 53"
-            fill="none"
-            stroke="rgba(244,244,245,0.62)"
-            strokeWidth="1.25"
-            strokeLinecap="round"
-          />
+          <InlineConnector />
 
-          {/* Flow to Rust Worker */}
-          <line
-            x1="96"
-            y1="48"
-            x2="138"
-            y2="48"
-            stroke="rgba(255,255,255,0.22)"
-            strokeWidth="1"
-          />
+          {/* Tauri IPC + Rust DSP Worker */}
+          <div className="rounded-[3px] border border-accent/80 bg-[#14141C] px-2.5 py-2">
+            <div className="flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+              <span className="font-mono text-[9.5px] font-semibold text-text-primary">
+                SPAWN_BLOCKING
+              </span>
+            </div>
+            <div className="mt-0.5 font-mono text-[8.5px] text-accent">
+              stem-splitter-core
+            </div>
+            <div className="font-mono text-[8.5px] text-text-secondary">
+              rustfft · dasp · gate
+            </div>
+          </div>
 
-          {/* Rust Worker (Single surgical Acid Lime node) */}
-          <rect
-            x="138"
-            y="20"
-            width="116"
-            height="56"
-            rx="3"
-            fill="#14141C"
-            stroke="#C8FF00"
-            strokeWidth="1.2"
-          />
-          <circle cx="149" cy="31" r="2.2" fill="#C8FF00" />
-          <text
-            x="196"
-            y="45"
-            textAnchor="middle"
-            fill="#F4F4F5"
-            fontFamily="var(--font-mono)"
-            fontSize="8.8"
-            letterSpacing="0.06em"
-          >
-            RUST WORKER
-          </text>
-          <text
-            x="196"
-            y="59"
-            textAnchor="middle"
-            fill="#C8FF00"
-            fontFamily="var(--font-mono)"
-            fontSize="7.2"
-            letterSpacing="0.05em"
-          >
-            CHUNKED FFT
-          </text>
+          <InlineConnector accent />
 
-          {/* Split branches to 3 stems */}
-          <path
-            d="M254 48 L279 48 M279 18 L279 78 M279 18 L302 18 M279 48 L302 48 M279 78 L302 78"
-            fill="none"
-            stroke="rgba(255,255,255,0.24)"
-            strokeWidth="1"
-          />
+          {/* Stem Outputs */}
+          <div className="col-span-2 space-y-1 sm:col-span-1">
+            <div className="rounded-[3px] border border-white/[0.14] bg-[#0D0D12] px-2.5 py-1.5">
+              <div className="font-mono text-[9.5px] font-medium text-text-primary">
+                HOUND EXPORT
+              </div>
+              <div className="font-mono text-[8.5px] text-text-muted">
+                VOCALS &amp; INSTRU WAV
+              </div>
+            </div>
+            <div className="rounded-[3px] border border-white/[0.10] bg-[#0D0D12] px-2.5 py-1.5">
+              <div className="font-mono text-[9.5px] font-medium text-text-primary">
+                CPAL PREVIEW
+              </div>
+              <div className="font-mono text-[8.5px] text-text-muted">
+                PLAYER.RS AUDIO I/O
+              </div>
+            </div>
+          </div>
+        </div>
 
-          {/* Stem 1 */}
-          <rect
-            x="302"
-            y="7"
-            width="114"
-            height="22"
-            rx="3"
-            fill="#0D0D12"
-            stroke="rgba(255,255,255,0.16)"
-            strokeWidth="1"
-          />
-          <text
-            x="359"
-            y="21"
-            textAnchor="middle"
-            fill="#E4E4E7"
-            fontFamily="var(--font-mono)"
-            fontSize="7.8"
-            letterSpacing="0.06em"
-          >
-            VOCALS.WAV
-          </text>
-
-          {/* Stem 2 */}
-          <rect
-            x="302"
-            y="37"
-            width="114"
-            height="22"
-            rx="3"
-            fill="#0D0D12"
-            stroke="rgba(255,255,255,0.16)"
-            strokeWidth="1"
-          />
-          <text
-            x="359"
-            y="51"
-            textAnchor="middle"
-            fill="#A1A1AA"
-            fontFamily="var(--font-mono)"
-            fontSize="7.8"
-            letterSpacing="0.06em"
-          >
-            DRUMS.WAV
-          </text>
-
-          {/* Stem 3 */}
-          <rect
-            x="302"
-            y="67"
-            width="114"
-            height="22"
-            rx="3"
-            fill="#0D0D12"
-            stroke="rgba(255,255,255,0.16)"
-            strokeWidth="1"
-          />
-          <text
-            x="359"
-            y="81"
-            textAnchor="middle"
-            fill="#A1A1AA"
-            fontFamily="var(--font-mono)"
-            fontSize="7.8"
-            letterSpacing="0.06em"
-          >
-            BASS / INST.WAV
-          </text>
-        </svg>
-
-        {/* Compact 3-track stem meter strip */}
-        <div className="mt-3 space-y-2 border-t border-white/[0.07] pt-3">
+        {/* Compact 3-track crate telemetry strip */}
+        <div className="mt-2.5 space-y-1.5 border-t border-white/[0.07] pt-2.5">
           {stemMeters.map((meter) => (
             <div
               key={meter.label}
-              className="grid grid-cols-[78px_1fr_48px] items-center gap-2.5 font-mono text-[10px] tracking-[0.05em]"
+              className="grid grid-cols-[76px_1fr_92px] items-center gap-2 font-mono text-[9.5px] tracking-[0.04em]"
             >
               <span className="truncate text-text-secondary">{meter.label}</span>
               <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
@@ -368,142 +278,220 @@ export function AudioPipelineVisual() {
                   style={{ width: meter.width }}
                 />
               </div>
-              <span className="text-right text-text-muted tabular-nums">{meter.peak}</span>
+              <span className="truncate text-right text-text-muted tabular-nums">
+                {meter.note}
+              </span>
             </div>
           ))}
 
-          <div className="flex items-center justify-between pt-1.5 font-mono text-[10px] uppercase tracking-[0.06em] text-text-muted tabular-nums">
-            <span>44.1 kHz · 32-BIT FLOAT</span>
-            <span>OFFLINE ENGINE</span>
+          <div className="flex items-center justify-between pt-1 font-mono text-[9.5px] uppercase tracking-[0.05em] text-text-muted tabular-nums">
+            <span>SVELTE 5 + TAURI IPC</span>
+            <span>OFFLINE RUST ENGINE</span>
           </div>
         </div>
       </div>
-    </div>
+    </StudioBezel>
+  );
+}
+
+const SIH_SWITCHER_LABELS: Record<string, string> = {
+  '/projects/ibvap-breach.jpg': 'IBVAP BREACH',
+  '/projects/ibvap-command.jpg': 'COMMAND',
+  '/projects/netra-ai.jpg': 'NETRAAI',
+};
+
+export function SihPreviewStage({
+  gallery,
+}: {
+  gallery: readonly BuildPreviewMedia[];
+}) {
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [failedSrcs, setFailedSrcs] = useState<Record<string, boolean>>({});
+
+  const availableMedia = gallery.filter((item) => !failedSrcs[item.src]);
+  const currentMedia =
+    availableMedia[Math.min(activeIdx, Math.max(0, availableMedia.length - 1))];
+
+  return (
+    <StudioBezel
+      aspectClass="aspect-[16/10]"
+      rightSlot={
+        availableMedia.length > 0 ? (
+          <div
+            role="tablist"
+            aria-label="SIH 2026 screenshot selector"
+            onClick={(e) => e.stopPropagation()}
+            className="inline-flex items-center rounded-full border border-white/[0.12] bg-[#050507] p-0.5"
+          >
+            {availableMedia.map((item, idx) => {
+              const isCurrent = idx === activeIdx;
+              const pillLabel = SIH_SWITCHER_LABELS[item.src] ?? item.shortLabel.toUpperCase();
+              return (
+                <span key={item.src} className="inline-flex items-center">
+                  {idx > 0 ? (
+                    <span className="px-0.5 font-mono text-[8.5px] text-white/20" aria-hidden="true">
+                      |
+                    </span>
+                  ) : null}
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={isCurrent}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActiveIdx(idx);
+                    }}
+                    className={`rounded-full px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.04em] transition-colors duration-fast sm:px-2 sm:text-[9.5px] ${
+                      isCurrent
+                        ? 'bg-elevated text-accent'
+                        : 'text-text-secondary hover:text-text-primary'
+                    }`}
+                  >
+                    {pillLabel}
+                  </button>
+                </span>
+              );
+            })}
+          </div>
+        ) : (
+          <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-text-secondary">
+            IBVAP · NETRAAI
+          </span>
+        )
+      }
+    >
+      {currentMedia ? (
+        <div className="relative h-full w-full flex-1 bg-[#0B0B10]">
+          <img
+            src={currentMedia.src}
+            alt={currentMedia.caption}
+            loading="lazy"
+            decoding="async"
+            onError={() =>
+              setFailedSrcs((prev) => ({ ...prev, [currentMedia.src]: true }))
+            }
+            className={`h-full w-full object-cover object-top transition-all duration-300 group-hover:brightness-100 ${
+              currentMedia.tone === 'light' ? 'brightness-[0.94] contrast-[1.03]' : ''
+            }`}
+          />
+        </div>
+      ) : (
+        <div className="flex flex-1 items-center justify-center font-mono text-[11px] uppercase tracking-[0.08em] text-text-muted">
+          SIH 2026 PREVIEW
+        </div>
+      )}
+    </StudioBezel>
   );
 }
 
 export function ShaderGridVisual() {
+  const rampChars = ['.', ':', ';', '~', '=', '+', '*', 'x', '#', '%', '8', '@'];
+  const stages = [
+    {
+      step: '01',
+      title: 'OM.PNG CROP LOCK',
+      meta: '1.2× ZOOM · ADAPTIVE DPR',
+      accent: false,
+    },
+    {
+      step: '02',
+      title: '2×2 BOX LUMA + CONTRAST',
+      meta: 'BT.709 + LAPLACIAN LIFT',
+      accent: false,
+    },
+    {
+      step: '03',
+      title: '15-CHAR 2D BUFFER',
+      meta: 'JETBRAINS MONO OFFSCREEN',
+      accent: true,
+    },
+    {
+      step: '04',
+      title: '60FPS RETICLE + SLEEP',
+      meta: '1PX LENS · 0% IDLE RAF',
+      accent: false,
+    },
+  ] as const;
+
   return (
-    <div
-      aria-hidden="true"
-      className="flex h-full flex-col justify-between rounded-[2px] border border-hairline bg-void p-4"
+    <StudioBezel
+      title="ASCII-ENGINE // NATIVE 2D COMPOSITOR"
+      aspectClass="min-h-[220px] sm:min-h-0 lg:aspect-[16/10]"
+      rightSlot={
+        <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-accent tabular-nums">
+          0% IDLE RAF
+        </span>
+      }
     >
-      <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.08em] text-text-muted">
-        <span>GLSL FRAGMENT GRID</span>
-        <span className="text-text-secondary tabular-nums">INT-SNAPPED</span>
+      <div className="flex flex-1 flex-col justify-between p-3 sm:p-3.5">
+        <div className="my-auto grid grid-cols-1 gap-3 sm:grid-cols-[0.82fr_1.18fr] sm:items-center">
+          {/* Left: 2x2 Sample Matrix + 15-Char Ramp */}
+          <div className="rounded-[3px] border border-white/[0.08] bg-[#0D0D12] p-2.5">
+            <div className="mb-2 flex items-center justify-between font-mono text-[8.5px] uppercase tracking-[0.06em] text-text-muted">
+              <span>15-CHAR SUBPIXEL</span>
+              <span>118 COLS</span>
+            </div>
+            <div className="grid grid-cols-6 gap-1 font-mono text-[10px] leading-none">
+              {rampChars.map((ch, idx) => {
+                const isReticle = idx === 7 || idx === 8;
+                return (
+                  <div
+                    key={`${ch}-${idx}`}
+                    className={`flex h-6 items-center justify-center rounded-[2px] border tabular-nums ${
+                      isReticle
+                        ? 'border-accent/80 bg-accent/15 text-accent'
+                        : 'border-white/[0.08] bg-[#08080D] text-text-secondary'
+                    }`}
+                  >
+                    {ch}
+                  </div>
+                );
+              })}
+            </div>
+            <div className="mt-2 truncate font-mono text-[8.5px] tracking-[0.04em] text-text-muted">
+              RAMP: &quot; .,:;-~=+*x#%8@&quot;
+            </div>
+          </div>
+
+          {/* Right: 4-Stage Pipeline */}
+          <div className="space-y-1.5">
+            {stages.map((stage) => (
+              <div
+                key={stage.step}
+                className={`flex items-center justify-between gap-2 rounded-[3px] border px-2.5 py-1.5 ${
+                  stage.accent
+                    ? 'border-accent/80 bg-[#14141C]'
+                    : 'border-white/[0.10] bg-[#0D0D12]'
+                }`}
+              >
+                <div className="min-w-0">
+                  <div className="truncate font-mono text-[9.5px] font-semibold text-text-primary">
+                    {stage.step} · {stage.title}
+                  </div>
+                  <div
+                    className={`truncate font-mono text-[8px] ${
+                      stage.accent ? 'text-accent' : 'text-text-muted'
+                    }`}
+                  >
+                    {stage.meta}
+                  </div>
+                </div>
+                {stage.accent ? (
+                  <span
+                    className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
+                    aria-hidden="true"
+                  />
+                ) : null}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-2 flex items-center justify-between border-t border-white/[0.07] pt-2 font-mono text-[9.5px] uppercase tracking-[0.05em] text-text-muted tabular-nums">
+          <span>CANVAS 2D · NO WEBGL2 BLOAT</span>
+          <span>UP TO 2.0× DPR</span>
+        </div>
       </div>
-
-      <svg viewBox="0 0 360 116" className="my-3 block h-auto w-full">
-        {/* Left: Integer-snapped cell matrix */}
-        <g transform="translate(8, 12)">
-          {Array.from({ length: 5 }).map((_, row) =>
-            Array.from({ length: 8 }).map((__, col) => {
-              const isFocus = row === 2 && col === 4;
-              const isGlyph = (row + col) % 2 === 0;
-              return (
-                <rect
-                  key={`${row}-${col}`}
-                  x={col * 16}
-                  y={row * 18}
-                  width="13"
-                  height="15"
-                  rx="1"
-                  fill={isFocus ? 'rgba(200,255,0,0.16)' : '#0D0D12'}
-                  stroke={
-                    isFocus
-                      ? '#C8FF00'
-                      : isGlyph
-                        ? 'rgba(255,255,255,0.18)'
-                        : 'rgba(255,255,255,0.08)'
-                  }
-                  strokeWidth="0.9"
-                />
-              );
-            }),
-          )}
-        </g>
-
-        {/* Arrow */}
-        <line
-          x1="146"
-          y1="58"
-          x2="178"
-          y2="58"
-          stroke="rgba(200,255,0,0.5)"
-          strokeWidth="1.2"
-        />
-
-        {/* Right: Shader Stages */}
-        <g transform="translate(184, 14)">
-          <rect
-            x="0"
-            y="0"
-            width="168"
-            height="24"
-            rx="2"
-            fill="#0D0D12"
-            stroke="rgba(255,255,255,0.14)"
-            strokeWidth="1"
-          />
-          <text
-            x="10"
-            y="15"
-            fill="#9494A3"
-            fontFamily="var(--font-mono)"
-            fontSize="8"
-            letterSpacing="0.06em"
-          >
-            01 · FLOOR(FRAG / CELL)
-          </text>
-
-          <rect
-            x="0"
-            y="32"
-            width="168"
-            height="24"
-            rx="2"
-            fill="#15151D"
-            stroke="#C8FF00"
-            strokeWidth="1"
-          />
-          <text
-            x="10"
-            y="47"
-            fill="#F4F4F5"
-            fontFamily="var(--font-mono)"
-            fontSize="8"
-            letterSpacing="0.06em"
-          >
-            02 · MIPMAPPED ATLAS
-          </text>
-
-          <rect
-            x="0"
-            y="64"
-            width="168"
-            height="24"
-            rx="2"
-            fill="#0D0D12"
-            stroke="rgba(255,255,255,0.14)"
-            strokeWidth="1"
-          />
-          <text
-            x="10"
-            y="79"
-            fill="#9494A3"
-            fontFamily="var(--font-mono)"
-            fontSize="8"
-            letterSpacing="0.06em"
-          >
-            03 · MEDIAPIPE + 2D FALLBACK
-          </text>
-        </g>
-      </svg>
-
-      <div className="flex items-center justify-between border-t border-hairline pt-2.5 font-mono text-[10px] uppercase tracking-[0.06em] text-text-muted">
-        <span>WebGL2 · GLSL</span>
-        <span>2D Canvas Fallback</span>
-      </div>
-    </div>
+    </StudioBezel>
   );
 }

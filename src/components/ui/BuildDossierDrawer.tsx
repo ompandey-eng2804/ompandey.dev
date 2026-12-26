@@ -9,13 +9,11 @@ import { FLAGSHIP_BUILDS } from '@/data/builds';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 
 const TACTICAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
-type DrawerVisualTab = 'architecture' | 'preview';
 
 export function BuildDossierDrawer() {
   const { selectedBuildId, selectBuild } = useAppUI();
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
-  const [activeVisualTab, setActiveVisualTab] = useState<DrawerVisualTab>('architecture');
   const [activeGalleryIdx, setActiveGalleryIdx] = useState(0);
   const [failedSrcs, setFailedSrcs] = useState<Record<string, boolean>>({});
 
@@ -50,14 +48,7 @@ export function BuildDossierDrawer() {
 
   useEffect(() => {
     if (!activeBuild) return undefined;
-    const rawCount =
-      activeBuild.previewGallery && activeBuild.previewGallery.length > 0
-        ? activeBuild.previewGallery.length
-        : activeBuild.previewImage
-          ? 1
-          : 0;
     setActiveGalleryIdx(0);
-    setActiveVisualTab(rawCount > 0 ? 'preview' : 'architecture');
     scrollContainerRef.current?.scrollTo({ top: 0 });
     const timer = window.setTimeout(() => {
       closeButtonRef.current?.focus();
@@ -67,12 +58,6 @@ export function BuildDossierDrawer() {
       window.clearTimeout(timer);
     };
   }, [activeBuild]);
-
-  useEffect(() => {
-    if (activeVisualTab === 'preview' && !hasGallery) {
-      setActiveVisualTab('architecture');
-    }
-  }, [activeVisualTab, hasGallery]);
 
   const handleClose = () => selectBuild(null);
 
@@ -85,6 +70,9 @@ export function BuildDossierDrawer() {
       selectBuild(target.id);
     }
   };
+
+  const sectionOffset = hasGallery ? 1 : 0;
+  const fmtStep = (n: number) => String(n + sectionOffset).padStart(2, '0');
 
   return (
     <AnimatePresence>
@@ -139,7 +127,7 @@ export function BuildDossierDrawer() {
             {/* Scrollable Body */}
             <div
               ref={scrollContainerRef}
-              className="flex-1 space-y-8 overflow-y-auto px-5 pb-24 pt-6 md:px-8 md:py-8"
+              className="flex-1 space-y-8 overflow-y-auto px-5 pb-24 pt-6 md:px-8 md:pb-8 md:pt-8"
             >
               {/* 1. Overview & Impact Metrics */}
               <div>
@@ -180,56 +168,27 @@ export function BuildDossierDrawer() {
                 </div>
               </div>
 
-              {/* 2. System Architecture Diagram / Optional Interface Preview */}
-              <section aria-label="System architecture schematic">
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-                  <h3 className="font-mono text-[11px] uppercase tracking-[0.1em] text-text-secondary">
-                    01 · {activeVisualTab === 'preview' ? 'Interface Preview' : 'Architecture Pipeline'}
-                  </h3>
+              {/* 01 · Interface Preview (always rendered above Architecture when screenshots exist) */}
+              {hasGallery && activeMedia ? (
+                <section aria-label="Interface preview">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="font-mono text-[11px] uppercase tracking-[0.1em] text-text-secondary">
+                      01 · INTERFACE PREVIEW
+                    </h3>
+                    {galleryItems.length > 1 ? (
+                      <span className="font-mono text-[11px] text-text-muted tabular-nums">
+                        {String(activeGalleryIdx + 1).padStart(2, '0')} /{' '}
+                        {String(galleryItems.length).padStart(2, '0')}
+                      </span>
+                    ) : (
+                      <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-text-muted">
+                        LIVE CONSOLE
+                      </span>
+                    )}
+                  </div>
 
-                  {hasGallery ? (
-                    <div
-                      role="tablist"
-                      aria-label="Build visual view"
-                      className="inline-flex items-center gap-1 rounded-full border border-hairline bg-void p-1"
-                    >
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={activeVisualTab === 'preview'}
-                        onClick={() => setActiveVisualTab('preview')}
-                        className={`min-h-[32px] rounded-full px-3 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors duration-fast active:scale-[0.975] ${
-                          activeVisualTab === 'preview'
-                            ? 'bg-elevated text-accent'
-                            : 'text-text-secondary hover:text-text-primary'
-                        }`}
-                      >
-                        Interface Preview
-                      </button>
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={activeVisualTab === 'architecture'}
-                        onClick={() => setActiveVisualTab('architecture')}
-                        className={`min-h-[32px] rounded-full px-3 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors duration-fast active:scale-[0.975] ${
-                          activeVisualTab === 'architecture'
-                            ? 'bg-elevated text-text-primary'
-                            : 'text-text-secondary hover:text-text-primary'
-                        }`}
-                      >
-                        Architecture
-                      </button>
-                    </div>
-                  ) : (
-                    <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-text-muted">
-                      DATA FLOW
-                    </span>
-                  )}
-                </div>
-
-                {activeVisualTab === 'preview' && activeMedia ? (
                   <div className="space-y-3">
-                    <div className="overflow-hidden rounded-[6px] border border-white/[0.10] bg-[#09090E] p-2">
+                    <div className="overflow-hidden rounded-[8px] border border-white/[0.08] bg-[#09090E] p-2">
                       <img
                         src={activeMedia.src}
                         alt={activeMedia.caption}
@@ -244,17 +203,9 @@ export function BuildDossierDrawer() {
                       />
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="font-mono text-[11px] tracking-[0.03em] text-text-secondary">
-                        {activeMedia.caption}
-                      </p>
-                      {galleryItems.length > 1 ? (
-                        <span className="font-mono text-[11px] text-text-muted tabular-nums">
-                          {String(activeGalleryIdx + 1).padStart(2, '0')} /{' '}
-                          {String(galleryItems.length).padStart(2, '0')}
-                        </span>
-                      ) : null}
-                    </div>
+                    <p className="font-mono text-[11px] tracking-[0.03em] text-text-secondary">
+                      {activeMedia.caption}
+                    </p>
 
                     {galleryItems.length > 1 ? (
                       <div
@@ -306,42 +257,57 @@ export function BuildDossierDrawer() {
                       </div>
                     ) : null}
                   </div>
-                ) : (
-                  <ArchitectureDiagram
-                    title={activeBuild.title}
-                    nodes={activeBuild.architectureNodes}
-                    edges={activeBuild.architectureEdges}
-                  />
-                )}
+                </section>
+              ) : null}
+
+              {/* Architecture Pipeline (02 when preview exists, 01 otherwise) */}
+              <section
+                aria-label="System architecture schematic"
+                className={hasGallery ? 'border-t border-hairline pt-6' : undefined}
+              >
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+                  <h3 className="font-mono text-[11px] uppercase tracking-[0.1em] text-text-secondary">
+                    {fmtStep(1)} · ARCHITECTURE PIPELINE
+                  </h3>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-text-muted">
+                    DATA FLOW
+                  </span>
+                </div>
+
+                <ArchitectureDiagram
+                  title={activeBuild.title}
+                  nodes={activeBuild.architectureNodes}
+                  edges={activeBuild.architectureEdges}
+                />
               </section>
 
-              {/* 3. Problem Context */}
+              {/* Problem Context */}
               <section aria-label="Problem context" className="border-t border-hairline pt-6">
                 <h3 className="font-mono text-[11px] uppercase tracking-[0.1em] text-text-secondary">
-                  02 · Problem Context
+                  {fmtStep(2)} · Problem Context
                 </h3>
                 <p className="mt-3 max-w-[60ch] text-[15px] leading-[1.65] text-text-secondary">
                   {activeBuild.problem}
                 </p>
               </section>
 
-              {/* 4. Hard Engineering Challenge & Solution */}
+              {/* Hard Engineering Challenge & Solution */}
               <section
                 aria-label="Engineering challenge and solution"
                 className="border-t border-hairline pt-6"
               >
                 <h3 className="font-mono text-[11px] uppercase tracking-[0.1em] text-text-secondary">
-                  03 · Engineering Challenge &amp; Solution
+                  {fmtStep(3)} · Engineering Challenge &amp; Solution
                 </h3>
                 <p className="mt-3 max-w-[60ch] text-[15px] leading-[1.65] text-text-primary">
                   {activeBuild.engineeringChallenge}
                 </p>
               </section>
 
-              {/* 5. Technology Stack */}
+              {/* Technology Stack */}
               <section aria-label="Technology stack" className="border-t border-hairline pt-6">
                 <h3 className="font-mono text-[11px] uppercase tracking-[0.1em] text-text-secondary">
-                  04 · Technology Stack
+                  {fmtStep(4)} · Technology Stack
                 </h3>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {activeBuild.stack.map((item) => (

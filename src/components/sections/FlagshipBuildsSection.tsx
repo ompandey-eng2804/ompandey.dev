@@ -3,11 +3,13 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { forwardRef, useRef, useState } from 'react';
 import {
   AudioPipelineVisual,
+  SentinelPipelineStrip,
   SentinelPipelineVisual,
+  SentinelPreviewStage,
   ShaderGridVisual,
+  SihPreviewStage,
 } from '@/components/ui/BuildCardVisuals';
 import { CornerBrackets } from '@/components/ui/CornerBrackets';
-import { RotatingRing } from '@/components/ui/RotatingRing';
 import { TechBadge } from '@/components/ui/TechBadge';
 import { TechIcon } from '@/components/ui/TechIcon';
 import { useAppUI } from '@/context/AppUIContext';
@@ -34,36 +36,83 @@ interface CalloutSpec {
 const SPOTLIGHT_CALLOUTS: readonly CalloutSpec[] = [
   {
     id: 'ingest',
-    label: 'URL + MEDIA INGEST',
-    positionClass: 'left-4 top-4 items-start',
+    label: 'URL · SMS · QR INGEST',
+    positionClass: 'left-4 top-3.5 items-start',
     svgAlignClass: 'ml-6 mt-1',
-    polylinePoints: '0,0 14,18 42,18',
+    polylinePoints: '0,0 14,16 42,16',
     dotCx: 42,
-    dotCy: 18,
+    dotCy: 16,
     tagSlideX: -6,
   },
   {
     id: 'classifier',
-    label: 'PYTHON ML CLASSIFIER',
+    label: 'SKLEARN + OPENCV CORE',
     accent: true,
-    positionClass: 'right-4 top-4 items-end',
+    positionClass: 'right-4 top-3.5 items-end',
     svgAlignClass: 'mr-6 mt-1',
-    polylinePoints: '42,0 28,18 0,18',
+    polylinePoints: '42,0 28,16 0,16',
     dotCx: 0,
-    dotCy: 18,
+    dotCy: 16,
     tagSlideX: 6,
   },
   {
     id: 'local',
-    label: 'LOCAL INFERENCE · ZERO TRACKING',
-    positionClass: 'bottom-10 right-4 items-end',
+    label: 'FLASK VERDICT · APP.PY',
+    positionClass: 'bottom-9 right-4 items-end',
     svgAlignClass: 'mr-6 mb-1 order-first',
-    polylinePoints: '42,20 26,2 0,2',
+    polylinePoints: '42,18 26,2 0,2',
     dotCx: 0,
     dotCy: 2,
     tagSlideX: 6,
   },
 ];
+
+const NETRAAI_FLOW = [
+  'Retinal Capture',
+  'Screening Model + Grad-CAM',
+  'Doctor Triage',
+] as const;
+
+const IBVAP_FLOW = [
+  'Optical/FLIR Feed',
+  'YOLOv11 Nano',
+  'BoT-SORT + EasyOCR',
+  'C4ISR',
+] as const;
+
+function FlowChips({
+  steps,
+  highlightIdx,
+}: {
+  steps: readonly string[];
+  highlightIdx: number;
+}) {
+  return (
+    <div className="mt-1.5 flex flex-wrap items-center gap-1 font-mono text-[10.5px] leading-[1.35]">
+      {steps.map((step, idx) => {
+        const isHighlighted = idx === highlightIdx;
+        return (
+          <span key={step} className="inline-flex items-center gap-1">
+            <span
+              className={`rounded-[2px] border px-1.5 py-0.5 ${
+                isHighlighted
+                  ? 'border-accent/55 bg-accent/10 text-text-primary'
+                  : 'border-white/[0.08] bg-[#08080D] text-text-secondary'
+              }`}
+            >
+              {step}
+            </span>
+            {idx < steps.length - 1 ? (
+              <span className="text-text-muted" aria-hidden="true">
+                →
+              </span>
+            ) : null}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
 
 function matchesFilter(buildId: string, filter: BuildFilter): boolean {
   if (filter === 'All') return true;
@@ -86,13 +135,14 @@ function BentoCard({
   const isShaderCard = build.id === 'webgl2-ascii-engine';
   const isUasCard = build.id === 'uas';
   const isSihCard = build.id === 'sih-2026-systems';
-  const [thumbFailed, setThumbFailed] = useState(false);
 
   return (
-    <button
-      type="button"
-      onClick={() => onSelect(build.id)}
-      className={`build-card-interactive group relative flex h-full w-full flex-col rounded-[4px] border border-hairline bg-surface p-4 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] active:scale-[0.975] md:p-7 ${colSpanClass}`}
+    <article
+      onClick={(e) => {
+        if ((e.target as HTMLElement).closest('button, a')) return;
+        onSelect(build.id);
+      }}
+      className={`build-card-interactive group relative flex h-full w-full cursor-pointer flex-col rounded-[4px] border border-hairline bg-surface p-4 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] md:p-7 ${colSpanClass}`}
     >
       <div
         className={
@@ -118,23 +168,40 @@ function BentoCard({
               <span className="text-text-secondary">{build.category}</span>
             </div>
 
-            <ArrowUpRight
-              className="build-card-arrow h-4 w-4 shrink-0 text-text-muted transition-all duration-fast ease-tactical"
-              strokeWidth={1.5}
-              aria-hidden="true"
-            />
+            <button
+              type="button"
+              onClick={() => onSelect(build.id)}
+              aria-label={`Inspect ${build.title} architecture dossier`}
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[2px] text-text-muted transition-colors duration-fast hover:text-accent"
+            >
+              <ArrowUpRight
+                className="build-card-arrow h-4 w-4 transition-all duration-fast ease-tactical"
+                strokeWidth={1.5}
+                aria-hidden="true"
+              />
+            </button>
           </div>
 
           {/* Title + Tagline */}
           <h3 className="mt-3.5 font-display text-[clamp(1.25rem,2.2vw,1.75rem)] font-semibold leading-[1.1] tracking-[-0.025em] text-text-primary md:mt-5">
-            {build.title}
+            <button
+              type="button"
+              onClick={() => onSelect(build.id)}
+              className="text-left transition-colors duration-fast hover:text-text-primary focus-visible:outline-none"
+            >
+              {build.title}
+            </button>
           </h3>
           <p className="mt-2 line-clamp-2 max-w-[58ch] text-[14px] leading-[1.55] text-text-secondary md:mt-2.5 md:line-clamp-none md:text-[15px] md:leading-[1.6]">
             {build.tagline}
           </p>
 
-          {/* Build-specific technical details */}
-          {isSentinelCard ? <SentinelPipelineVisual /> : null}
+          {/* Build-specific technical visual stage */}
+          {isSentinelCard ? (
+            <div className="mt-3.5 md:mt-5">
+              <SentinelPipelineVisual previewImage={build.previewImage} />
+            </div>
+          ) : null}
 
           {isUasCard ? (
             <div className="mt-3.5 space-y-2.5 md:mt-5 md:space-y-3">
@@ -145,17 +212,17 @@ function BentoCard({
                     CORE DSP · RUST CRATES
                   </div>
                   <div className="mt-1 line-clamp-2 text-[12.5px] leading-[1.45] text-text-secondary md:line-clamp-none md:text-[13px]">
-                    Offline audio decoding, chunked FFT separation, and native playback via
-                    symphonia, rustfft, dasp, and cpal.
+                    symphonia decode, stem-splitter-core separation, rustfft bandpass, dasp gate,
+                    and cpal local audio preview.
                   </div>
                 </div>
                 <div className="rounded-[2px] border border-white/[0.08] bg-white/[0.02] px-3 py-2 md:px-3.5 md:py-2.5">
                   <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-text-primary tabular-nums md:text-[12px]">
-                    OFFLINE-FIRST · TAURI IPC
+                    OFFLINE-FIRST · TAURI 2 IPC
                   </div>
                   <div className="mt-1 line-clamp-2 text-[12.5px] leading-[1.45] text-text-secondary md:line-clamp-none md:text-[13px]">
-                    Lightweight ~10–15 MB native desktop binary running 100% locally with zero
-                    cloud uploads or external APIs.
+                    Svelte 5 + TypeScript commands bridged to spawn_blocking Rust threads with
+                    hound 16-bit WAV export and zero cloud uploads.
                   </div>
                 </div>
               </div>
@@ -164,34 +231,19 @@ function BentoCard({
 
           {isSihCard ? (
             <div className="mt-3.5 space-y-2.5 md:mt-5 md:space-y-3">
-              {build.previewImage && !thumbFailed ? (
-                <div className="overflow-hidden rounded-[8px] border border-white/[0.10] bg-[#0B0B10]">
-                  <img
-                    src={build.previewImage}
-                    alt="IBVAP — Gate 3 Breach Analytics dashboard preview"
-                    loading="lazy"
-                    decoding="async"
-                    onError={() => setThumbFailed(true)}
-                    className="aspect-[16/10] w-full object-cover object-top brightness-[0.94] contrast-[1.03] transition-all duration-300 group-hover:brightness-100"
-                  />
-                </div>
-              ) : null}
+              <SihPreviewStage gallery={build.previewGallery ?? []} />
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1 lg:gap-2.5">
                 <div className="rounded-[2px] border border-white/[0.08] bg-white/[0.02] px-3 py-2 md:px-3.5 md:py-2.5">
                   <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-accent tabular-nums md:text-[12px]">
                     SIH26038 · NETRAAI
                   </div>
-                  <div className="mt-1 line-clamp-2 text-[12.5px] leading-[1.45] text-text-secondary md:line-clamp-none md:text-[13px]">
-                    Explainable AI Diabetic Retinopathy grading with clinical saliency maps.
-                  </div>
+                  <FlowChips steps={NETRAAI_FLOW} highlightIdx={1} />
                 </div>
                 <div className="rounded-[2px] border border-white/[0.08] bg-white/[0.02] px-3 py-2 md:px-3.5 md:py-2.5">
                   <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-text-primary tabular-nums md:text-[12px]">
                     SIH26187 · IBVAP
                   </div>
-                  <div className="mt-1 line-clamp-2 text-[12.5px] leading-[1.45] text-text-secondary md:line-clamp-none md:text-[13px]">
-                    Border video analytics fusing YOLOv11 Nano, BoT-SORT tracking, and EasyOCR.
-                  </div>
+                  <FlowChips steps={IBVAP_FLOW} highlightIdx={1} />
                 </div>
               </div>
             </div>
@@ -228,9 +280,13 @@ function BentoCard({
                   </span>
                 ) : null}
               </div>
-              <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-text-muted transition-colors duration-fast group-hover:text-text-primary md:text-[12px]">
+              <button
+                type="button"
+                onClick={() => onSelect(build.id)}
+                className="font-mono text-[11px] uppercase tracking-[0.06em] text-text-muted transition-colors duration-fast group-hover:text-text-primary md:text-[12px]"
+              >
                 {build.links.labelNote ? `${build.links.labelNote} · ` : ''}Dossier
-              </span>
+              </button>
             </div>
           </div>
         </div>
@@ -241,7 +297,7 @@ function BentoCard({
           </div>
         ) : null}
       </div>
-    </button>
+    </article>
   );
 }
 
@@ -256,16 +312,8 @@ export const FlagshipBuildsSection = forwardRef<HTMLElement>(function FlagshipBu
   const bentoBuilds = FLAGSHIP_BUILDS.slice(1);
   const filteredBuilds = FLAGSHIP_BUILDS.filter((b) => matchesFilter(b.id, activeFilter));
 
-  const [hasSpotlightPreview, setHasSpotlightPreview] = useState(() =>
-    Boolean(spotlightBuild?.previewImage),
-  );
-  const [spotlightStageView, setSpotlightStageView] = useState<'ui' | 'schematic'>('ui');
-
   const spotlightCardRef = useRef<HTMLElement | null>(null);
   const isStageInView = useInView(spotlightCardRef, { once: true, amount: 0.1 });
-
-  const showSpotlightUi =
-    hasSpotlightPreview && spotlightStageView === 'ui' && Boolean(spotlightBuild?.previewImage);
 
   return (
     <section
@@ -288,7 +336,7 @@ export const FlagshipBuildsSection = forwardRef<HTMLElement>(function FlagshipBu
               Flagship Builds
             </h2>
             <p className="mt-3 max-w-[58ch] text-[16px] leading-[1.6] text-text-secondary">
-              Offline-first desktop software, applied computer vision, and custom GPU pipelines.
+              Offline-first desktop software, applied computer vision, and native 2D canvas systems.
             </p>
           </div>
 
@@ -347,47 +395,12 @@ export const FlagshipBuildsSection = forwardRef<HTMLElement>(function FlagshipBu
             >
               <CornerBrackets accentOnHover offsetClass="inset-1.5" />
 
-              {/* Mobile (< 768px): Compact Radar / UI Strip + Clean 3-Item Technical Legend */}
+              {/* Mobile (< 768px): Always-Visible UI Screenshot + 3-Item Legend */}
               <div className="border-b border-hairline bg-void md:hidden">
-                <div
-                  className={`relative flex h-[176px] items-center justify-between overflow-hidden ${
-                    showSpotlightUi ? 'p-0' : 'px-5'
-                  }`}
-                >
-                  {showSpotlightUi && spotlightBuild.previewImage ? (
-                    <>
-                      <img
-                        src={spotlightBuild.previewImage}
-                        alt={`${spotlightBuild.title} interface preview`}
-                        loading="lazy"
-                        decoding="async"
-                        onError={() => setHasSpotlightPreview(false)}
-                        className="h-full w-full object-cover object-top"
-                      />
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050507]/75 via-transparent to-[#050507]/35"
-                      />
-                    </>
-                  ) : (
-                    <>
-                      <div className="flex flex-col justify-center gap-1.5 font-mono text-[12px] uppercase tracking-[0.06em]">
-                        <span className="inline-flex items-center gap-1.5 text-accent tabular-nums">
-                          <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
-                          BUILD {spotlightBuild.index}
-                        </span>
-                        <span className="text-text-primary">URL · NLP · MEDIA</span>
-                        <span className="text-text-muted">FLASK BACKEND</span>
-                      </div>
-                      <RotatingRing
-                        compact
-                        ringText="PYTHON ML · PHISHING DETECTION · URL & NLP · 2026 · "
-                      />
-                    </>
-                  )}
+                <div className="p-3.5">
+                  <SentinelPreviewStage previewImage={spotlightBuild.previewImage} />
                 </div>
 
-                {/* Clean 3-item 1px-bordered technical legend for narrow viewports */}
                 <div
                   aria-label="System callout specifications"
                   className="grid grid-cols-1 divide-y divide-hairline border-t border-hairline"
@@ -477,65 +490,11 @@ export const FlagshipBuildsSection = forwardRef<HTMLElement>(function FlagshipBu
                 </div>
               </div>
 
-              {/* Right (~42%, >= 768px): Stage + Animated 1px SVG Leader-Line Callouts */}
-              <div
-                className={`relative hidden min-h-[340px] items-center justify-center overflow-hidden border-t border-hairline bg-void md:flex lg:col-span-5 lg:min-h-[388px] lg:border-l lg:border-t-0 ${
-                  showSpotlightUi ? 'p-0' : 'p-6'
-                }`}
-              >
-                {hasSpotlightPreview ? (
-                  <div
-                    role="group"
-                    aria-label="Spotlight stage view"
-                    className="absolute left-1/2 top-3.5 z-30 inline-flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/[0.12] bg-[#050507]/92 p-1"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setSpotlightStageView('ui')}
-                      aria-pressed={spotlightStageView === 'ui'}
-                      className={`min-h-[32px] rounded-full px-2.5 font-mono text-[11px] uppercase tracking-[0.06em] transition-colors duration-fast ${
-                        spotlightStageView === 'ui'
-                          ? 'bg-elevated text-accent'
-                          : 'text-text-secondary hover:text-text-primary'
-                      }`}
-                    >
-                      UI
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setSpotlightStageView('schematic')}
-                      aria-pressed={spotlightStageView === 'schematic'}
-                      className={`min-h-[32px] rounded-full px-2.5 font-mono text-[11px] uppercase tracking-[0.06em] transition-colors duration-fast ${
-                        spotlightStageView === 'schematic'
-                          ? 'bg-elevated text-text-primary'
-                          : 'text-text-secondary hover:text-text-primary'
-                      }`}
-                    >
-                      Schematic
-                    </button>
-                  </div>
-                ) : null}
-
-                {showSpotlightUi && spotlightBuild.previewImage ? (
-                  <div className="relative h-full w-full">
-                    <img
-                      src={spotlightBuild.previewImage}
-                      alt={`${spotlightBuild.title} interface preview`}
-                      loading="lazy"
-                      decoding="async"
-                      onError={() => setHasSpotlightPreview(false)}
-                      className="h-full w-full object-cover object-top"
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050507]/75 via-transparent to-[#050507]/35"
-                    />
-                  </div>
-                ) : (
-                  <div className="relative z-10">
-                    <RotatingRing ringText="PYTHON ML · PHISHING DETECTION · URL & NLP · 2026 · " />
-                  </div>
-                )}
+              {/* Right (~42%, >= 768px): Always-Visible Real UI Screenshot + 3 Non-Overlapping 1px Leader-Line Callouts */}
+              <div className="relative hidden min-h-[348px] items-center justify-center overflow-hidden border-t border-hairline bg-void px-5 py-14 md:flex lg:col-span-5 lg:min-h-[388px] lg:border-l lg:border-t-0">
+                <div className="relative z-10 w-full max-w-[460px]">
+                  <SentinelPreviewStage previewImage={spotlightBuild.previewImage} />
+                </div>
 
                 {/* 3 Non-Overlapping 1px Leader-Line Callout Annotations (>= 768px) */}
                 <div
@@ -573,15 +532,15 @@ export const FlagshipBuildsSection = forwardRef<HTMLElement>(function FlagshipBu
                                   ease: TACTICAL_EASE,
                                 }
                           }
-                          className="rounded-[3px] border border-white/[0.10] bg-[#050507]/90 px-2.5 py-1 font-mono text-[11px] tracking-wide text-text-primary"
+                          className="rounded-[3px] border border-white/[0.10] bg-[#050507]/90 px-2.5 py-1 font-mono text-[10.5px] tracking-wide text-text-primary"
                         >
                           {callout.label}
                         </motion.div>
 
                         <svg
                           width="44"
-                          height="22"
-                          viewBox="-2 -2 46 24"
+                          height="20"
+                          viewBox="-2 -2 46 22"
                           fill="none"
                           className={callout.svgAlignClass}
                         >
@@ -633,10 +592,15 @@ export const FlagshipBuildsSection = forwardRef<HTMLElement>(function FlagshipBu
                   })}
                 </div>
 
-                <div className="pointer-events-none absolute bottom-3.5 left-5 right-5 z-20 flex items-center justify-between font-mono text-[12px] uppercase tracking-[0.06em] text-text-muted tabular-nums">
+                <div className="pointer-events-none absolute bottom-3 left-5 right-5 z-20 flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.06em] text-text-muted tabular-nums">
                   <span>BUILD {spotlightBuild.index}</span>
                   <span>URL · NLP · MEDIA</span>
                 </div>
+              </div>
+
+              {/* Full-Width Compact Architecture Pipeline Strip Directly Below Top Split */}
+              <div className="border-t border-white/[0.08] bg-[#07070B] p-4 md:px-9 md:py-5 lg:col-span-12">
+                <SentinelPipelineStrip />
               </div>
             </article>
 
