@@ -1,7 +1,7 @@
 export type PortraitSource = HTMLImageElement | HTMLCanvasElement;
 
-// Balanced 16-character technical monospace ramp (index 0 = space, index 15 = dense M)
-export const ASCII_GLYPH_RAMP = ' .,:;-~=+*xo#%@M';
+// Optically centered, zero-descender 12-character ASCII ramp
+export const ASCII_GLYPH_RAMP = ' .,:;-=+*#%@';
 
 export const PORTRAIT_CROP_ZOOM = 1.06;
 export const PORTRAIT_CROP_CENTER_X = 0.495;
@@ -66,20 +66,22 @@ export function getAdaptivePortraitDpr(): number {
 }
 
 /**
- * Computes integer device-pixel cell pitch targeting ~78-86 columns on desktop
- * and ~62-68 columns on mobile (~5.2-6.0px x 7.2-8.2px CSS).
+ * Computes integer device-pixel cell pitch targeting 86 columns on desktop
+ * and 60 columns on mobile (< 640px) with 1.6 monospace aspect ratio.
  */
 export function computeAsciiCellSize(
   canvasPixelWidth: number,
   cssWidth: number,
   dpr: number,
 ): { cellW: number; cellH: number } {
-  const isMobile = cssWidth < 460;
-  const targetCols = isMobile ? 66 : 84;
-  const rawCssW = cssWidth / targetCols;
-  const clampedCssW = Math.min(6.3, Math.max(5.0, rawCssW));
-  const cellW = Math.max(5, Math.min(Math.round(clampedCssW * dpr), Math.floor(canvasPixelWidth / 48)));
-  const cellH = Math.max(7, Math.round(cellW * 1.36));
+  const isMobile =
+    typeof window !== 'undefined' ? window.innerWidth < 640 : cssWidth < 420;
+  const targetCols = isMobile ? 60 : 86;
+  const cellWCss = cssWidth / targetCols;
+  const cellHCss = cellWCss * 1.6;
+  const maxCellW = Math.max(6, Math.floor(canvasPixelWidth / (isMobile ? 48 : 64)));
+  const cellW = Math.max(6, Math.min(Math.round(cellWCss * dpr), maxCellW));
+  const cellH = Math.max(10, Math.round(cellHCss * dpr));
   return { cellW, cellH };
 }
 
@@ -207,11 +209,14 @@ export function render2DPortraitFallback(
   const pixels = sampleCtx.getImageData(0, 0, cols * 2, rows * 2).data;
 
   const fontPx = Math.round(cellH * 0.92);
-  ctx.font = `600 ${fontPx}px "JetBrains Mono", ui-monospace, monospace`;
+  ctx.font = `600 ${fontPx}px "JetBrains Mono", "Consolas", ui-monospace, monospace`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
   const rowStride = cols * 2;
+  const bgVoidR = 0.0196;
+  const bgVoidG = 0.0196;
+  const bgVoidB = 0.0275;
 
   for (let row = 0; row < rows; row++) {
     const uvYBottomUp = 1 - (row + 0.5) / rows;
@@ -230,42 +235,43 @@ export function render2DPortraitFallback(
       const g = ((pixels[i0 + 1] ?? 0) + (pixels[i1 + 1] ?? 0) + (pixels[i2 + 1] ?? 0) + (pixels[i3 + 1] ?? 0)) / (4 * 255);
       const b = ((pixels[i0 + 2] ?? 0) + (pixels[i1 + 2] ?? 0) + (pixels[i2 + 2] ?? 0) + (pixels[i3 + 2] ?? 0)) / (4 * 255);
 
-      const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+      const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
       const subjectMask = evaluateSubjectSilhouette(uvX, uvYBottomUp, luma);
-      if (subjectMask < 0.08) continue;
+      if (subjectMask < 0.04) continue;
 
-      const rawLuma = Math.min(1, Math.max(0, luma));
-      const shapeTone = Math.pow(rawLuma, 0.86);
-      const liftFloor = 0.22 + shapeTone * 0.78;
-      const glyphWeight = Math.min(1, Math.max(liftFloor, shapeTone)) * subjectMask;
-
-      const glyphIdx = Math.min(
-        ASCII_GLYPH_RAMP.length - 1,
-        Math.max(1, Math.floor(glyphWeight * (ASCII_GLYPH_RAMP.length - 0.01))),
+      const tonal = Math.min(1, Math.max(0, Math.pow(Math.max(luma, 0), 0.76)));
+      const glyphIdx = Math.floor(
+        Math.min(
+          ASCII_GLYPH_RAMP.length - 1,
+          Math.max(2, 2 + tonal * (ASCII_GLYPH_RAMP.length - 2.01)),
+        ),
       );
-      const glyph = ASCII_GLYPH_RAMP[glyphIdx] ?? ' ';
-      if (glyph === ' ') continue;
+      const glyph = ASCII_GLYPH_RAMP[glyphIdx] ?? ',';
 
-      // Natural editorial true-color grading + preserves warm maroon shirt & cool charcoal jacket
-      const gr = luma + (r - luma) * 0.72;
-      const gg = luma + (g - luma) * 0.72;
-      const gb = luma + (b - luma) * 0.72;
+      const ptR = Math.pow(Math.max(r, 0.008), 0.78);
+      const ptG = Math.pow(Math.max(g, 0.008), 0.78);
+      const ptB = Math.pow(Math.max(b, 0.008), 0.78);
+      const tintLuma = 0.2126 * ptR + 0.7152 * ptG + 0.0722 * ptB;
 
-      const slateBlend = smoothstep(0.025, 0.12, luma);
-      const sr = 0.46 + (gr - 0.46) * slateBlend;
-      const sg = 0.50 + (gg - 0.50) * slateBlend;
-      const sb = 0.56 + (gb - 0.56) * slateBlend;
+      const natR = Math.max(tintLuma + (ptR - tintLuma) * 0.92, 0.1 * subjectMask);
+      const natG = Math.max(tintLuma + (ptG - tintLuma) * 0.92, 0.11 * subjectMask);
+      const natB = Math.max(tintLuma + (ptB - tintLuma) * 0.92, 0.13 * subjectMask);
 
-      const peak = Math.max(sr, sg, sb, 0.34);
-      const lumBright = 0.48 + 0.62 * Math.pow(shapeTone, 0.82);
-      const scale = lumBright / peak;
+      // Hybrid cell-underlay composite (28% photo cell underlay + 118% true-color glyph)
+      const baseR = Math.round((bgVoidR + (natR * 0.28 - bgVoidR) * subjectMask) * 255);
+      const baseG = Math.round((bgVoidG + (natG * 0.28 - bgVoidG) * subjectMask) * 255);
+      const baseB = Math.round((bgVoidB + (natB * 0.28 - bgVoidB) * subjectMask) * 255);
+      ctx.fillStyle = `rgb(${baseR}, ${baseG}, ${baseB})`;
+      ctx.fillRect(col * cellW, row * cellH, cellW, cellH);
 
-      const outR = Math.round(Math.min(1, Math.max(0, sr * scale)) * 255);
-      const outG = Math.round(Math.min(1, Math.max(0, sg * scale)) * 255);
-      const outB = Math.round(Math.min(1, Math.max(0, sb * scale)) * 255);
+      const inkR = Math.min(1, Math.max(0, natR * 1.18 + 0.025));
+      const inkG = Math.min(1, Math.max(0, natG * 1.18 + 0.025));
+      const inkB = Math.min(1, Math.max(0, natB * 1.18 + 0.025));
 
-      ctx.fillStyle = `rgb(${outR}, ${outG}, ${outB})`;
+      ctx.globalAlpha = subjectMask;
+      ctx.fillStyle = `rgb(${Math.round(inkR * 255)}, ${Math.round(inkG * 255)}, ${Math.round(inkB * 255)})`;
       ctx.fillText(glyph, (col + 0.5) * cellW, (row + 0.52) * cellH);
+      ctx.globalAlpha = 1;
     }
   }
 }
