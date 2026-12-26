@@ -57,21 +57,25 @@ export function Navbar() {
 
   return (
     <header
-      className={`fixed left-1/2 top-3.5 w-[calc(100%-24px)] -translate-x-1/2 transition-[max-width] duration-300 ease-tactical ${
-        isIndexOpen ? 'z-[135] max-w-[1180px]' : isScrolled ? 'z-[90] max-w-[920px]' : 'z-[90] max-w-[1180px]'
+      className={`fixed left-0 top-0 w-full transition-[max-width] duration-300 ease-tactical md:left-1/2 md:top-3.5 md:w-[calc(100%-24px)] md:-translate-x-1/2 ${
+        isIndexOpen
+          ? 'z-[135] md:max-w-[1180px]'
+          : isScrolled
+            ? 'z-[90] md:max-w-[920px]'
+            : 'z-[90] md:max-w-[1180px]'
       }`}
     >
       <div
         style={{
-          backdropFilter: 'blur(24px) saturate(140%)',
-          WebkitBackdropFilter: 'blur(24px) saturate(140%)',
+          backdropFilter: 'blur(20px) saturate(140%)',
+          WebkitBackdropFilter: 'blur(20px) saturate(140%)',
         }}
-        className={`relative flex h-[54px] w-full items-center justify-between overflow-hidden rounded-full border border-white/[0.11] px-2.5 pl-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.09),0_14px_36px_rgba(0,0,0,0.65)] transition-colors duration-300 ease-tactical md:px-3 md:pl-5 ${
+        className={`relative flex h-[56px] w-full items-center justify-between overflow-hidden border-b border-white/[0.08] bg-[#050507]/95 px-4 transition-colors duration-300 ease-tactical md:h-[54px] md:rounded-full md:border md:border-white/[0.11] md:px-3 md:pl-5 md:shadow-[inset_0_1px_0_rgba(255,255,255,0.09),0_14px_36px_rgba(0,0,0,0.65)] ${
           isIndexOpen
-            ? 'bg-[#07070B]/[0.95]'
+            ? 'md:bg-[#07070B]/[0.95]'
             : isScrolled
-              ? 'bg-[#07070B]/[0.92]'
-              : 'bg-[#07070B]/[0.86]'
+              ? 'md:bg-[#07070B]/[0.92]'
+              : 'md:bg-[#07070B]/[0.86]'
         }`}
       >
         {/* Left: Monogram + live status + location */}
@@ -158,7 +162,7 @@ export function Navbar() {
         {/* Whisper-thin 1px Acid Lime scroll-progress trace along bottom edge */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-7 bottom-0 h-px overflow-hidden"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-px overflow-hidden md:inset-x-7"
         >
           <motion.div
             style={{ scaleX: progressScale }}

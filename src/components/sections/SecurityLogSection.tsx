@@ -41,6 +41,7 @@ export function SecurityLogSection() {
   // Single source of truth for active milestone, year, and counters
   const [activeMilestoneIndex, setActiveMilestoneIndex] = useState(0);
   const [scrubPercent, setScrubPercent] = useState(0);
+  const [showAllMobile, setShowAllMobile] = useState(false);
 
   const { scrollY, scrollYProgress } = useScroll({
     target: timelineRef,
@@ -90,6 +91,7 @@ export function SecurityLogSection() {
         const el = rows[i];
         if (!el) continue;
         const rect = el.getBoundingClientRect();
+        if (rect.width === 0 && rect.height === 0) continue;
         const center = rect.top + rect.height * 0.5;
         const distance = Math.abs(center - anchorY);
         if (distance < minDistance) {
@@ -139,10 +141,15 @@ export function SecurityLogSection() {
   const jumpToMilestone = (index: number) => {
     const safeIdx = Math.max(0, Math.min(SECURITY_LOGS.length - 1, index));
     scrollDirectionRef.current = safeIdx >= activeMilestoneIndex ? 1 : -1;
+    if (safeIdx >= 4 && !showAllMobile) {
+      setShowAllMobile(true);
+    }
     setActiveMilestoneIndex(safeIdx);
-    rowRefs.current[safeIdx]?.scrollIntoView({
-      behavior: prefersReducedMotion ? 'auto' : 'smooth',
-      block: 'center',
+    window.requestAnimationFrame(() => {
+      rowRefs.current[safeIdx]?.scrollIntoView({
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        block: 'center',
+      });
     });
   };
 
@@ -170,7 +177,7 @@ export function SecurityLogSection() {
         </div>
 
         {/* Mobile/Tablet Sticky Smoked-Obsidian Chapter Bar (< 1024px) */}
-        <div className="sticky top-[74px] z-[60] mt-6 overflow-hidden rounded-[6px] border border-white/[0.11] bg-[#07070B]/[0.94] px-4 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_10px_24px_rgba(0,0,0,0.5)] lg:hidden">
+        <div className="sticky top-[64px] z-[60] mt-6 overflow-hidden rounded-[6px] border border-white/[0.11] bg-[#07070B]/[0.94] px-4 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_10px_24px_rgba(0,0,0,0.5)] md:top-[74px] lg:hidden">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               {/* Rolling Year Digit */}
@@ -393,9 +400,10 @@ export function SecurityLogSection() {
                 const isYearBoundary2025 = idx > 0 && prevEntry?.year === 2026 && entry.year === 2025;
                 const isActive = idx === activeMilestoneIndex;
                 const isPassed = idx < activeMilestoneIndex;
+                const hiddenOnMobile = !showAllMobile && idx >= 4;
 
                 return (
-                  <div key={entry.id}>
+                  <div key={entry.id} className={hiddenOnMobile ? 'hidden md:block' : undefined}>
                     {/* Year-Boundary Chapter Divider (2026 -> 2025) */}
                     {isYearBoundary2025 ? (
                       <div className="py-6 pl-7 md:pl-10">
@@ -527,6 +535,22 @@ export function SecurityLogSection() {
               <div aria-hidden="true" className="pl-7 md:pl-10">
                 <div className="h-px w-full bg-hairline" />
               </div>
+
+              {/* Mobile Collapsible Toggle (< 768px only) */}
+              {SECURITY_LOGS.length > 4 ? (
+                <div className="pt-4 pl-7 md:hidden">
+                  <button
+                    type="button"
+                    aria-expanded={showAllMobile}
+                    onClick={() => setShowAllMobile((prev) => !prev)}
+                    className="min-h-[44px] w-full rounded-[4px] border border-white/[0.10] bg-white/[0.02] px-4 font-mono text-xs uppercase tracking-wider text-text-secondary transition-colors duration-fast hover:border-border-active hover:text-text-primary active:scale-[0.985]"
+                  >
+                    {showAllMobile
+                      ? 'Show fewer entries'
+                      : `Show all ${SECURITY_LOGS.length} entries`}
+                  </button>
+                </div>
+              ) : null}
             </div>
           </div>
         </div>

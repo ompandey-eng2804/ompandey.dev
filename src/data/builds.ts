@@ -13,7 +13,15 @@ export const FLAGSHIP_BUILDS: readonly FlagshipBuild[] = [
     status: 'SHIPPED',
     bentoSpan: 'wide',
     spotlight: true,
-    previewImage: '/projects/ai-sentinel.webp',
+    previewImage: '/projects/ai-sentinel.jpeg',
+    previewGallery: [
+      {
+        src: '/projects/ai-sentinel.jpeg',
+        caption: 'AI Sentinel — Threat Detection Console',
+        shortLabel: 'Console',
+        tone: 'dark',
+      },
+    ],
     metrics: [
       'URL LEXICAL CHECKS',
       'NLP SCAM CLASSIFIER',
@@ -70,7 +78,6 @@ export const FLAGSHIP_BUILDS: readonly FlagshipBuild[] = [
     category: 'DESKTOP SYSTEMS · DSP',
     status: 'SHIPPED',
     bentoSpan: 'narrow',
-    previewImage: '/projects/uas.webp',
     metrics: [
       'LOCAL AUDIO DSP',
       'RUST WORKER THREADS',
@@ -123,7 +130,27 @@ export const FLAGSHIP_BUILDS: readonly FlagshipBuild[] = [
     category: 'AI · COMPUTER VISION',
     status: 'ACTIVE',
     bentoSpan: 'narrow',
-    previewImage: '/projects/sih-2026.webp',
+    previewImage: '/projects/ibvap-breach.jpg',
+    previewGallery: [
+      {
+        src: '/projects/ibvap-breach.jpg',
+        caption: 'IBVAP — Gate 3 Breach Analytics',
+        shortLabel: 'IBVAP Breach',
+        tone: 'light',
+      },
+      {
+        src: '/projects/ibvap-command.jpg',
+        caption: 'IBVAP — C4ISR Master Command',
+        shortLabel: 'IBVAP Command',
+        tone: 'light',
+      },
+      {
+        src: '/projects/netra-ai.jpg',
+        caption: 'NetraAI — Patient Screening Dashboard',
+        shortLabel: 'NetraAI',
+        tone: 'light',
+      },
+    ],
     metrics: [
       'SIH26038 · NETRAAI',
       'SIH26187 · IBVAP',
@@ -180,7 +207,6 @@ export const FLAGSHIP_BUILDS: readonly FlagshipBuild[] = [
     category: 'GRAPHICS · WEBGPU/GLSL',
     status: 'SHIPPED',
     bentoSpan: 'wide',
-    previewImage: '/projects/webgl-engine.webp',
     metrics: [
       'WEBGL2 · GLSL',
       'INTEGER CELL GRID',

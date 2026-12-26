@@ -1,6 +1,6 @@
 import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { forwardRef, useEffect, useRef, useState } from 'react';
+import { forwardRef, useRef, useState } from 'react';
 import {
   AudioPipelineVisual,
   SentinelPipelineVisual,
@@ -86,19 +86,28 @@ function BentoCard({
   const isShaderCard = build.id === 'webgl2-ascii-engine';
   const isUasCard = build.id === 'uas';
   const isSihCard = build.id === 'sih-2026-systems';
+  const [thumbFailed, setThumbFailed] = useState(false);
 
   return (
     <button
       type="button"
       onClick={() => onSelect(build.id)}
-      className={`build-card-interactive group relative flex w-full flex-col justify-between rounded-[4px] border border-hairline bg-surface p-6 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] active:scale-[0.975] md:p-7 ${colSpanClass}`}
+      className={`build-card-interactive group relative flex h-full w-full flex-col rounded-[4px] border border-hairline bg-surface p-4 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] active:scale-[0.975] md:p-7 ${colSpanClass}`}
     >
       <div
         className={
-          isShaderCard ? 'grid w-full grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch' : 'w-full'
+          isShaderCard
+            ? 'grid h-full w-full grid-cols-1 gap-4 lg:grid-cols-12 lg:items-stretch lg:gap-6'
+            : 'flex h-full w-full flex-col'
         }
       >
-        <div className={isShaderCard ? 'flex flex-col justify-between lg:col-span-7' : 'w-full'}>
+        <div
+          className={
+            isShaderCard
+              ? 'flex h-full flex-col lg:col-span-7'
+              : 'flex h-full w-full flex-col'
+          }
+        >
           {/* Top metadata row */}
           <div className="flex items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5 font-mono text-[12px] uppercase tracking-[0.06em]">
@@ -117,41 +126,79 @@ function BentoCard({
           </div>
 
           {/* Title + Tagline */}
-          <h3 className="mt-5 font-display text-[clamp(1.375rem,2.2vw,1.75rem)] font-semibold leading-[1.1] tracking-[-0.025em] text-text-primary">
+          <h3 className="mt-3.5 font-display text-[clamp(1.25rem,2.2vw,1.75rem)] font-semibold leading-[1.1] tracking-[-0.025em] text-text-primary md:mt-5">
             {build.title}
           </h3>
-          <p className="mt-2.5 max-w-[58ch] text-[15px] leading-[1.6] text-text-secondary">
+          <p className="mt-2 line-clamp-2 max-w-[58ch] text-[14px] leading-[1.55] text-text-secondary md:mt-2.5 md:line-clamp-none md:text-[15px] md:leading-[1.6]">
             {build.tagline}
           </p>
 
           {/* Build-specific technical details */}
           {isSentinelCard ? <SentinelPipelineVisual /> : null}
 
-          {isUasCard ? <AudioPipelineVisual /> : null}
-
-          {isSihCard ? (
-            <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1">
-              <div className="rounded-[2px] border border-hairline bg-void px-3.5 py-2.5">
-                <div className="font-mono text-[12px] uppercase tracking-[0.06em] text-accent tabular-nums">
-                  SIH26038 · NETRAAI
+          {isUasCard ? (
+            <div className="mt-3.5 space-y-2.5 md:mt-5 md:space-y-3">
+              <AudioPipelineVisual />
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1 lg:gap-2.5">
+                <div className="rounded-[2px] border border-white/[0.08] bg-white/[0.02] px-3 py-2 md:px-3.5 md:py-2.5">
+                  <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-accent tabular-nums md:text-[12px]">
+                    CORE DSP · RUST CRATES
+                  </div>
+                  <div className="mt-1 line-clamp-2 text-[12.5px] leading-[1.45] text-text-secondary md:line-clamp-none md:text-[13px]">
+                    Offline audio decoding, chunked FFT separation, and native playback via
+                    symphonia, rustfft, dasp, and cpal.
+                  </div>
                 </div>
-                <div className="mt-1 text-[13px] leading-[1.45] text-text-secondary">
-                  Explainable AI Diabetic Retinopathy grading with clinical saliency maps.
+                <div className="rounded-[2px] border border-white/[0.08] bg-white/[0.02] px-3 py-2 md:px-3.5 md:py-2.5">
+                  <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-text-primary tabular-nums md:text-[12px]">
+                    OFFLINE-FIRST · TAURI IPC
+                  </div>
+                  <div className="mt-1 line-clamp-2 text-[12.5px] leading-[1.45] text-text-secondary md:line-clamp-none md:text-[13px]">
+                    Lightweight ~10–15 MB native desktop binary running 100% locally with zero
+                    cloud uploads or external APIs.
+                  </div>
                 </div>
               </div>
-              <div className="rounded-[2px] border border-hairline bg-void px-3.5 py-2.5">
-                <div className="font-mono text-[12px] uppercase tracking-[0.06em] text-text-primary tabular-nums">
-                  SIH26187 · IBVAP
+            </div>
+          ) : null}
+
+          {isSihCard ? (
+            <div className="mt-3.5 space-y-2.5 md:mt-5 md:space-y-3">
+              {build.previewImage && !thumbFailed ? (
+                <div className="overflow-hidden rounded-[8px] border border-white/[0.10] bg-[#0B0B10]">
+                  <img
+                    src={build.previewImage}
+                    alt="IBVAP — Gate 3 Breach Analytics dashboard preview"
+                    loading="lazy"
+                    decoding="async"
+                    onError={() => setThumbFailed(true)}
+                    className="aspect-[16/10] w-full object-cover object-top brightness-[0.94] contrast-[1.03] transition-all duration-300 group-hover:brightness-100"
+                  />
                 </div>
-                <div className="mt-1 text-[13px] leading-[1.45] text-text-secondary">
-                  Border video analytics fusing YOLOv11 Nano, BoT-SORT tracking, and EasyOCR.
+              ) : null}
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1 lg:gap-2.5">
+                <div className="rounded-[2px] border border-white/[0.08] bg-white/[0.02] px-3 py-2 md:px-3.5 md:py-2.5">
+                  <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-accent tabular-nums md:text-[12px]">
+                    SIH26038 · NETRAAI
+                  </div>
+                  <div className="mt-1 line-clamp-2 text-[12.5px] leading-[1.45] text-text-secondary md:line-clamp-none md:text-[13px]">
+                    Explainable AI Diabetic Retinopathy grading with clinical saliency maps.
+                  </div>
+                </div>
+                <div className="rounded-[2px] border border-white/[0.08] bg-white/[0.02] px-3 py-2 md:px-3.5 md:py-2.5">
+                  <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-text-primary tabular-nums md:text-[12px]">
+                    SIH26187 · IBVAP
+                  </div>
+                  <div className="mt-1 line-clamp-2 text-[12.5px] leading-[1.45] text-text-secondary md:line-clamp-none md:text-[13px]">
+                    Border video analytics fusing YOLOv11 Nano, BoT-SORT tracking, and EasyOCR.
+                  </div>
                 </div>
               </div>
             </div>
           ) : null}
 
           {isShaderCard ? (
-            <div className="mt-5 grid grid-cols-1 divide-y divide-hairline rounded-[2px] border border-hairline bg-void sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            <div className="mt-4 grid grid-cols-1 divide-y divide-hairline rounded-[2px] border border-hairline bg-void sm:grid-cols-3 sm:divide-x sm:divide-y-0 md:mt-5">
               {build.metrics.map((metric) => (
                 <div
                   key={metric}
@@ -164,15 +211,27 @@ function BentoCard({
           ) : null}
 
           {/* Bottom stack badges + dossier cue */}
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4">
-            <div className="flex flex-wrap gap-2">
-              {build.stack.map((item) => (
-                <TechBadge key={`${build.id}-${item.label}`} label={item.label} />
-              ))}
+          <div className="mt-auto pt-3.5 md:pt-5">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-white/[0.08] pt-3 md:gap-3 md:pt-4">
+              <div className="flex flex-wrap items-center gap-1.5 md:gap-2">
+                {build.stack.map((item, idx) => (
+                  <span
+                    key={`${build.id}-${item.label}`}
+                    className={idx >= 3 ? 'hidden md:inline-flex' : 'inline-flex'}
+                  >
+                    <TechBadge label={item.label} />
+                  </span>
+                ))}
+                {build.stack.length > 3 ? (
+                  <span className="inline-flex min-h-[28px] items-center rounded-[2px] border border-hairline bg-void px-2 font-mono text-[11px] text-text-muted tabular-nums md:hidden">
+                    +{build.stack.length - 3}
+                  </span>
+                ) : null}
+              </div>
+              <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-text-muted transition-colors duration-fast group-hover:text-text-primary md:text-[12px]">
+                {build.links.labelNote ? `${build.links.labelNote} · ` : ''}Dossier
+              </span>
             </div>
-            <span className="font-mono text-[12px] uppercase tracking-[0.06em] text-text-muted transition-colors duration-fast group-hover:text-text-primary">
-              {build.links.labelNote ? `${build.links.labelNote} · ` : ''}Dossier
-            </span>
           </div>
         </div>
 
@@ -193,36 +252,17 @@ export const FlagshipBuildsSection = forwardRef<HTMLElement>(function FlagshipBu
   const { selectBuild } = useAppUI();
   const prefersReducedMotion = Boolean(useReducedMotion());
   const [activeFilter, setActiveFilter] = useState<BuildFilter>('All');
-  const [hasSpotlightPreview, setHasSpotlightPreview] = useState(false);
-  const [spotlightStageView, setSpotlightStageView] = useState<'ui' | 'schematic'>('ui');
-
-  const spotlightCardRef = useRef<HTMLElement | null>(null);
-  const isStageInView = useInView(spotlightCardRef, { once: true, amount: 0.2 });
-
   const spotlightBuild = FLAGSHIP_BUILDS[0];
   const bentoBuilds = FLAGSHIP_BUILDS.slice(1);
   const filteredBuilds = FLAGSHIP_BUILDS.filter((b) => matchesFilter(b.id, activeFilter));
 
-  useEffect(() => {
-    const previewUrl = spotlightBuild?.previewImage;
-    if (!previewUrl) return undefined;
+  const [hasSpotlightPreview, setHasSpotlightPreview] = useState(() =>
+    Boolean(spotlightBuild?.previewImage),
+  );
+  const [spotlightStageView, setSpotlightStageView] = useState<'ui' | 'schematic'>('ui');
 
-    let cancelled = false;
-    void fetch(previewUrl, { method: 'HEAD' })
-      .then((res) => {
-        const ct = (res.headers.get('content-type') ?? '').toLowerCase();
-        if (!cancelled && res.ok && ct.startsWith('image/')) {
-          setHasSpotlightPreview(true);
-        }
-      })
-      .catch(() => {
-        // Keep radar schematic silently when screenshot is absent
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [spotlightBuild?.previewImage]);
+  const spotlightCardRef = useRef<HTMLElement | null>(null);
+  const isStageInView = useInView(spotlightCardRef, { once: true, amount: 0.1 });
 
   const showSpotlightUi =
     hasSpotlightPreview && spotlightStageView === 'ui' && Boolean(spotlightBuild?.previewImage);
@@ -252,11 +292,11 @@ export const FlagshipBuildsSection = forwardRef<HTMLElement>(function FlagshipBu
             </p>
           </div>
 
-          {/* Clean Category Filter Pills — single-row horizontal swipe bar on mobile */}
+          {/* Clean Category Filter Pills — wraps cleanly on 375px mobile with zero right clipping */}
           <div
             role="tablist"
             aria-label="Filter flagship builds by domain"
-            className="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto pb-1"
+            className="flex flex-wrap items-center gap-1.5 sm:gap-2"
           >
             {FILTER_OPTIONS.map((filter) => {
               const isSelected = activeFilter === filter;
@@ -267,7 +307,7 @@ export const FlagshipBuildsSection = forwardRef<HTMLElement>(function FlagshipBu
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => setActiveFilter(filter)}
-                  className={`relative inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-[4px] border px-4 font-mono text-[12px] uppercase tracking-[0.06em] transition-colors duration-fast ease-tactical active:scale-[0.975] ${
+                  className={`relative inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[4px] border px-3 font-mono text-[11px] uppercase tracking-[0.05em] transition-colors duration-fast ease-tactical active:scale-[0.975] sm:min-h-[44px] sm:gap-2 sm:px-4 sm:text-[12px] sm:tracking-[0.06em] ${
                     isSelected
                       ? 'border-transparent text-text-primary'
                       : 'border-hairline bg-surface text-text-secondary hover:border-border-active hover:text-text-primary'
@@ -309,15 +349,26 @@ export const FlagshipBuildsSection = forwardRef<HTMLElement>(function FlagshipBu
 
               {/* Mobile (< 768px): Compact Radar / UI Strip + Clean 3-Item Technical Legend */}
               <div className="border-b border-hairline bg-void md:hidden">
-                <div className="relative flex h-[150px] items-center justify-between px-5">
+                <div
+                  className={`relative flex h-[176px] items-center justify-between overflow-hidden ${
+                    showSpotlightUi ? 'p-0' : 'px-5'
+                  }`}
+                >
                   {showSpotlightUi && spotlightBuild.previewImage ? (
-                    <img
-                      src={spotlightBuild.previewImage}
-                      alt={`${spotlightBuild.title} interface preview`}
-                      loading="lazy"
-                      decoding="async"
-                      className="h-[126px] w-full rounded-[2px] border border-hairline object-cover"
-                    />
+                    <>
+                      <img
+                        src={spotlightBuild.previewImage}
+                        alt={`${spotlightBuild.title} interface preview`}
+                        loading="lazy"
+                        decoding="async"
+                        onError={() => setHasSpotlightPreview(false)}
+                        className="h-full w-full object-cover object-top"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050507]/75 via-transparent to-[#050507]/35"
+                      />
+                    </>
                   ) : (
                     <>
                       <div className="flex flex-col justify-center gap-1.5 font-mono text-[12px] uppercase tracking-[0.06em]">
@@ -359,9 +410,9 @@ export const FlagshipBuildsSection = forwardRef<HTMLElement>(function FlagshipBu
               </div>
 
               {/* Left (~58%) */}
-              <div className="flex flex-col justify-between p-6 md:p-9 lg:col-span-7">
+              <div className="flex flex-col justify-between p-4 md:p-9 lg:col-span-7">
                 <div>
-                  <div className="flex flex-wrap items-center gap-3 font-mono text-[12px] uppercase tracking-[0.08em]">
+                  <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.08em] md:gap-3 md:text-[12px]">
                     <span className="inline-flex items-center gap-2 text-text-primary tabular-nums">
                       <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
                       FEATURED BUILD · {spotlightBuild.year}
@@ -370,24 +421,34 @@ export const FlagshipBuildsSection = forwardRef<HTMLElement>(function FlagshipBu
                     <span className="text-text-secondary">{spotlightBuild.category}</span>
                   </div>
 
-                  <h3 className="mt-5 font-display text-[clamp(1.875rem,3.4vw,2.75rem)] font-bold leading-[1.02] tracking-[-0.03em] text-text-primary">
+                  <h3 className="mt-3.5 font-display text-[clamp(1.625rem,3.4vw,2.75rem)] font-bold leading-[1.02] tracking-[-0.03em] text-text-primary md:mt-5">
                     {spotlightBuild.title}
                   </h3>
 
-                  <p className="mt-4 max-w-[54ch] text-[16px] leading-[1.6] text-text-secondary">
+                  <p className="mt-2.5 line-clamp-2 max-w-[54ch] text-[14px] leading-[1.55] text-text-secondary md:mt-4 md:line-clamp-none md:text-[16px] md:leading-[1.6]">
                     {spotlightBuild.tagline}
                   </p>
 
-                  {/* Authentic official brand tech badges */}
-                  <div className="mt-6 flex flex-wrap gap-2">
-                    {spotlightBuild.stack.map((item) => (
-                      <TechBadge key={`spotlight-${item.label}`} label={item.label} />
+                  {/* Authentic official brand tech badges (capped cleanly on mobile) */}
+                  <div className="mt-4 flex flex-wrap items-center gap-1.5 md:mt-6 md:gap-2">
+                    {spotlightBuild.stack.map((item, idx) => (
+                      <span
+                        key={`spotlight-${item.label}`}
+                        className={idx >= 3 ? 'hidden md:inline-flex' : 'inline-flex'}
+                      >
+                        <TechBadge label={item.label} />
+                      </span>
                     ))}
+                    {spotlightBuild.stack.length > 3 ? (
+                      <span className="inline-flex min-h-[28px] items-center rounded-[2px] border border-hairline bg-void px-2 font-mono text-[11px] text-text-muted tabular-nums md:hidden">
+                        +{spotlightBuild.stack.length - 3}
+                      </span>
+                    ) : null}
                   </div>
                 </div>
 
                 {/* Primary & Subtle Actions */}
-                <div className="mt-8 grid grid-cols-1 gap-3 pt-2 sm:flex sm:flex-wrap sm:items-center">
+                <div className="mt-5 grid grid-cols-1 gap-2.5 pt-1 sm:mt-8 sm:flex sm:flex-wrap sm:items-center sm:gap-3 sm:pt-2">
                   <button
                     type="button"
                     onClick={() => selectBuild(spotlightBuild.id)}
@@ -417,12 +478,16 @@ export const FlagshipBuildsSection = forwardRef<HTMLElement>(function FlagshipBu
               </div>
 
               {/* Right (~42%, >= 768px): Stage + Animated 1px SVG Leader-Line Callouts */}
-              <div className="relative hidden min-h-[340px] items-center justify-center border-t border-hairline bg-void p-6 md:flex lg:col-span-5 lg:min-h-[388px] lg:border-l lg:border-t-0">
+              <div
+                className={`relative hidden min-h-[340px] items-center justify-center overflow-hidden border-t border-hairline bg-void md:flex lg:col-span-5 lg:min-h-[388px] lg:border-l lg:border-t-0 ${
+                  showSpotlightUi ? 'p-0' : 'p-6'
+                }`}
+              >
                 {hasSpotlightPreview ? (
                   <div
                     role="group"
                     aria-label="Spotlight stage view"
-                    className="absolute left-1/2 top-3.5 z-30 inline-flex -translate-x-1/2 items-center gap-1 rounded-full border border-hairline bg-surface p-1"
+                    className="absolute left-1/2 top-3.5 z-30 inline-flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/[0.12] bg-[#050507]/92 p-1"
                   >
                     <button
                       type="button"
@@ -452,13 +517,18 @@ export const FlagshipBuildsSection = forwardRef<HTMLElement>(function FlagshipBu
                 ) : null}
 
                 {showSpotlightUi && spotlightBuild.previewImage ? (
-                  <div className="relative z-10 w-full max-w-[340px] overflow-hidden rounded-[4px] border border-hairline bg-surface p-1.5">
+                  <div className="relative h-full w-full">
                     <img
                       src={spotlightBuild.previewImage}
                       alt={`${spotlightBuild.title} interface preview`}
                       loading="lazy"
                       decoding="async"
-                      className="aspect-[16/10] w-full rounded-[2px] bg-void object-cover"
+                      onError={() => setHasSpotlightPreview(false)}
+                      className="h-full w-full object-cover object-top"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050507]/75 via-transparent to-[#050507]/35"
                     />
                   </div>
                 ) : (

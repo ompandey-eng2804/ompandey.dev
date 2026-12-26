@@ -57,7 +57,7 @@ export function CredentialLightbox() {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16, ease: TACTICAL_EASE }}
           onClick={handleClose}
-          className="fixed inset-0 z-[130] flex items-center justify-center bg-[#050507]/[0.96] p-4 md:p-8 md:backdrop-blur-md"
+          className="fixed inset-0 z-[130] flex items-center justify-center bg-[#050507]/92 p-4 md:p-8"
         >
           <motion.div
             initial={{ opacity: 0, y: 8, scale: 0.99 }}
@@ -89,9 +89,10 @@ export function CredentialLightbox() {
                 type="button"
                 onClick={handleClose}
                 aria-label="Close credential verification lightbox"
-                className="hover-hairline-lift inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-[4px] border border-hairline bg-elevated px-3 font-mono text-[11px] uppercase tracking-[0.08em] text-text-secondary active:scale-[0.98]"
+                className="hover-hairline-lift inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-2 rounded-[4px] border border-hairline bg-elevated px-3 font-mono text-[11px] uppercase tracking-[0.08em] text-text-secondary active:scale-[0.98]"
               >
-                <span>ESC</span>
+                <span className="hidden md:inline">ESC</span>
+                <span className="md:hidden">CLOSE</span>
                 <X className="h-3.5 w-3.5 text-text-primary" strokeWidth={1.5} aria-hidden="true" />
               </button>
             </header>

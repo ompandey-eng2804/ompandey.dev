@@ -101,8 +101,8 @@ export function HeroSection() {
     >
       <TacticalGridBackdrop />
 
-      <div className="relative z-10 mx-auto flex min-h-dvh max-w-container items-center px-5 pb-10 pt-[76px] md:px-12 md:pb-16 md:pt-28">
-        <div className="grid w-full grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+      <div className="relative z-10 mx-auto flex min-h-dvh max-w-container items-center px-5 pb-8 pt-[72px] md:px-12 md:pb-16 md:pt-28">
+        <div className="grid w-full grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-12">
           {/* Left Column (~58%) */}
           <div className="flex flex-col items-start lg:col-span-7">
             {/* Quiet availability status line */}
@@ -121,13 +121,13 @@ export function HeroSection() {
             <KineticName
               id="hero-heading"
               text={PROFILE.heroHeadline}
-              className="mt-6 font-display text-[clamp(3.25rem,6.5vw,5.75rem)] font-bold leading-[0.95] tracking-[-0.04em] text-text-primary"
+              className="mt-4 font-display text-[clamp(3rem,6.5vw,5.75rem)] font-bold leading-[0.95] tracking-[-0.04em] text-text-primary md:mt-6"
             />
 
             {/* Calm Rotating Focus-Phrase Sub-headline (trailing period inside phrase, zero CLS) */}
             <motion.p
               {...reveal(0.04)}
-              className="mt-6 max-w-[48ch] text-[18px] leading-[1.6] text-text-secondary md:text-[20px]"
+              className="mt-4 max-w-[48ch] text-[17px] leading-[1.55] text-text-secondary md:mt-6 md:text-[20px] md:leading-[1.6]"
             >
               <span>{PROFILE.heroLeadPrefix} </span>
               <span className="inline-grid max-w-full overflow-hidden align-bottom">
@@ -163,7 +163,7 @@ export function HeroSection() {
             {/* Frameless inline tech logos + factual proof strip */}
             <motion.div
               {...reveal(0.07)}
-              className="mt-7 flex flex-wrap items-center gap-x-2.5 gap-y-2 font-mono text-[12px] uppercase tracking-[0.06em] text-text-proof tabular-nums"
+              className="mt-5 flex flex-wrap items-center gap-x-2.5 gap-y-2 font-mono text-[12px] uppercase tracking-[0.06em] text-text-proof tabular-nums md:mt-7"
             >
               {PROFILE.proofTechs.map((tech, idx) => (
                 <Fragment key={tech}>
@@ -196,21 +196,21 @@ export function HeroSection() {
             {/* Quiet honest live build line */}
             <motion.p
               {...reveal(0.09)}
-              className="mt-3 font-mono text-[12px] tracking-[0.02em] text-text-muted"
+              className="mt-2.5 font-mono text-[12px] tracking-[0.02em] text-text-muted md:mt-3"
             >
               {PROFILE.currentlyBuilding}
             </motion.p>
 
-            {/* Recruiter-First Action Row */}
+            {/* Recruiter-First Action Row — single crisp horizontal row on mobile */}
             <motion.div
               {...reveal(0.1)}
-              className="mt-8 grid w-full grid-cols-2 gap-3 sm:mt-9 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-4"
+              className="mt-6 flex w-full items-center gap-2.5 md:mt-9 md:w-auto md:flex-wrap md:gap-4"
             >
-              <MagneticButton maxOffset={5} className="w-full sm:w-auto">
+              <MagneticButton maxOffset={5} className="min-w-0 flex-1 md:w-auto md:flex-none">
                 <button
                   type="button"
                   onClick={() => scrollToSection('builds')}
-                  className="cta-primary-lift btn-chamfer inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[4px] border border-text-primary bg-text-primary px-3.5 py-2.5 font-sans text-[13.5px] font-medium text-void transition-all duration-fast ease-tactical hover:bg-text-primary/95 active:scale-[0.975] sm:w-auto sm:gap-2.5 sm:px-5 sm:text-[14px]"
+                  className="cta-primary-lift btn-chamfer inline-flex min-h-[44px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-[4px] border border-text-primary bg-text-primary px-4 py-2.5 font-sans text-[13.5px] font-medium text-void transition-all duration-fast ease-tactical hover:bg-text-primary/95 active:scale-[0.975] md:min-h-[46px] md:w-auto md:gap-2.5 md:px-5 md:text-[14px]"
                 >
                   <span>Explore Builds</span>
                   <ArrowRight
@@ -225,28 +225,30 @@ export function HeroSection() {
                 type="button"
                 onClick={handleResumeDownload}
                 disabled={isCheckingResume}
-                className="hover-hairline-lift inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[4px] border border-hairline bg-surface px-3.5 py-2.5 font-sans text-[13.5px] font-medium text-text-primary active:scale-[0.975] disabled:opacity-60 sm:w-auto sm:gap-2.5 sm:px-5 sm:text-[14px]"
+                className="hover-hairline-lift inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[4px] border border-hairline bg-surface px-3.5 py-2.5 font-sans text-[13.5px] font-medium text-text-primary active:scale-[0.975] disabled:opacity-60 md:min-h-[46px] md:gap-2.5 md:px-5 md:text-[14px]"
               >
                 <FileText
                   className="h-4 w-4 shrink-0 text-text-secondary"
                   strokeWidth={1.5}
                   aria-hidden="true"
                 />
-                <span>Download Resume</span>
+                <span className="md:hidden">CV</span>
+                <span className="hidden md:inline">Download Resume</span>
               </button>
 
               <a
                 href={PROFILE.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="col-span-2 group inline-flex min-h-[44px] items-center justify-center gap-2 px-2 font-mono text-[12px] uppercase tracking-[0.06em] text-text-secondary transition-colors duration-fast hover:text-text-primary active:scale-[0.975] sm:col-span-1 sm:justify-start"
+                aria-label="GitHub profile"
+                className="group inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center gap-2 rounded-[4px] border border-hairline bg-surface font-mono text-[12px] uppercase tracking-[0.06em] text-text-secondary transition-colors duration-fast hover:text-text-primary active:scale-[0.975] md:h-auto md:w-auto md:justify-start md:border-0 md:bg-transparent md:px-2"
               >
                 <TechIcon name="github" className="h-4 w-4 shrink-0" />
-                <span className="underline decoration-transparent underline-offset-4 transition-colors duration-fast group-hover:decoration-accent">
+                <span className="hidden underline decoration-transparent underline-offset-4 transition-colors duration-fast group-hover:decoration-accent md:inline">
                   GitHub
                 </span>
                 <ArrowUpRight
-                  className="h-3.5 w-3.5 transition-colors duration-fast group-hover:text-accent"
+                  className="hidden h-3.5 w-3.5 transition-colors duration-fast group-hover:text-accent md:inline-block"
                   strokeWidth={1.5}
                   aria-hidden="true"
                 />

@@ -92,6 +92,13 @@ export interface BuildLinks {
   labelNote?: string;
 }
 
+export interface BuildPreviewMedia {
+  src: string;
+  caption: string;
+  shortLabel: string;
+  tone?: 'dark' | 'light';
+}
+
 export interface FlagshipBuild {
   id: string;
   index: string;
@@ -105,6 +112,7 @@ export interface FlagshipBuild {
   spotlight?: boolean;
   metrics: readonly string[];
   previewImage?: string;
+  previewGallery?: readonly BuildPreviewMedia[];
   problem: string;
   engineeringChallenge: string;
   architectureNodes: readonly ArchitectureNode[];

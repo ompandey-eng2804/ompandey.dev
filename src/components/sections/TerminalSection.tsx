@@ -267,14 +267,14 @@ export function TerminalSection() {
             </div>
           </div>
 
-          {/* Output Viewport */}
+          {/* Output Viewport — natural flow on mobile, scrollable pane on md+ */}
           <div
             ref={viewportRef}
             onMouseUp={handleViewportMouseUp}
             role="log"
             aria-live="polite"
             aria-label="Terminal output"
-            className="min-h-[240px] max-h-[400px] cursor-text overflow-y-auto px-4 py-4 font-mono text-[13px] leading-[1.65] md:px-6 md:py-5 md:text-[14px]"
+            className="min-h-[190px] max-h-none cursor-text overflow-y-visible px-4 py-4 font-mono text-[13px] leading-[1.65] md:min-h-[240px] md:max-h-[400px] md:overflow-y-auto md:px-6 md:py-5 md:text-[14px]"
           >
             <div className="space-y-4">
               {entries.map((entry) => {
@@ -450,10 +450,10 @@ export function TerminalSection() {
           </form>
         </div>
 
-        {/* Quick-Run Command Chips */}
+        {/* Quick-Run Command Chips — 1 scrollable row on mobile, wrapping on md+ */}
         <div
           aria-label="Quick terminal commands"
-          className="mt-4 flex flex-wrap items-center gap-2"
+          className="no-scrollbar -mx-1 mt-4 flex flex-nowrap items-center gap-2 overflow-x-auto px-1 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0"
         >
           {QUICK_CHIPS.map((cmd) => (
             <button
@@ -463,7 +463,7 @@ export function TerminalSection() {
                 runCommand(cmd);
                 inputRef.current?.focus({ preventScroll: true });
               }}
-              className="hover-hairline-lift inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-[4px] border border-hairline bg-surface px-3.5 font-mono text-[12px] text-text-secondary active:scale-95"
+              className="hover-hairline-lift inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[4px] border border-hairline bg-surface px-3.5 font-mono text-[12px] text-text-secondary active:scale-95 md:min-h-[44px]"
             >
               <span className="text-accent" aria-hidden="true">
                 $

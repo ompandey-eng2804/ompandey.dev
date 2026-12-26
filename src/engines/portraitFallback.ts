@@ -3,10 +3,10 @@ export type PortraitSource = HTMLImageElement | HTMLCanvasElement;
 // Optically centered, zero-descender 12-character ASCII ramp
 export const ASCII_GLYPH_RAMP = ' .,:;-=+*#%@';
 
-export const PORTRAIT_CROP_ZOOM = 1.06;
-export const PORTRAIT_CROP_CENTER_X = 0.495;
-// Start at top edge (0.0) so full hair, natural headroom, forehead, and upper jacket remain visible
-export const PORTRAIT_CROP_TOP_OFFSET = 0.0;
+export const PORTRAIT_CROP_ZOOM = 1.2;
+export const PORTRAIT_CROP_CENTER_X = 0.5;
+// Trim bottom-left studio edge while keeping full hair and headroom cleanly framed
+export const PORTRAIT_CROP_TOP_OFFSET = 0.015;
 
 export function getSourceDimensions(source: PortraitSource): { width: number; height: number } {
   if (source instanceof HTMLImageElement) {

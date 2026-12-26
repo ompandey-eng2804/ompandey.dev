@@ -67,8 +67,44 @@ export function CredentialsLedger() {
           </span>
         </div>
 
-        {/* Relative wrapper for optional subtle desktop hover preview */}
-        <div className="relative">
+        {/* Mobile Horizontal Swipe Carousel (< 768px) */}
+        <div
+          aria-label="Swipeable certificates carousel"
+          className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 md:hidden"
+        >
+          {CREDENTIALS_LEDGER.map((cert, idx) => (
+            <button
+              key={`mob-cert-${cert.id}`}
+              type="button"
+              onClick={() => selectCredential(cert.id)}
+              className="flex w-[82vw] max-w-[300px] shrink-0 snap-start flex-col justify-between rounded-[4px] border border-white/[0.10] bg-surface p-4 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] active:scale-[0.98]"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.06em] text-text-muted tabular-nums">
+                  <span>{cert.date}</span>
+                  <span>
+                    {String(idx + 1).padStart(2, '0')} /{' '}
+                    {String(CREDENTIALS_LEDGER.length).padStart(2, '0')}
+                  </span>
+                </div>
+                <h4 className="mt-3 font-display text-[17px] font-semibold leading-[1.25] tracking-[-0.02em] text-text-primary">
+                  {cert.title}
+                </h4>
+                <p className="mt-1.5 font-mono text-[12px] text-text-secondary">
+                  {cert.issuer}
+                </p>
+              </div>
+
+              <div className="mt-5 flex items-center justify-between border-t border-white/[0.08] pt-3 font-mono text-[11px] uppercase tracking-[0.06em] text-text-secondary">
+                <span>View Certificate</span>
+                <ArrowUpRight className="h-3.5 w-3.5 text-accent" strokeWidth={1.5} aria-hidden="true" />
+              </div>
+            </button>
+          ))}
+        </div>
+
+        {/* Desktop Ledger & Hover Preview (>= 768px) */}
+        <div className="relative hidden md:block">
           <div>
             {CREDENTIALS_LEDGER.map((cert, idx) => (
               <div key={cert.id}>
@@ -149,11 +185,7 @@ export function CredentialsLedger() {
           {showPreview ? (
             <div
               aria-hidden="true"
-              style={{
-                backdropFilter: 'blur(18px) saturate(140%)',
-                WebkitBackdropFilter: 'blur(18px) saturate(140%)',
-              }}
-              className="pointer-events-none absolute -top-4 right-4 z-20 hidden w-56 overflow-hidden rounded-[6px] border border-white/[0.12] bg-[#0A0A0F]/[0.82] p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_16px_40px_rgba(0,0,0,0.55)] lg:block"
+              className="pointer-events-none absolute -top-4 right-4 z-20 hidden w-56 overflow-hidden rounded-[6px] border border-white/[0.12] bg-[#0A0A0F]/95 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] lg:block"
             >
               <img
                 src={hoveredCert.imagePath}

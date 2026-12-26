@@ -15,9 +15,9 @@ export function BuildDossierDrawer() {
   const { selectedBuildId, selectBuild } = useAppUI();
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
-  const probedIdsRef = useRef<Set<string>>(new Set());
   const [activeVisualTab, setActiveVisualTab] = useState<DrawerVisualTab>('architecture');
-  const [availablePreviews, setAvailablePreviews] = useState<Record<string, boolean>>({});
+  const [activeGalleryIdx, setActiveGalleryIdx] = useState(0);
+  const [failedSrcs, setFailedSrcs] = useState<Record<string, boolean>>({});
 
   const activeIndex = useMemo(
     () => FLAGSHIP_BUILDS.findIndex((b) => b.id === selectedBuildId),
@@ -25,45 +25,54 @@ export function BuildDossierDrawer() {
   );
   const activeBuild = activeIndex >= 0 ? FLAGSHIP_BUILDS[activeIndex] : null;
 
+  const galleryItems = useMemo(() => {
+    if (!activeBuild) return [];
+    const raw =
+      activeBuild.previewGallery && activeBuild.previewGallery.length > 0
+        ? activeBuild.previewGallery
+        : activeBuild.previewImage
+          ? [
+              {
+                src: activeBuild.previewImage,
+                caption: activeBuild.title,
+                shortLabel: 'Preview',
+                tone: 'dark' as const,
+              },
+            ]
+          : [];
+    return raw.filter((item) => !failedSrcs[item.src]);
+  }, [activeBuild, failedSrcs]);
+
+  const hasGallery = galleryItems.length > 0;
+  const activeMedia = galleryItems[Math.min(activeGalleryIdx, Math.max(0, galleryItems.length - 1))];
+
   useBodyScrollLock(Boolean(activeBuild));
 
   useEffect(() => {
     if (!activeBuild) return undefined;
-    const cachedExists = availablePreviews[activeBuild.id] === true;
-    setActiveVisualTab(cachedExists ? 'preview' : 'architecture');
+    const rawCount =
+      activeBuild.previewGallery && activeBuild.previewGallery.length > 0
+        ? activeBuild.previewGallery.length
+        : activeBuild.previewImage
+          ? 1
+          : 0;
+    setActiveGalleryIdx(0);
+    setActiveVisualTab(rawCount > 0 ? 'preview' : 'architecture');
     scrollContainerRef.current?.scrollTo({ top: 0 });
     const timer = window.setTimeout(() => {
       closeButtonRef.current?.focus();
     }, 40);
 
-    let cancelled = false;
-    const previewUrl = activeBuild.previewImage;
-    if (previewUrl && !probedIdsRef.current.has(activeBuild.id)) {
-      probedIdsRef.current.add(activeBuild.id);
-      void fetch(previewUrl, { method: 'HEAD' })
-        .then((res) => {
-          const ct = (res.headers.get('content-type') ?? '').toLowerCase();
-          const exists = res.ok && ct.startsWith('image/');
-          if (!cancelled) {
-            setAvailablePreviews((prev) => ({ ...prev, [activeBuild.id]: exists }));
-            if (exists) {
-              setActiveVisualTab('preview');
-            }
-          }
-        })
-        .catch(() => {
-          if (!cancelled) {
-            setAvailablePreviews((prev) => ({ ...prev, [activeBuild.id]: false }));
-          }
-        });
-    }
-
     return () => {
-      cancelled = true;
       window.clearTimeout(timer);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeBuild]);
+
+  useEffect(() => {
+    if (activeVisualTab === 'preview' && !hasGallery) {
+      setActiveVisualTab('architecture');
+    }
+  }, [activeVisualTab, hasGallery]);
 
   const handleClose = () => selectBuild(null);
 
@@ -89,7 +98,7 @@ export function BuildDossierDrawer() {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.22, ease: TACTICAL_EASE }}
           onClick={handleClose}
-          className="fixed inset-0 z-[130] flex justify-end bg-[#050507]/[0.95] md:bg-void/80 md:backdrop-blur-sm"
+          className="fixed inset-0 z-[130] flex justify-end bg-[#050507]/92"
         >
           <motion.aside
             initial={{ x: '100%' }}
@@ -119,9 +128,10 @@ export function BuildDossierDrawer() {
                 type="button"
                 onClick={handleClose}
                 aria-label="Close technical dossier"
-                className="hover-hairline-lift inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-[4px] border border-hairline bg-elevated px-3 font-mono text-[11px] uppercase tracking-[0.08em] text-text-secondary active:scale-[0.975]"
+                className="hover-hairline-lift inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-2 rounded-[4px] border border-hairline bg-elevated px-3 font-mono text-[11px] uppercase tracking-[0.08em] text-text-secondary active:scale-[0.975]"
               >
-                <span>ESC</span>
+                <span className="hidden md:inline">ESC</span>
+                <span className="md:hidden">CLOSE</span>
                 <X className="h-3.5 w-3.5 text-text-primary" strokeWidth={1.5} aria-hidden="true" />
               </button>
             </header>
@@ -129,7 +139,7 @@ export function BuildDossierDrawer() {
             {/* Scrollable Body */}
             <div
               ref={scrollContainerRef}
-              className="flex-1 space-y-8 overflow-y-auto px-5 py-6 md:px-8 md:py-8"
+              className="flex-1 space-y-8 overflow-y-auto px-5 pb-24 pt-6 md:px-8 md:py-8"
             >
               {/* 1. Overview & Impact Metrics */}
               <div>
@@ -177,7 +187,7 @@ export function BuildDossierDrawer() {
                     01 · {activeVisualTab === 'preview' ? 'Interface Preview' : 'Architecture Pipeline'}
                   </h3>
 
-                  {activeBuild.previewImage && availablePreviews[activeBuild.id] === true ? (
+                  {hasGallery ? (
                     <div
                       role="tablist"
                       aria-label="Build visual view"
@@ -217,17 +227,84 @@ export function BuildDossierDrawer() {
                   )}
                 </div>
 
-                {activeVisualTab === 'preview' &&
-                activeBuild.previewImage &&
-                availablePreviews[activeBuild.id] === true ? (
-                  <div className="overflow-hidden rounded-[4px] border border-hairline bg-void p-2">
-                    <img
-                      src={activeBuild.previewImage}
-                      alt={`${activeBuild.title} interface preview`}
-                      loading="lazy"
-                      decoding="async"
-                      className="aspect-[16/10] w-full rounded-[2px] bg-void object-cover"
-                    />
+                {activeVisualTab === 'preview' && activeMedia ? (
+                  <div className="space-y-3">
+                    <div className="overflow-hidden rounded-[6px] border border-white/[0.10] bg-[#09090E] p-2">
+                      <img
+                        src={activeMedia.src}
+                        alt={activeMedia.caption}
+                        loading="eager"
+                        decoding="async"
+                        onError={() =>
+                          setFailedSrcs((prev) => ({ ...prev, [activeMedia.src]: true }))
+                        }
+                        className={`max-h-[380px] w-full rounded-[4px] bg-[#09090E] object-contain ${
+                          activeMedia.tone === 'light' ? 'brightness-[0.95] contrast-[1.02]' : ''
+                        }`}
+                      />
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="font-mono text-[11px] tracking-[0.03em] text-text-secondary">
+                        {activeMedia.caption}
+                      </p>
+                      {galleryItems.length > 1 ? (
+                        <span className="font-mono text-[11px] text-text-muted tabular-nums">
+                          {String(activeGalleryIdx + 1).padStart(2, '0')} /{' '}
+                          {String(galleryItems.length).padStart(2, '0')}
+                        </span>
+                      ) : null}
+                    </div>
+
+                    {galleryItems.length > 1 ? (
+                      <div
+                        role="tablist"
+                        aria-label="Project screenshot gallery"
+                        className="grid grid-cols-3 gap-2"
+                      >
+                        {galleryItems.map((item, idx) => {
+                          const isCurrent = idx === activeGalleryIdx;
+                          return (
+                            <button
+                              key={item.src}
+                              type="button"
+                              role="tab"
+                              aria-selected={isCurrent}
+                              onClick={() => setActiveGalleryIdx(idx)}
+                              className={`group flex flex-col gap-1.5 rounded-[4px] border p-1.5 text-left transition-all duration-fast active:scale-[0.975] ${
+                                isCurrent
+                                  ? 'border-accent bg-elevated'
+                                  : 'border-hairline bg-void hover:border-border-active'
+                              }`}
+                            >
+                              <div className="overflow-hidden rounded-[2px] border border-white/[0.08] bg-[#09090E]">
+                                <img
+                                  src={item.src}
+                                  alt=""
+                                  aria-hidden="true"
+                                  loading="lazy"
+                                  decoding="async"
+                                  className={`aspect-[16/10] w-full object-cover object-top ${
+                                    item.tone === 'light'
+                                      ? 'brightness-[0.92] contrast-[1.02]'
+                                      : ''
+                                  }`}
+                                />
+                              </div>
+                              <span
+                                className={`truncate font-mono text-[10px] uppercase tracking-[0.05em] ${
+                                  isCurrent
+                                    ? 'text-accent'
+                                    : 'text-text-secondary group-hover:text-text-primary'
+                                }`}
+                              >
+                                {item.shortLabel}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : null}
                   </div>
                 ) : (
                   <ArchitectureDiagram

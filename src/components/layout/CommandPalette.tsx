@@ -249,7 +249,7 @@ export function CommandPalette() {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
           onClick={closeCommand}
-          className="fixed inset-0 z-[140] flex items-start justify-center bg-[#050507]/[0.95] px-4 pt-16 md:bg-void/85 md:pt-24 md:backdrop-blur-sm"
+          className="fixed inset-0 z-[140] flex items-start justify-center bg-[#050507]/92 px-4 pt-16 md:pt-24"
         >
           <motion.div
             initial={{ opacity: 0, y: 8, scale: 0.99 }}
@@ -258,7 +258,7 @@ export function CommandPalette() {
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
             onKeyDown={handleKeyDown}
-            className="w-full max-w-[600px] overflow-hidden rounded-[8px] border border-white/[0.12] bg-[#0B0B10] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_24px_64px_rgba(0,0,0,0.65)] md:bg-[#0A0A0F]/[0.82] md:backdrop-blur-xl"
+            className="w-full max-w-[600px] overflow-hidden rounded-[8px] border border-white/[0.12] bg-[#0B0B10] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_24px_64px_rgba(0,0,0,0.65)]"
           >
             {/* Search Input Header */}
             <div className="flex items-center gap-3 border-b border-hairline px-4 py-2">

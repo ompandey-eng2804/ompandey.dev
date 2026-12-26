@@ -1,7 +1,5 @@
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { CommandPalette } from '@/components/layout/CommandPalette';
-import { IndexOverlay } from '@/components/layout/IndexOverlay';
 import { Navbar } from '@/components/layout/Navbar';
 import { ContactFooterSection } from '@/components/sections/ContactFooterSection';
 import { CredentialsLedger } from '@/components/sections/CredentialsLedger';
@@ -16,6 +14,18 @@ import { Toast } from '@/components/ui/Toast';
 import { AppUIProvider } from '@/context/AppUIContext';
 import { useActiveSection } from '@/hooks/useActiveSection';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
+
+const IndexOverlay = lazy(() =>
+  import('@/components/layout/IndexOverlay').then((m) => ({
+    default: m.IndexOverlay,
+  })),
+);
+
+const CommandPalette = lazy(() =>
+  import('@/components/layout/CommandPalette').then((m) => ({
+    default: m.CommandPalette,
+  })),
+);
 
 const BuildDossierDrawer = lazy(() =>
   import('@/components/ui/BuildDossierDrawer').then((m) => ({
@@ -81,9 +91,9 @@ function PortfolioShell() {
       />
 
       <Navbar />
-      <IndexOverlay />
-      <CommandPalette />
       <Suspense fallback={null}>
+        <IndexOverlay />
+        <CommandPalette />
         <BuildDossierDrawer />
         <CredentialLightbox />
       </Suspense>

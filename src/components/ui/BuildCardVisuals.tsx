@@ -168,157 +168,216 @@ export function SentinelPipelineVisual() {
 }
 
 export function AudioPipelineVisual() {
+  const stemMeters = [
+    { label: 'VOCALS', width: '78%', peak: '-4.2 dB', accent: true },
+    { label: 'DRUMS', width: '64%', peak: '-6.8 dB', accent: false },
+    { label: 'BASS / INST', width: '72%', peak: '-5.1 dB', accent: false },
+  ] as const;
+
   return (
     <div
       aria-hidden="true"
-      className="mt-5 rounded-[2px] border border-hairline bg-void px-3.5 py-3"
+      className="flex aspect-[16/10] w-full flex-col overflow-hidden rounded-[8px] border border-white/[0.10] bg-[#08080D]"
     >
-      <div className="mb-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.08em] text-text-muted">
-        <span>LOCAL DSP PIPELINE</span>
-        <span className="tabular-nums">TAURI IPC · 0 CLOUD</span>
+      {/* Top Window Bar */}
+      <div className="flex h-7 shrink-0 items-center justify-between gap-2 border-b border-white/[0.07] bg-white/[0.02] px-3">
+        <div className="flex min-w-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-white/[0.18]" />
+            <span className="h-2 w-2 rounded-full bg-white/[0.14]" />
+            <span className="h-2 w-2 rounded-full bg-white/[0.10]" />
+          </div>
+          <span className="truncate font-mono text-[10px] uppercase tracking-[0.06em] text-text-muted">
+            UAS-DESKTOP // LOCAL DSP PIPELINE
+          </span>
+        </div>
+        <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.06em] text-text-secondary tabular-nums">
+          TAURI IPC · 0 CLOUD
+        </span>
       </div>
-      <svg viewBox="0 0 420 72" className="block h-auto w-full">
-        {/* Input waveform */}
-        <rect
-          x="4"
-          y="18"
-          width="86"
-          height="36"
-          rx="2"
-          fill="#0D0D12"
-          stroke="rgba(255,255,255,0.14)"
-          strokeWidth="1"
-        />
-        <path
-          d="M16 36 L22 28 L28 44 L34 24 L40 48 L46 27 L52 43 L58 31 L64 41 L70 36"
-          fill="none"
-          stroke="rgba(244,244,245,0.55)"
-          strokeWidth="1.2"
-          strokeLinecap="round"
-        />
 
-        {/* Flow to Rust Worker */}
-        <line
-          x1="90"
-          y1="36"
-          x2="138"
-          y2="36"
-          stroke="rgba(255,255,255,0.22)"
-          strokeWidth="1"
-        />
+      {/* Main Pipeline Canvas */}
+      <div className="flex flex-1 flex-col justify-between p-4">
+        <svg viewBox="0 0 420 96" className="my-auto block h-auto w-full">
+          {/* Input waveform */}
+          <rect
+            x="4"
+            y="22"
+            width="92"
+            height="52"
+            rx="3"
+            fill="#0D0D12"
+            stroke="rgba(255,255,255,0.14)"
+            strokeWidth="1"
+          />
+          <text
+            x="50"
+            y="34"
+            textAnchor="middle"
+            fill="#9494A3"
+            fontFamily="var(--font-mono)"
+            fontSize="6.5"
+            letterSpacing="0.06em"
+          >
+            INPUT WAVEFORM
+          </text>
+          <path
+            d="M16 53 L22 44 L28 60 L34 40 L40 64 L46 43 L52 59 L58 47 L64 57 L70 49 L76 56 L84 53"
+            fill="none"
+            stroke="rgba(244,244,245,0.62)"
+            strokeWidth="1.25"
+            strokeLinecap="round"
+          />
 
-        {/* Rust Worker (Single surgical Acid Lime node) */}
-        <rect
-          x="138"
-          y="14"
-          width="112"
-          height="44"
-          rx="2"
-          fill="#15151D"
-          stroke="#C8FF00"
-          strokeWidth="1.2"
-        />
-        <circle cx="148" cy="24" r="2" fill="#C8FF00" />
-        <text
-          x="194"
-          y="33"
-          textAnchor="middle"
-          fill="#F4F4F5"
-          fontFamily="var(--font-mono)"
-          fontSize="8.5"
-          letterSpacing="0.06em"
-        >
-          RUST WORKER
-        </text>
-        <text
-          x="194"
-          y="46"
-          textAnchor="middle"
-          fill="#C8FF00"
-          fontFamily="var(--font-mono)"
-          fontSize="7"
-          letterSpacing="0.05em"
-        >
-          CHUNKED FFT
-        </text>
+          {/* Flow to Rust Worker */}
+          <line
+            x1="96"
+            y1="48"
+            x2="138"
+            y2="48"
+            stroke="rgba(255,255,255,0.22)"
+            strokeWidth="1"
+          />
 
-        {/* Split branches to 3 stems */}
-        <path
-          d="M250 36 L278 36 M278 14 L278 58 M278 14 L304 14 M278 36 L304 36 M278 58 L304 58"
-          fill="none"
-          stroke="rgba(255,255,255,0.24)"
-          strokeWidth="1"
-        />
+          {/* Rust Worker (Single surgical Acid Lime node) */}
+          <rect
+            x="138"
+            y="20"
+            width="116"
+            height="56"
+            rx="3"
+            fill="#14141C"
+            stroke="#C8FF00"
+            strokeWidth="1.2"
+          />
+          <circle cx="149" cy="31" r="2.2" fill="#C8FF00" />
+          <text
+            x="196"
+            y="45"
+            textAnchor="middle"
+            fill="#F4F4F5"
+            fontFamily="var(--font-mono)"
+            fontSize="8.8"
+            letterSpacing="0.06em"
+          >
+            RUST WORKER
+          </text>
+          <text
+            x="196"
+            y="59"
+            textAnchor="middle"
+            fill="#C8FF00"
+            fontFamily="var(--font-mono)"
+            fontSize="7.2"
+            letterSpacing="0.05em"
+          >
+            CHUNKED FFT
+          </text>
 
-        {/* Stem 1 */}
-        <rect
-          x="304"
-          y="5"
-          width="112"
-          height="18"
-          rx="2"
-          fill="#0D0D12"
-          stroke="rgba(255,255,255,0.16)"
-          strokeWidth="1"
-        />
-        <text
-          x="360"
-          y="17"
-          textAnchor="middle"
-          fill="#9494A3"
-          fontFamily="var(--font-mono)"
-          fontSize="7.5"
-          letterSpacing="0.06em"
-        >
-          VOCALS.WAV
-        </text>
+          {/* Split branches to 3 stems */}
+          <path
+            d="M254 48 L279 48 M279 18 L279 78 M279 18 L302 18 M279 48 L302 48 M279 78 L302 78"
+            fill="none"
+            stroke="rgba(255,255,255,0.24)"
+            strokeWidth="1"
+          />
 
-        {/* Stem 2 */}
-        <rect
-          x="304"
-          y="27"
-          width="112"
-          height="18"
-          rx="2"
-          fill="#0D0D12"
-          stroke="rgba(255,255,255,0.16)"
-          strokeWidth="1"
-        />
-        <text
-          x="360"
-          y="39"
-          textAnchor="middle"
-          fill="#9494A3"
-          fontFamily="var(--font-mono)"
-          fontSize="7.5"
-          letterSpacing="0.06em"
-        >
-          DRUMS.WAV
-        </text>
+          {/* Stem 1 */}
+          <rect
+            x="302"
+            y="7"
+            width="114"
+            height="22"
+            rx="3"
+            fill="#0D0D12"
+            stroke="rgba(255,255,255,0.16)"
+            strokeWidth="1"
+          />
+          <text
+            x="359"
+            y="21"
+            textAnchor="middle"
+            fill="#E4E4E7"
+            fontFamily="var(--font-mono)"
+            fontSize="7.8"
+            letterSpacing="0.06em"
+          >
+            VOCALS.WAV
+          </text>
 
-        {/* Stem 3 */}
-        <rect
-          x="304"
-          y="49"
-          width="112"
-          height="18"
-          rx="2"
-          fill="#0D0D12"
-          stroke="rgba(255,255,255,0.16)"
-          strokeWidth="1"
-        />
-        <text
-          x="360"
-          y="61"
-          textAnchor="middle"
-          fill="#9494A3"
-          fontFamily="var(--font-mono)"
-          fontSize="7.5"
-          letterSpacing="0.06em"
-        >
-          BASS / INST.WAV
-        </text>
-      </svg>
+          {/* Stem 2 */}
+          <rect
+            x="302"
+            y="37"
+            width="114"
+            height="22"
+            rx="3"
+            fill="#0D0D12"
+            stroke="rgba(255,255,255,0.16)"
+            strokeWidth="1"
+          />
+          <text
+            x="359"
+            y="51"
+            textAnchor="middle"
+            fill="#A1A1AA"
+            fontFamily="var(--font-mono)"
+            fontSize="7.8"
+            letterSpacing="0.06em"
+          >
+            DRUMS.WAV
+          </text>
+
+          {/* Stem 3 */}
+          <rect
+            x="302"
+            y="67"
+            width="114"
+            height="22"
+            rx="3"
+            fill="#0D0D12"
+            stroke="rgba(255,255,255,0.16)"
+            strokeWidth="1"
+          />
+          <text
+            x="359"
+            y="81"
+            textAnchor="middle"
+            fill="#A1A1AA"
+            fontFamily="var(--font-mono)"
+            fontSize="7.8"
+            letterSpacing="0.06em"
+          >
+            BASS / INST.WAV
+          </text>
+        </svg>
+
+        {/* Compact 3-track stem meter strip */}
+        <div className="mt-3 space-y-2 border-t border-white/[0.07] pt-3">
+          {stemMeters.map((meter) => (
+            <div
+              key={meter.label}
+              className="grid grid-cols-[78px_1fr_48px] items-center gap-2.5 font-mono text-[10px] tracking-[0.05em]"
+            >
+              <span className="truncate text-text-secondary">{meter.label}</span>
+              <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
+                <div
+                  className={`h-full rounded-full ${
+                    meter.accent ? 'bg-accent' : 'bg-white/[0.34]'
+                  }`}
+                  style={{ width: meter.width }}
+                />
+              </div>
+              <span className="text-right text-text-muted tabular-nums">{meter.peak}</span>
+            </div>
+          ))}
+
+          <div className="flex items-center justify-between pt-1.5 font-mono text-[10px] uppercase tracking-[0.06em] text-text-muted tabular-nums">
+            <span>44.1 kHz · 32-BIT FLOAT</span>
+            <span>OFFLINE ENGINE</span>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

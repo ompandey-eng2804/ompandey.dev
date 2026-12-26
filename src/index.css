@@ -146,7 +146,6 @@
 .marquee-track {
   display: flex;
   width: max-content;
-  will-change: transform;
   animation: marquee-scroll 35s linear infinite;
 }
 
@@ -332,7 +331,6 @@
 }
 
 .rotating-ring-svg {
-  will-change: transform;
   animation: ring-rotate 48s linear infinite;
 }
 
@@ -427,7 +425,6 @@
 
 .arch-flow-line {
   stroke-dasharray: 5 59;
-  will-change: stroke-dashoffset;
   animation: arch-flow-pulse 2.8s linear infinite;
 }
 
@@ -460,13 +457,13 @@
 
 .otc-eq-bar {
   transform-origin: bottom center;
-  will-change: transform;
   animation: eq-bar-dance 0.85s var(--ease-tactical) infinite;
   animation-play-state: paused;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .otc-music-col:hover .otc-eq-bar {
+    will-change: transform;
     animation-play-state: running;
   }
 }
